@@ -287,10 +287,10 @@ function spPenMul(id,w){
 var SPPEN={lockon:1,grenade:0.9,mg:1,beam:1,missile:0.8,mega:1,funnel:0.85,hole:1,lightning:1,emp:1,vib:1,lase:1,drone:1,scan:1,cryo:1,rail:0.9,flame:0.9,mine:0.85};
 
 var S=null;
-var NET={hp:0,role:'',ui:'',st:'',code:'',keys:'',err:'',tr:null,rm:null,peer:null,id:'',peerId:'',sq:0,rqs:{},lastRx:0,hbT:0,helloT:0,joinT:0,snapT:0,inbox:null,txT:0,lastX:-1,curX:-1,selL:-1,selT:0,hasGuest:false,live:false,ex:0,pickLock:0,tries:0};
+var NET={cur:null,prevCap:null,tB:0,intv:0.034,fin:false,hp:0,role:'',ui:'',st:'',code:'',keys:'',err:'',tr:null,rm:null,peer:null,id:'',peerId:'',sq:0,rqs:{},lastRx:0,hbT:0,helloT:0,joinT:0,snapT:0,inbox:null,txT:0,lastX:-1,curX:-1,selL:-1,selT:0,hasGuest:false,live:false,ex:0,pickLock:0,tries:0};
 var SND=[];
 var NET_SRV=null;/* 아티팩트 밖에서 쓸 자체 PeerServer: {host:'도메인',port:443,path:'/beamdef',secure:true} — null이면 PeerJS 무료 클라우드 */
-var NET_HZ=20;/* 스냅샷 전송 횟수/초 */
+var NET_HZ=30;/* 스냅샷 전송 횟수/초 */
 var RK=0.7,BASEMAX=1000;
 var SKILLS={
   shield:{name:'실드',col:'#a5d8ff',cd:5},
@@ -2375,7 +2375,7 @@ function enemyAI(e,dt){
   else if(e.atk==='support')supportAI(e,dt);
 }
 
-var BUILD_ID='b216';
+var BUILD_ID='b217';
 var MEGA_MAXM=3,MEGA_TICK=0.18,MEGA_W=0.625,MEGA_MULTI=0.18;
 var SPLV={lockon:[6,9],lase:[6,9,12],drone:[3,6],scan:[3,6],cryo:[3,6],rail:[3,6],flame:[3,6,9],mine:[3,6,9],mg:[3,6],emp:[3,6],hole:[3,6],vib:[3,6,9],funnel:[3,6,9],grenade:[6,9],beam:[6,9],mega:[6,9],lightning:[9,12],missile:[9,12,15]};
 function metaTot(id){var a=meta.up[id]||[0,0,0];return (a[0]|0)+(a[1]|0)+(a[2]|0);}
@@ -5606,13 +5606,38 @@ function netHostTick(dt){
 }
 function netApply(){
   var m=NET.inbox;if(!m)return;NET.inbox=null;
-  var old=S;S=m.s;S.me=1;NET.ex=0;NET.live=true;NET.ui='';NET.hp=m.p|0;
+  var old=S,now=Date.now();S=m.s;S.me=1;NET.ex=0;NET.live=true;NET.ui='';NET.hp=m.p|0;
+  if(NET.cur){var iv=(now-NET.tB)/1000;NET.intv=clamp(NET.intv*0.8+iv*0.2,0.02,0.12);}
+  NET.prevCap=NET.cur;NET.cur=netCap();NET.tB=now;NET.fin=false;
   if(!S.dpsArr&&old&&old.dpsArr)S.dpsArr=old.dpsArr;
   if(S.mp&&S.P){
     if(NET.selL>=0&&S.P[1]&&!S.P[1].done&&Date.now()-NET.selT<700)S.P[1].sel=NET.selL;
     mpMirror();
   }
   var a=m.a||[],i;for(i=0;i<a.length&&i<12;i++)netSnd(a[i]);
+}
+var NET_ARR=['enemies','bullets','missiles','ebullets','parts'];
+function netCap(){
+  var c={t:S.time,rx:S.rx?S.rx.slice():null},k,i,a,o,r;
+  for(k=0;k<NET_ARR.length;k++){
+    a=S[NET_ARR[k]];r=c[NET_ARR[k]]=[];if(!a)continue;
+    for(i=0;i<a.length;i++){o=a[i];r.push(o&&typeof o.x==='number'&&typeof o.y==='number'?[o.x,o.y,(o.kind||'')+'|'+(o.col||'')+'|'+(o.r||'')]:null);}
+  }
+  return c;
+}
+function netInterp(al){
+  var P=NET.prevCap,C=NET.cur;if(!P||!C)return;
+  var k,i,a,o,pa,pb,b,q,nm;
+  for(k=0;k<NET_ARR.length;k++){
+    nm=NET_ARR[k];a=S[nm];pa=P[nm];pb=C[nm];if(!a||!pb)continue;
+    for(i=0;i<a.length;i++){
+      o=a[i];b=pb[i];if(!b||!o)continue;q=pa&&pa[i];
+      if(q&&q[2]===b[2]&&Math.abs(q[0]-b[0])<80&&Math.abs(q[1]-b[1])<80){o.x=q[0]+(b[0]-q[0])*al;o.y=q[1]+(b[1]-q[1])*al;}
+      else{o.x=b[0];o.y=b[1];}
+    }
+  }
+  if(P.rx&&C.rx&&S.rx){for(i=0;i<2;i++)S.rx[i]=P.rx[i]+(C.rx[i]-P.rx[i])*al;}
+  if(typeof P.t==='number'&&typeof C.t==='number'&&C.t>=P.t)S.time=P.t+(C.t-P.t)*al;
 }
 function netExtrap(dt){
   if(S.state!=='play')return;
@@ -5627,7 +5652,9 @@ function netGuestFrame(dt){
   if(NET.pickLock>0)NET.pickLock-=dt;
   NET.txT+=dt;
   if(NET.txT>=0.033&&NET.curX>=0&&NET.curX!==NET.lastX){NET.txT=0;NET.lastX=NET.curX;netSend({t:'x',x:Math.round(NET.curX*10)/10});}
-  netExtrap(dt);
+  var al=NET.cur?(Date.now()-NET.tB)/(NET.intv*1000):1;
+  if(NET.cur&&al<1){netInterp(al);NET.fin=false;}
+  else{if(!NET.fin){netInterp(1);NET.fin=true;NET.ex=0;}netExtrap(dt);}
   if(S.lock>0)S.lock=Math.max(0,S.lock-dt);
   if(S.mp)S.robotX=(S.rx[0]+S.rx[1])/2;
   render();
