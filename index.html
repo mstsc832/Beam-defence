@@ -229,6 +229,7 @@ var RELICS=[
 var WTYPE={mg:'bul',funnel:'bul',drone:'bul',rail:'bul',beam:'beam',mega:'beam',lase:'beam',missile:'mis',grenade:'mis',lockon:'mis',mine:'mis',hole:'nat',lightning:'nat',flame:'nat',cryo:'nat',vib:'spc',emp:'spc',scan:'spc'};
 var WTYPE_N={bul:'탄',beam:'빔',mis:'미사일',nat:'자연',spc:'특수'};
 var RELFAM={lockon:'ampMis',beam:'ampBeam',mega:'ampBeam',lase:'ampBeam',missile:'ampMis',grenade:'ampMis',hole:'ampElec',mg:'ampBul',funnel:'ampBul',vib:'ampSpec',lightning:'ampElec',emp:'ampSpec',drone:'ampBul',scan:'ampSpec',cryo:'ampElec',rail:'ampBul',flame:'ampElec',mine:'ampMis'};
+var RELNEED={stat:['flame','cryo','mine','scan','emp','lightning'],ext:['flame','cryo','mine','scan','emp','lightning']};
 var RELREP={ampBeam:'beam',ampMis:'missile',ampBul:'mg',ampElec:'lightning',ampSpec:'emp'};
 var MAXRELIC=4,MAXHEAT=5;
 var HEAT_TXT=['기본','적 체력 +10%','이동속도 +5%','적 수 +10%','건물 체력 -15%','특수속성 +8%p · 보스 체력 +25%'];
@@ -246,8 +247,8 @@ var COMBO=[
   {id:'fbst',brief:'발사 ×2 · 록온 없이 폭격',need:['lockon','grenade'],name:'풀 버스트 폭격',desc:'[멀티 록온 초강화] 록온 없이 전탄 일제 발사: 발사 수 ×2, 맵 위 적들의 대략적인 위치에 무차별 폭격. 탄마다 범위 폭발(반경 약 44, 단일 피해의 80%)',col:'#91a7ff'},
   {id:'plas',brief:'피해 +80% · 2체 연쇄',need:['beam','lightning'],name:'플라즈마 번개',desc:'[번개 초강화] 굵은 푸른 번개, 피해 +80%, 갈래 +1, 적중한 적에서 주변 2체로 연쇄',col:'#74c0fc'},
   {id:'rlit',brief:'0.8초 뒤 대낙뢰 (피해 ×1.2)',need:['rail','lightning'],name:'썬더볼트',desc:'[레일건 초강화] 탄이 지나가고 0.8초 뒤 천둥이 한 번 더 찢는다. 같은 경로에 지그재그 대낙뢰(탄과 같은 피해 ×1.2, 번개 선에 닿은 적만 피격), 벼락에 맞은 적 주변으로 전이. 옆으로 갈라진 갈래번개에 닿은 적도 피해 ×0.4',col:'#ffe066'},
-  {id:'nfire',brief:'피해 ×1.5 · 사거리 +25% · 방사각 48° · 노출 1초마다 화상 +1 (2→5)',need:['flame','grenade'],name:'소이탄 폭풍',desc:'[화염 방사기 초강화] 사정거리 +25%(움직이지 않아도 닿는다), 방사각 48°, 화염 피해 ×1.5, 불길 속 일반 적 0.1초 행동불능(밀치기 대신), 불길에 노출된 1초마다 화상 틱 피해 +1 (2→5), 분사하는 동안 사정거리 안에서 소형 그레네이드가 연달아 터지며 소이 효과 — 불이 붙은 적은 죽을 때까지 화상',col:'#ff8787'},
-  {id:'mcryo',brief:'마이크로탄 10발 · 이속·공속 감소',need:['cryo','lockon'],name:'냉동 집속탄',desc:'[냉동 캐논 초강화] 거대 냉동탄을 발사, 적에게 터지면 마이크로탄 10발이 사방으로 확산(4발은 주변 적을 직접 조준) — 주변 적의 이동속도·공격속도 감소 (폭발 피해 ×2.5)',col:'#74c0fc'},
+  {id:'nfire',brief:'피해 ×1.25 · 사거리 +25% · 방사각 48° · 노출 1초마다 화상 +1 (2→3)',need:['flame','grenade'],name:'소이탄 폭풍',desc:'[화염 방사기 초강화] 사정거리 +25%(움직이지 않아도 닿는다), 방사각 48°, 화염 피해 ×1.25, 불길 속 일반 적 0.1초 행동불능(밀치기 대신), 불길에 노출된 1초마다 화상 틱 피해 +1 (2→3), 분사하는 동안 사정거리 안에서 소형 그레네이드가 연달아 터지며 소이 효과 — 불이 붙은 적은 죽을 때까지 화상',col:'#ff8787'},
+  {id:'mcryo',brief:'즉시 빙결 · 마이크로탄 20발 · 이속·공속 감소',need:['cryo','lockon'],name:'냉동 집속탄',desc:'[냉동 캐논 초강화] 거대 냉동탄을 발사, 적에게 터지면 마이크로탄 20발이 사방으로 확산 — 주변 적의 이동속도·공격속도 감소 (폭발 피해 ×2.5)',col:'#74c0fc'},
   {id:'tfoc',brief:'전체 스캔 · 3기 표식',need:['scan','funnel'],name:'다중 스캐너',desc:'[표식 스캐너 초강화] 맵 전체를 아래에서 위로 훑는 매트릭스 스캔 후 3기 지정 (스캐너 강화마다 +2기), 4초간 받는 피해 증가·주는 피해 감소·이속·공속 감소 (보스는 효과 절반)',col:'#69db7c'},
   {id:'dgun',brief:'기관총 명중 시 드론 관통빔 (25%)',need:['drone','mg'],name:'발키리 스웜',desc:'[요격 드론 초강화] 드론이 날개를 펴고 빔포를 내밀어 변신 — 기관총이 적을 맞힌 직후 모든 드론이 같은 적에게 일직선 관통 빔을 발사 (기관총 탄 피해의 25%). 기존 드론 강화는 그대로 유지',col:'#63e6be'},
   {id:'gmine',brief:'폭발 ×1.8 · 중력장 2초',need:['mine','hole'],name:'이벤트 호라이즌',desc:'[지뢰 살포기 초강화] 사건의 지평선 — 폭발 피해 ×1.8, 폭발 자리에 2초간 소형 중력장 (적을 끌어당기며 도트 피해)',col:'#b197fc'}
@@ -334,6 +335,8 @@ function stamGainXp(n){
   }
   if(meta.acct_level>=STAM.MAXLV)meta.acct_xp=0;
 }
+var DEVUI=false,devN=0,devT=0;try{if(/dev/.test(String(location.hash)))DEVUI=true;}catch(e){}
+function devTap(){var n=Date.now();if(n-devT>1500)devN=0;devT=n;devN++;if(devN>=5){devN=0;DEVUI=!DEVUI;tone(900,1400,0.08,'triangle',0.04);}}
 var playMode=1,PM_NAME=['','1인','2인 방장','2인 참가','2인 연습'];
 function stamStart(){
   stamSync();
@@ -914,7 +917,7 @@ function updBullets(dt){
             addTrauma(b.big?0.5:0.22);addFreeze(b.big?0.07:0.035);
             if(b.big)S.white=Math.max(S.white||0,0.12);
             tone(130,38,b.big?0.4:0.26,'sine',0.1);noise(b.big?0.3:0.18,0.12);
-            if(hd>0){var vl=Math.hypot(b.vx,b.vy)||1,mux=b.vx/vl,muy=b.vy/vl;if(!e.boss){e.kx+=mux*35;e.ky+=muy*35;}for(var mi=0;mi<10;mi++)S.bullets.push({x:b.x,y:b.y,vx:0,vy:0,dmg:b.dmg*0.4,life:1.5,dead:false,micro:true,tgt:e,offx:b.x-e.x,offy:b.y-e.y,sx:b.x,sy:b.y,cx:b.x,cy:b.y,ux:mux,uy:muy,jit:(mi%2?1:-1)*rnd(12,24),jang:rnd(-0.1,0.1),dist:8+mi*14,mi:mi,dl:0.06+mi*0.09,col:'#ffd8a8',w:2.2});}
+            if(hd>0){var vl=Math.hypot(b.vx,b.vy)||1,mux=b.vx/vl,muy=b.vy/vl;if(!e.boss){e.kx+=mux*35;e.ky+=muy*35;}for(var mi=0;mi<10;mi++)S.bullets.push({x:b.x,y:b.y,vx:0,vy:0,dmg:b.dmg*0.25,life:1.5,dead:false,micro:true,tgt:e,offx:b.x-e.x,offy:b.y-e.y,sx:b.x,sy:b.y,cx:b.x,cy:b.y,ux:mux,uy:muy,jit:(mi%2?1:-1)*rnd(12,24),jang:rnd(-0.1,0.1),dist:8+mi*14,mi:mi,dl:0.06+mi*0.11,col:'#ffd8a8',w:2.2});}
           }
           if(b.fire){
             clusFx(b.x,b.y,e);
@@ -1150,7 +1153,7 @@ var NEWSP={
  hole:[{k:'coll',n:'중력 붕괴',g:'m:size',d:'내파 1단계 부여 · 내파 피해 ×'+COLL_MUL+' · 범위 확대'},{k:'twin',n:'쌍성',g:'m:multi',d:'중력장 옆에 보조 중력장 1개를 함께 생성 (범위·지속 80%)'}],
  drone:[{k:'frag',n:'반격 파편',g:'m:size',d:'요격한 탄이 터지며 주변 적에게 파편 피해'},{k:'dome',n:'아이언 돔',g:'m:neg',d:'10초마다 기지에 근접한 적을 파동으로 밀쳐내고 1초 행동불가 + 약한 피해 (보스는 넉백 절반, 행동불가 대신 1초 감속)'}],
  scan:[{k:'xfer',n:'표식 이전',g:'m:multi',d:'표식 대상이 죽으면 근처 적에게 남은 표식이 옮겨감'},{k:'deep',n:'심층 분석',g:'m:plusd',d:'표식의 피해 증가량 ×1.4'}],
- cryo:[{k:'shatter',n:'쇄빙',g:'m:size',d:'빙결한 적은 받는 피해 +40%, 죽으면 얼음 파편이 주변에 피해'},{k:'cold',n:'극저온',g:'m:dur',d:'한 번에 3중첩 → 즉시 빙결, 빙결 +1초'}],
+ cryo:[{k:'shatter',n:'쇄빙',g:'m:size',d:'빙결한 적은 받는 피해 +40%, 죽으면 얼음 파편이 주변에 피해'},{k:'cold',n:'극저온',g:'m:dur',d:'한 번에 3중첩 → 즉시 빙결'}],
  rail:[{k:'pierce',n:'장갑 관통',g:'m:plusd',d:'코팅·장벽·실드가 있는 적에게 피해 ×1.5 (실드 제거)'},{k:'exec',n:'처형',g:'m:neg',d:'맞은 뒤 체력 25% 미만이 되는 적(보스 제외)은 즉사'}],
  flame:[{k:'ignite',n:'유증',g:'m:multi',d:'화상이 주변 46px의 적에게 번짐'},{k:'napalm',n:'네이팜',g:'m:size',d:'분사 종료 지점에 5초 불바다'},{k:'fuel',n:'연료 강화',g:'m:fuel',d:'사정거리 1.5배, 방사각 90° → 60° (발화 지점 폭은 그대로)'},{k:'pyre',n:'화장',g:'m:burn',d:'적 처치 시 25% 확률로 3초 불바다'}],
  mine:[{k:'chain',n:'도화선 점화',g:'m:multi',d:'지뢰가 터지면 주변 140px 지뢰를 강화 (폭발 피해 +25%·범위 +10%, 지뢰당 최대 3회 누적 → 피해 +75%·범위 +30%)'},{k:'glue',n:'점착 장판',g:'m:dur',d:'폭발 자리에 2.5초간 끈적한 장판 (이속 -50%)'},{k:'stock',n:'비축 증폭',g:'m:stock',d:'깔려 있는 지뢰 1개당 모든 지뢰의 폭발 피해 +8%·범위 +4% (6개면 피해 +48%·범위 +24%)'}],
@@ -2375,7 +2378,7 @@ function enemyAI(e,dt){
   else if(e.atk==='support')supportAI(e,dt);
 }
 
-var BUILD_ID='b217';
+var BUILD_ID='b239';
 var MEGA_MAXM=3,MEGA_TICK=0.18,MEGA_W=0.625,MEGA_MULTI=0.18;
 var SPLV={lockon:[6,9],lase:[6,9,12],drone:[3,6],scan:[3,6],cryo:[3,6],rail:[3,6],flame:[3,6,9],mine:[3,6,9],mg:[3,6],emp:[3,6],hole:[3,6],vib:[3,6,9],funnel:[3,6,9],grenade:[6,9],beam:[6,9],mega:[6,9],lightning:[9,12],missile:[9,12,15]};
 function metaTot(id){var a=meta.up[id]||[0,0,0];return (a[0]|0)+(a[1]|0)+(a[2]|0);}
@@ -2519,7 +2522,7 @@ function mpPickTick(dt){
   }
 }
 function buildRelicCards(){
-  var pool=RELICS.filter(function(r){return !S.relics[r.id]&&BEXC.indexOf('r:'+r.name)<0;}),out=[],n=Object.keys(S.relics).length;
+  var pool=RELICS.filter(function(r){return !S.relics[r.id]&&BEXC.indexOf('r:'+r.name)<0&&(!RELREP[r.id]||ORDER.some(function(k){return S.w[k].own&&RELFAM[k]===r.id;}))&&(!RELNEED[r.id]||ORDER.some(function(k){return S.w[k].own&&RELNEED[r.id].indexOf(k)>=0;}));}),out=[],n=Object.keys(S.relics).length;
   for(var k=pool.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=pool[k];pool[k]=pool[j];pool[j]=t;}
   pool.slice(0,3).forEach(function(r){out.push({ic:{k:'relic',r:r.id,n:n+1,mx:MAXRELIC},tag:'유물 '+(n+1)+'/'+MAXRELIC,col:r.col,n:r.name,d:r.d,relic:true,f:function(){
     S.relics[r.id]=true;
@@ -2696,18 +2699,17 @@ function updScan(dt){
 }
 /* 3) 냉동 캐논 */
 function cryoBurst(x,y){
-  var g=S.w.cryo,R=70*(1+0.2*g.n),i,e,st=g.cold?3:2;
+  var g=S.w.cryo,R=70*(1+0.2*g.n),i,e,st=(g.cold||S.combo.mcryo)?3:2;
   S.rings.push({x:x,y:y,r:8,max:R,life:0.45,max_l:0.45,col:'#a5d8ff',w:4});
   S.rings.push({x:x,y:y,r:4,max:R*0.7,life:0.3,max_l:0.3,col:'#ffffff',w:2});
   S.stars.push({x:x,y:y,life:0.25,max:0.25,size:R*0.6});
   if(S.combo.mcryo){
     cfx({t:'ice',x:x,y:y,R:R,life:0.9});S.white=Math.max(S.white||0,0.1);addFreeze(0.05);addTrauma(0.3);
     var N3=S.nw;if(!N3.mic)N3.mic=[];
-    var mTg=S.enemies.filter(function(q){return !q.dead&&q.hideT<=0&&q.y>20&&Math.hypot(q.x-x,q.y-y)<220;}).sort(function(a,b){return Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y);});
-    for(var mi=0;mi<10;mi++){
-      var ma=mi/10*Math.PI*2+rnd(-0.2,0.2),md=rnd(70,160),mtx=clamp(x+Math.cos(ma)*md,12,W-12),mty=clamp(y+Math.sin(ma)*md*0.8,40,HIT_Y-20);
-      if(mi<4&&mTg.length){var mq=mTg[mi%mTg.length];mtx=clamp(mq.x,12,W-12);mty=clamp(mq.y,40,HIT_Y-20);}
-      N3.mic.push({sx:x,sy:y,x:x,y:y,tx:mtx,ty:mty,t:0,T:rnd(0.3,0.5)});
+    var mOrd=[];for(var mj=0;mj<20;mj++)mOrd.push(mj);for(var mk=19;mk>0;mk--){var mr=Math.floor(Math.random()*(mk+1)),mt=mOrd[mk];mOrd[mk]=mOrd[mr];mOrd[mr]=mt;}
+    for(var mi=0;mi<20;mi++){
+      var ma=mi/20*Math.PI*2+rnd(-0.2,0.2),md=rnd(70,160),mtx=clamp(x+Math.cos(ma)*md,12,W-12),mty=clamp(y+Math.sin(ma)*md*0.8,40,HIT_Y-20);
+      N3.mic.push({sx:x,sy:y,x:x,y:y,tx:mtx,ty:mty,t:-(mOrd[mi]/20*0.75+rnd(0,0.03)),T:rnd(0.15,0.22)});
     }
   }
   burst(x,y,'#d0ebff',18,300);tone(900,200,0.25,'triangle',0.05);noise(0.1,0.05);addTrauma(0.1);
@@ -2720,7 +2722,7 @@ function cryoBurst(x,y){
     if(e.dead)continue;
     e.chill=Math.min(3,(e.chill||0)+st);e.chillT=6;
     if(e.chill>=3&&!e.boss){
-      var fd=1.5+(g.cold?1:0);
+      var fd=1.5+(g.cold&&S.combo.mcryo?1:0);
       e.stunT=Math.max(e.stunT||0,fd);e.frzT=fd;e.chill=0;e.chillT=0;
       S.rings.push({x:e.x,y:e.y,r:e.r,max:e.r+14,life:0.3,max_l:0.3,col:'#ffffff',w:2.5});
     }
@@ -2739,7 +2741,7 @@ function microCryo(x,y){
 }
 function updCryo(dt){
   var g=S.w.cryo,N=S.nw,i,e,m=mpos('cryo');
-  if(N.mic){for(i=0;i<N.mic.length;i++){var mc=N.mic[i];mc.t+=dt;var mu=Math.min(1,mc.t/mc.T);mc.x=mc.sx+(mc.tx-mc.sx)*mu;mc.y=mc.sy+(mc.ty-mc.sy)*mu;if(mu>=1){mc.done=true;microCryo(mc.tx,mc.ty);}}N.mic=N.mic.filter(function(q){return !q.done;});}
+  if(N.mic){for(i=0;i<N.mic.length;i++){var mc=N.mic[i];mc.t+=dt;var mu=Math.max(0,Math.min(1,mc.t/mc.T));mc.x=mc.sx+(mc.tx-mc.sx)*mu;mc.y=mc.sy+(mc.ty-mc.sy)*mu;if(mu>=1){mc.done=true;microCryo(mc.tx,mc.ty);}}N.mic=N.mic.filter(function(q){return !q.done;});}
   for(i=0;i<S.enemies.length;i++){
     e=S.enemies[i];
     if(e.dead)continue;
@@ -2870,7 +2872,7 @@ function flameGren(x0,y0,x1,y1){
   cfx({t:'mgren',x0:x0,y0:y0,x1:x1,y1:y1,life:0.5,delay:0.25,cb:function(f){
     var sv=SRC,q,R=44;SRC='flame';
     addExplosion(f.x1,f.y1,R);S.rings.push({x:f.x1,y:f.y1,r:4,max:R+10,life:0.3,max_l:0.3,col:'#ff922b',w:3});burst(f.x1,f.y1,'#ff6b6b',8,300);boom(0.4,0.8);
-    for(var gi=0;gi<S.enemies.length;gi++){q=S.enemies[gi];if(q.dead||q.hideT>0)continue;if(Math.hypot(q.x-f.x1,q.y-f.y1)>R+q.r*0.5)continue;hit(q,9*dm('flame'),true,'blast');if(!q.dead){q.burnT=1e9;q.burnD=Math.max(q.burnD||0,2*dm('flame'));q.burnTick=Math.min(q.burnTick||0.5,0.5);}}
+    for(var gi=0;gi<S.enemies.length;gi++){q=S.enemies[gi];if(q.dead||q.hideT>0)continue;if(Math.hypot(q.x-f.x1,q.y-f.y1)>R+q.r*0.5)continue;hit(q,3*dm('flame'),true,'blast');if(!q.dead){q.burnT=1e9;q.burnD=Math.max(q.burnD||0,2*dm('flame'));q.burnTick=Math.min(q.burnTick||0.5,0.5);}}
     SRC=sv;}});
 }
 function updFlame(dt){
@@ -2886,16 +2888,16 @@ function updFlame(dt){
   var t2=nearest(m.x,m.y);
   if(t2){var da=nwAng(Math.atan2(t2.y-m.y,t2.x-m.x)-F.ang);F.ang+=clamp(da,-4*dt,4*dt);}
   var ca=Math.cos(F.ang),sa=Math.sin(F.ang),k;
-  for(k=0;k<7;k++){
-    var sp=rnd(260,430)*(RNG/190),aa=F.ang+rnd(-HA*0.85,HA*0.85),lf=rnd(0.28,0.42);
-    S.parts.push({x:m.x+ca*10,y:m.y+sa*10,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp,life:lf,max:lf,col:S.combo.nfire?['#ffffff','#ff4d4d','#ff922b','#c2255c','#ffd43b'][Math.floor(Math.random()*5)]:(Math.random()<0.35?'#fff3bf':(Math.random()<0.5?'#ffd43b':(Math.random()<0.5?'#ff922b':'#ff6b1a')))});
+  for(k=0;k<3;k++){
+    var sp=rnd(220,400)*(RNG/190),aa=F.ang+(rnd(-1,1)+rnd(-1,1))*0.5*HA*0.85,lf=rnd(0.3,0.5);
+    S.parts.push({x:m.x+ca*10,y:m.y+sa*10,vx:Math.cos(aa)*sp,vy:Math.sin(aa)*sp-rnd(0,40),life:lf,max:lf,col:S.combo.nfire?['#ffffff','#ff4d4d','#ff922b','#c2255c','#ffd43b'][Math.floor(Math.random()*5)]:(Math.random()<0.35?'#fff3bf':(Math.random()<0.5?'#ffd43b':(Math.random()<0.5?'#ff922b':'#ff6b1a')))});
     if(S.combo.nfire&&k%2===0){var sw=F.t*14+k;S.parts.push({x:m.x+ca*40+Math.cos(F.ang+1.57)*Math.sin(sw)*26,y:m.y+sa*40+Math.sin(F.ang+1.57)*Math.sin(sw)*26,vx:ca*200,vy:sa*200-60,life:0.5,max:0.5,col:'#ff3b3b'});}
   }
   F.fl=(F.fl||0)+dt;
   if(F.tick<=0){
     F.tick+=0.15;SRC='flame';
     if(S.combo.nfire){F.mg=(F.mg||0)-0.15;if(F.mg<=0){F.mg=0.3;for(var gq=0;gq<2;gq++){var gd=rnd(50,RNG),ga=F.ang+rnd(-0.36,0.36);flameGren(m.x,m.y,m.x+Math.cos(ga)*gd,m.y+Math.sin(ga)*gd);}}}
-    var dd=4.5*dm('flame')*(S.combo.nfire?1.5:1),hitL=[];
+    var dd=4*dm('flame')*(S.combo.nfire?1.25:1),hitL=[];
     for(i=0;i<S.enemies.length;i++){
       e=S.enemies[i];if(e.dead||e.hideT>0)continue;
       var dx=e.x-m.x,dy=e.y-m.y,L=Math.hypot(dx,dy);
@@ -2903,7 +2905,7 @@ function updFlame(dt){
       var da2=Math.abs(nwAng(Math.atan2(dy,dx)-F.ang));if(da2>HA+e.r/Math.max(L,20)&&!(da2<1.5708&&L*Math.sin(da2)<=10+e.r))continue;
       hit(e,dd,true,'blast');hitL.push(e);
       if(!e.dead&&!e.boss){if(S.combo.nfire)e.stunT=Math.max(e.stunT||0,0.1);else{var kl=Math.max(L,1);e.x=clamp(e.x+dx/kl*1.5,e.r,W-e.r);e.y=Math.max(-20,e.y+dy/kl*1.5);}}
-      if(!e.dead){e.burnT=Math.max(e.burnT||0,2);e.burnD=Math.max(e.burnD||0,2*dm('flame'));e.burnTick=Math.min(e.burnTick||0.5,0.5);if(S.combo.nfire){e.burnT=1e9;e.fexp=(e.fexp||0)+0.15;e.burnD=Math.max(e.burnD,(2+Math.min(3,Math.floor(e.fexp/NF_STEP)))*dm('flame'));}}
+      if(!e.dead){e.burnT=Math.max(e.burnT||0,2);e.burnD=Math.max(e.burnD||0,2*dm('flame'));e.burnTick=Math.min(e.burnTick||0.5,0.5);if(S.combo.nfire){e.burnT=1e9;e.fexp=(e.fexp||0)+0.15;e.burnD=Math.max(e.burnD,(2+Math.min(1,Math.floor(e.fexp/NF_STEP)))*dm('flame'));}}
     }
     if(g.ignite){
       hitL.forEach(function(h){S.enemies.forEach(function(q){if(q.dead||q===h||q.hideT>0)return;if(Math.hypot(q.x-h.x,q.y-h.y)<46&&!(q.burnT>0)){q.burnT=1.5;q.burnD=2*dm('flame');q.burnTick=0.5;}});});
@@ -3017,7 +3019,7 @@ function drawCmb(){
       ctx.globalAlpha=0.35;ctx.strokeStyle='#a5d8ff';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(sh.x,sh.y);ctx.lineTo(sh.x-(sh.tx-sh.sx)*0.1,sh.y-(sh.ty-sh.sy)*0.1+14);ctx.stroke();
     }
     if(N.mic)for(i=0;i<N.mic.length;i++){
-      var mc=N.mic[i];
+      var mc=N.mic[i];if(mc.t<0)continue;
       ctx.globalAlpha=0.4;ctx.strokeStyle='#a5d8ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(mc.x,mc.y);ctx.lineTo(mc.x-(mc.tx-mc.sx)*0.12,mc.y-(mc.ty-mc.sy)*0.12);ctx.stroke();
       ctx.globalAlpha=1;ctx.fillStyle='#ffffff';ctx.strokeStyle='#74c0fc';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(mc.x,mc.y-5);ctx.lineTo(mc.x+3,mc.y);ctx.lineTo(mc.x,mc.y+5);ctx.lineTo(mc.x-3,mc.y);ctx.closePath();ctx.fill();ctx.stroke();
     }
@@ -3155,14 +3157,42 @@ function drawNW(){
     var F2=N.fl,fm=mpos('flame'),RG=(S.combo.nfire?240:190)*(S.w.flame.fuel?1.5:1),fa=F2.ang,fu=clamp(F2.t/0.25,0,1)*clamp((F2.dur-F2.t)/0.3+0.2,0,1),HA=S.combo.nfire?0.41888:(S.w.flame.fuel?0.5236:0.7854);
     var gr=ctx.createRadialGradient(fm.x,fm.y,4,fm.x,fm.y,RG);
     if(S.combo.nfire){gr.addColorStop(0,'rgba(255,255,255,0.9)');gr.addColorStop(0.3,'rgba(255,90,90,0.55)');gr.addColorStop(0.7,'rgba(194,37,92,0.3)');gr.addColorStop(1,'rgba(120,20,60,0)');}else{gr.addColorStop(0,'rgba(255,243,191,0.85)');gr.addColorStop(0.35,'rgba(255,169,77,0.5)');gr.addColorStop(0.75,'rgba(255,107,26,0.25)');gr.addColorStop(1,'rgba(255,60,20,0)');}
-    ctx.globalAlpha=fu*(0.8+0.2*Math.sin(t*40));ctx.fillStyle=gr;
+    ctx.globalAlpha=fu*0.28;ctx.fillStyle=gr;
     ctx.beginPath();ctx.moveTo(fm.x,fm.y);ctx.arc(fm.x,fm.y,RG,fa-HA,fa+HA);ctx.closePath();ctx.fill();
-    for(var tg=0;tg<9;tg++){
-      var tp=((t*2.6+tg*0.113)%1),tr=RG*tp,tw=(tg%3-1)*HA*0.55+Math.sin(t*18+tg*2)*0.1,tx=fm.x+Math.cos(fa+tw)*tr,ty=fm.y+Math.sin(fa+tw)*tr,rr=4+tp*16;
-      ctx.globalAlpha=fu*(1-tp)*0.55;ctx.fillStyle=tp<0.3?'#fff3bf':(tp<0.65?'#ffa94d':'#ff6b1a');
-      ctx.beginPath();ctx.arc(tx,ty,rr,0,Math.PI*2);ctx.fill();
+    /* 불길 덩어리: 굵은 불꽃 몸통 + 들쭉날쭉 혀 + 떨어져 나가는 불꽃 조각 (가산 합성) */
+    var nfc=S.combo.nfire,fcx=Math.cos(fa),fcy=Math.sin(fa),fpx=-fcy,fpy=fcx,fli,fj;
+    var FC=nfc?[['255,120,120','220,60,100','150,20,70','90,5,40'],['255,255,255','255,120,120','194,37,92','120,10,50'],['255,255,255','255,77,77','194,37,92','100,10,40'],['255,255,255','255,255,255','255,150,150','200,40,80']]:[['255,150,50','255,100,20','210,40,8','140,15,0'],['255,244,200','255,176,40','255,90,15','190,30,5'],['255,248,215','255,206,70','255,120,20','210,50,8'],['255,255,245','255,244,170','255,190,50','255,130,20']];
+    var FLY=[[1.55,1.18,0.2],[1.15,1.08,0.5],[0.82,0.9,0.75],[0.46,0.66,0.95]],oldCO=ctx.globalCompositeOperation,sH=Math.sin(Math.min(HA,1.0))*1.35;
+    ctx.globalCompositeOperation='lighter';
+    for(fli=0;fli<4;fli++){
+      var fwK=FLY[fli][0],flK=FLY[fli][1],fal=FLY[fli][2],ph=fli*1.7;
+      var fLen=RG*flK*fu*(0.9+0.08*Math.sin(t*19+ph)+0.05*Math.sin(t*41+ph*2)),FS=26,Lx=[],Ly=[],Rx=[],Ry=[];
+      for(fj=0;fj<=FS;fj++){
+        var fs=fj/FS,pf=Math.pow(fs,0.6)*Math.pow(Math.max(0,1-Math.pow(fs,1.7)),0.8);
+        var hw=pf*fLen*sH*0.5*fwK;
+        var nL=Math.sin(fs*15-t*23+ph)*0.5+Math.sin(fs*29-t*37+ph*2.3)*0.3+Math.sin(fs*7-t*11+ph*0.7)*0.4;
+        var nR=Math.sin(fs*14-t*21+ph+2)*0.5+Math.sin(fs*31-t*35+ph*1.9)*0.3+Math.sin(fs*8-t*13+ph*1.3)*0.4;
+        var bend=Math.sin(t*6+fs*3.2+ph)*fs*fs*fLen*0.1-fs*fs*fLen*0.06;
+        var ax=fm.x+fcx*fLen*fs+fpx*bend,ay=fm.y+fcy*fLen*fs+fpy*bend;
+        var wl=hw*(1+0.42*nL*(0.4+fs)),wr=hw*(1+0.42*nR*(0.4+fs));
+        Lx.push(ax+fpx*Math.max(0,wl));Ly.push(ay+fpy*Math.max(0,wl));Rx.push(ax-fpx*Math.max(0,wr));Ry.push(ay-fpy*Math.max(0,wr));
+      }
+      var fg=ctx.createLinearGradient(fm.x,fm.y,fm.x+fcx*fLen,fm.y+fcy*fLen),pc=FC[fli],fa0=fu*fal;
+      fg.addColorStop(0,'rgba('+pc[0]+','+fa0+')');fg.addColorStop(0.22,'rgba('+pc[1]+','+(fa0*0.95)+')');fg.addColorStop(0.58,'rgba('+pc[2]+','+(fa0*0.7)+')');fg.addColorStop(1,'rgba('+pc[3]+',0)');
+      ctx.globalAlpha=1;ctx.fillStyle=fg;
+      ctx.beginPath();ctx.moveTo(fm.x,fm.y);for(fj=0;fj<=FS;fj++)ctx.lineTo(Lx[fj],Ly[fj]);for(fj=FS;fj>=0;fj--)ctx.lineTo(Rx[fj],Ry[fj]);ctx.closePath();ctx.fill();
     }
-    ctx.globalAlpha=fu*0.9;ctx.fillStyle='#fff3bf';ctx.beginPath();ctx.arc(fm.x+Math.cos(fa)*8,fm.y+Math.sin(fa)*8,5+Math.sin(t*50)*1.5,0,Math.PI*2);ctx.fill();
+    /* 떨어져 나가는 불꽃 혀 */
+    for(fj=0;fj<16;fj++){
+      var lp=((t*1.7+fj*0.0875)%1),lr=RG*(0.25+0.95*lp),lo=Math.sin(fj*2.7+Math.floor(t*1.7+fj*0.0875)*1.9)*HA*0.7+Math.sin(t*8+fj)*0.06,la=fa+lo;
+      var lx=fm.x+Math.cos(la)*lr,ly=fm.y+Math.sin(la)*lr-lp*lp*18,ll=(12+14*(1-lp))*fu,lw=(3.5+3*(1-lp))*(1-lp*0.6),cs=Math.cos(la),sn=Math.sin(la);
+      ctx.globalAlpha=fu*(1-lp)*0.9;ctx.fillStyle='rgb('+(lp<0.4?FC[3][1]:FC[2][2])+')';
+      ctx.beginPath();ctx.moveTo(lx-cs*ll*0.4,ly-sn*ll*0.4);ctx.quadraticCurveTo(lx-sn*lw,ly+cs*lw,lx+cs*ll,ly+sn*ll);ctx.quadraticCurveTo(lx+sn*lw,ly-cs*lw,lx-cs*ll*0.4,ly-sn*ll*0.4);ctx.fill();
+    }
+    var fhg=ctx.createRadialGradient(fm.x+fcx*12,fm.y+fcy*12,1,fm.x+fcx*12,fm.y+fcy*12,34+5*Math.sin(t*37));
+    fhg.addColorStop(0,'rgba(255,255,255,0.95)');fhg.addColorStop(0.4,'rgba('+FC[2][1]+',0.6)');fhg.addColorStop(1,'rgba('+FC[1][2]+',0)');
+    ctx.globalAlpha=fu;ctx.fillStyle=fhg;ctx.beginPath();ctx.arc(fm.x+fcx*12,fm.y+fcy*12,38,0,Math.PI*2);ctx.fill();
+    ctx.globalCompositeOperation=oldCO;
   }
   for(i=0;i<N.fx.length;i++){
     var f=N.fx[i],a2=clamp(f.life/f.max,0,1);
@@ -3371,7 +3401,7 @@ function drawFlameBorder(x,y,w,h,sel){
 function tmRecord(win){
   if(S.test||S.tmDone)return;S.tmDone=true;
   try{
-    var r={ts:Date.now(),v:BUILD_ID,ch:S.ch||0,win:win?1:0,wave:S.wave,t:Math.round(S.runT),heat:S.heat,kills:S.kills,lvl:S.level,w:{},cb:Object.keys(S.combo).filter(function(k){return S.combo[k];}),rl:Object.keys(S.relics),dm:{},kl:{},hp:{},wt:{}};
+    var r={ts:Date.now(),v:BUILD_ID,ch:S.ch||0,win:win?1:0,q:S.quit?1:0,mp:S.mp?1:0,wave:S.wave,t:Math.round(S.runT),heat:S.heat,kills:S.kills,lvl:S.level,w:{},cb:Object.keys(S.combo).filter(function(k){return S.combo[k];}),rl:Object.keys(S.relics),dm:{},kl:{},hp:{},wt:{}};
     ORDER.forEach(function(id){var g=S.w[id];if(g.own)r.w[id]=[g.d,g.c,g.s];});
     for(var k in S.tm.dm)r.dm[k]=Math.round(S.tm.dm[k]);
     for(k in S.tm.kl)r.kl[k]=S.tm.kl[k];
@@ -3393,15 +3423,15 @@ function endGame(win){
   S.lk=null;S.lkz=[];S.ebullets=[];S.ebeams=[];S.bullets=[];S.bolts=[];S.missiles=[];S.ult.fx=null;
   if(!S.test&&!S.credited){
     S.credited=true;
-    S.earned=Math.round((S.kills+S.wave*20+S.bossTotal*100+(win?300:0))*0.5*(1+0.2*S.heat)*chf('cr'));
+    S.earned=S.quit?0:Math.round((S.kills+S.wave*20+S.bossTotal*100+(win?300:0))*0.5*(1+0.2*S.heat)*chf('cr'));
     S.heatUnlock=false;
     if(win&&S.heat===meta.heatMax&&meta.heatMax<MAXHEAT){meta.heatMax++;S.heatUnlock=true;}
-    meta.credits+=S.earned;meta.runs++;
+    meta.credits+=S.earned;if(!S.quit)meta.runs++;
     if(S.stamInfo&&!S.stamInfo.done){
       S.stamInfo.done=true;meta.active_run=0;var lv0=meta.acct_level;
       if(win){stamGainXp(S.stamInfo.cost);stamEv({t:'win_xp',xp:S.stamInfo.cost,acct_level:meta.acct_level,acct_xp:meta.acct_xp,leveled:meta.acct_level>lv0});}
-      else{meta.stamina_value+=S.stamInfo.cost;stamEv({t:'refund',cost:S.stamInfo.cost,stamina_value:meta.stamina_value,max_stamina:stamMax(meta.acct_level),wave:S.wave});}
-      S.stamInfo.res=win?'win':'refund';
+      else{var rf=S.quit?Math.max(0,S.stamInfo.cost-1):S.stamInfo.cost;meta.stamina_value+=rf;stamEv({t:S.quit?'quit':'refund',cost:S.stamInfo.cost,refund:rf,stamina_value:meta.stamina_value,max_stamina:stamMax(meta.acct_level),wave:S.wave});}
+      S.stamInfo.res=win?'win':(S.quit?'quit':'refund');
     }
     saveMeta();
   }
@@ -3708,9 +3738,9 @@ var CODEX={
   lase:{t:['단일','보스'],d:'4→36/초',c:'10초 후 5초',dd:'초당 4 → 36',cd:'10초 조사 후 5초 쿨타임',ax:[3,1,1,2,3],ex:['같은 적을 맞출수록 피해 증가 (4초에 상한)','타겟이 바뀌면 초기화','보스에게 피해 +35%, 사거리는 화면의 약 80%']},
   drone:{t:['방어','요격'],d:'탄 요격 (직접 공격 없음)',c:'요격 0.65초',dd:'적 탄환 1발 요격 (직접 공격 없음)',cd:'요격 후 0.65초',ax:[1,3,2,2,3],ex:['드론이 본진으로 날아오는 적 탄환을 직접 요격','보유 중 기관총 강화: 피해 +10~20%, 드론 수만큼 추가 관통 (관통할 때마다 피해 -33%), 푸른 탄환 (작열 기관총은 관통하며 맞을 때마다 폭발)','일반강화: 드론 증설 (+1기, 기관총 배율 +5%p)','기본: 충전 중인 적 빔을 날아가 취소시킴 (드론당 6초)','특수: 반격 파편 — 요격한 탄이 터져 주변에 피해','특수: 아이언 돔 — 10초마다 기지 근접 적을 밀쳐내고 1초 행동불가 (보스: 넉백 절반, 1초 감속)']},
   scan:{t:['유틸','표식'],d:'표식 +25% 피해',c:'7초',dd:'표식 대상 받는 피해 +25% (7초)',cd:'7초',ax:[1,2,3,2,3],ex:['체력 높은 적을 표식, 모든 무기의 피해가 증가','표식 대상은 은폐가 풀림','피해 강화: 증가량 +40%씩','일반강화: 정밀 주사 (표식 대상 +1체)','특수 (독립) 표식 이전 / 심층 분석 (증가량 ×1.4)']},
-  cryo:{t:['범위','군중제어'],d:'6 + 냉기',c:'5초',dd:'6 + 냉기 2중첩',cd:'5초',ax:[1,2,3,2,3],ex:['중첩마다 이속 -20% (보스는 최대 -30%)','2중첩이면 1.5초 빙결 (보스 제외)','일반강화: 범위 +20%','특수 (독립) 쇄빙: 빙결 적 받는 피해 +40%, 죽으면 파편','특수 (독립) 극저온: 한 번에 빙결, 빙결 +1초']},
+  cryo:{t:['범위','군중제어'],d:'6 + 냉기',c:'5초',dd:'6 + 냉기 2중첩',cd:'5초',ax:[1,2,3,2,3],ex:['중첩마다 이속 -20% (보스는 최대 -30%)','2중첩이면 1.5초 빙결 (보스 제외)','일반강화: 범위 +20%','특수 (독립) 쇄빙: 빙결 적 받는 피해 +40%, 죽으면 파편','특수 (독립) 극저온: 한 번에 빙결 (냉동 집속탄 보유 시 빙결 +1초로 대체)']},
   rail:{t:['단일','관통'],d:'70 (관통)',c:'6.5초',dd:'70 (일직선 전부 관통)',cd:'6.5초 (충전 1.1초)',ax:[3,1,1,2,3],ex:['충전 중 조준선이 보이고 대상을 추적','체력이 가장 높은 적을 노림','일반강화: 연속 발사 (총 화력 +50%, 100%/75%/67%)','특수 (독립) 장갑 관통 / 처형 (체력 25% 미만 즉사)']},
-  flame:{t:['범위','지속피해'],d:'4.5/0.15초 + 화상',c:'12초',dd:'0.15초마다 4.5 + 화상 (초당 2)',cd:'5초 분사 후 12초',ax:[2,3,1,1,2],ex:['사거리 190, 방사각 90°의 부채꼴 (발화 지점은 최소 10px 폭), 가까운 적을 따라 회전','불길 속 일반 적은 틱마다 뒤로 조금 밀려남 (1.5px, 보스 제외), 소이탄 폭풍 초강화 시 0.1초씩 행동불능','일반강화: 분사 +0.8초','특수 (독립) 유증: 화상 번짐 / 네이팜: 5초 불바다 / 연료 강화: 사거리 1.5배·방사각 60° / 화장: 처치 시 25% 불바다 3초']},
+  flame:{t:['범위','지속피해'],d:'4/0.15초 + 화상',c:'12초',dd:'0.15초마다 4 + 화상 (초당 2)',cd:'5초 분사 후 12초',ax:[2,3,1,1,2],ex:['사거리 190, 방사각 90°의 부채꼴 (발화 지점은 최소 10px 폭), 가까운 적을 따라 회전','불길 속 일반 적은 틱마다 뒤로 조금 밀려남 (1.5px, 보스 제외), 소이탄 폭풍 초강화 시 0.1초씩 행동불능','일반강화: 분사 +0.8초','특수 (독립) 유증: 화상 번짐 / 네이팜: 5초 불바다 / 연료 강화: 사거리 1.5배·방사각 60° / 화장: 처치 시 25% 불바다 3초']},
   mine:{t:['범위','설치'],d:'20 + 넉백',c:'3.2초마다 1개',dd:'20 (폭발 반경 80) + 넉백 + 이속 -45% 2.5초',cd:'3.2초마다 설치 (최대 6개)',ax:[2,2,2,2,2],ex:['화면 어디든 무작위로 설치, 0.6초 뒤 작동','밟으면 폭발해 뒤로 밀고 이동속도를 낮춤 (보스는 -25%)','일반강화: 지뢰 +2개, 설치 속도 +25%','특수 (독립) 도화선 점화: 터지면 주변 지뢰 피해·범위 강화(최대 3회) / 점착 장판 / 비축 증폭: 깔린 지뢰 1개당 피해 +8%·범위 +4%','지뢰는 라운드가 넘어가도 유지됨']},
   lockon:{t:['단일','필중'],d:'22×3발',c:'6초',dd:'22 × 3발 (각각 단일)',cd:'6초',ax:[2,1,1,2,2],ex:['가장 본진에 가까운 적 3체를 동시에 록온 후 일제 발사','곡선 궤적으로 목표를 끝까지 추적 (사거리 제한 없음)','미사일 계통: 실드에 막히고(실드 소모), 베어내기·재밍의 영향을 받음','목표 없이 남은 미사일(적 3체 미만)이나 목표를 잃은 미사일은 직진 후 소멸','일반강화: 피해·쿨타임 외에 록온 증설 (동시 록온 +1기, 최대 6기, 발당 피해 감소 없음)','특수강화 (서로 독립) 분열: 비행 중 소형 미사일 2발로 분열 (각 60% 피해, 풀 버스트에서는 미적용)','특수강화 (서로 독립) 공진: 폭발한 자리에 2.2초간 진동 영역, 영역 안 적 이동속도 50% 감소','초강화: 록온 없이 발사 수 ×2, 적 위치 주변을 무차별 폭격 (탄당 범위 피해 60%)']}
 };
@@ -3915,7 +3945,7 @@ function drawOwnedPanel(){
     }
   }
 }
-var CARD_BRIEF={"멀티 록온 미사일 공진": "폭발 자리에 감속 영역 (이속 -50%)", "메가빔 런처 연속 조사": "발사 후 같은 방향을 2번 더 훑음", "중력 캐논 쌍성": "보조 중력장 1개 추가", "빔 라이플 가열": "연속 명중할수록 빔 피해 누적 증가", "진동구 크기 증가": "범위 +20%, 틱 피해 +10%", "판넬 약화": "맞은 적이 받는 피해 +50%", "판넬 탄수 증가": "출격당 탄수 +2", "기관총 도탄": "맞은 탄이 근처 적 1체에 튕김 (70%)", "메가빔 런처 충격파": "맞은 적 주변에 충격파 (30%)", "번개 갈래 확대": "번개 갈래 +1", "판넬 탄 추가": "발사 탄 +1, 탄당 피해 -30%", "진동구 확산": "진동구가 점점 커짐", "집중 레이저 증가분 유지": "타겟이 바뀌어도 증가분 유지", "기관총 표식탄": "표식 중첩 → 받는 피해 증가 (모든 무기)", "번개 대전": "3초간 대전 → 번개가 주변 2체로 전이", "집중 레이저 폭발 레이저": "주기적으로 타겟에서 폭발 (범위 피해)", "판넬 기체 증설": "판넬 +1기, 총 화력 +30%", "EMP 펄스 정지": "닿은 적 1.2초 정지 (보스 제외)", "그레네이드 런처 단일 대형탄": "4발을 1발로 합침 (피해 합산)", "미사일 런처 미사일 추가": "발사 수 +1, 총 화력 +25%", "빔 라이플 잔광": "맞은 적이 1.5초간 열 피해 (30%)", "기관총 연발 증설": "탄수 +1, 총 화력 +50%", "EMP 펄스 무력화 확대": "한 번에 무력화하는 능력 +1개", "집중 레이저 체인 레이저": "주변 적 1기 동시 조사 (70%)", "중력 캐논 중력장 확대": "범위 +15%, 지속 +0.4초", "멀티 록온 미사일 록온 증설": "동시 록온 +1기", "번개 낙뢰": "4번째마다 체력 최대 적에 낙뢰 (×5)", "EMP 펄스 전이": "무력화한 적 주변 2체로 전이", "진동구 수렴": "진동구가 작아지며 피해 증가", "진동구 잔류 진동구": "종료 시 5초간 진동구 남김", "그레네이드 런처 탄환 증가": "탄수 +2, 총 화력 +40%", "미사일 런처 화상탄": "폭발에 휘말린 적 3초 지속 화상", "메가빔 런처 굵기 확대": "굵기 +30%, 피해 +10%", "중력 캐논 중력 붕괴": "내파 1단계 · 피해 ×1.8 · 범위 확대", "중력 캐논 내파": "소멸 시 내파 피해 +20", "멀티 록온 미사일 분열": "미사일이 2발로 분열 (60%)", "진동구 지속 증가": "지속 +3초, 타격 간격 단축", "메가빔 런처 다단히트": "여러 번 나눠 타격, 총 피해 증가", "빔 라이플 빔 막대 추가": "막대 +1, 총 화력 +50%", "요격 드론 드론 증설": "드론 +1기", "요격 드론 반격 파편": "요격한 탄이 터져 주변에 파편 피해", "요격 드론 빔 교란": "충전 중인 적 빔 취소 (드론당 6초)", "표식 스캐너 정밀 주사": "표식 대상 +1체", "표식 스캐너 표식 이전": "표식 대상이 죽으면 근처 적에게 이전", "표식 스캐너 심층 분석": "표식 피해 증가량 ×1.4", "냉동 캐논 범위 확대": "냉기 범위 +20%", "냉동 캐논 쇄빙": "빙결한 적 받는 피해 +40%, 죽으면 파편", "냉동 캐논 극저온": "한 번에 즉시 빙결, 빙결 +1초", "레일건 연속 발사": "연속 발사 +1회, 총 화력 +50%", "레일건 장갑 관통": "코팅·장벽·실드 적에게 ×1.5", "레일건 처형": "체력 25% 미만이 되면 즉사 (보스 제외)", "화염 방사기 연료 확장": "분사 시간 +0.8초", "화염 방사기 유증": "화상이 주변 적에게 번짐", "화염 방사기 네이팜": "종료 지점 5초 불바다", "화염 방사기 화장": "처치 시 25% · 3초 불바다", "지뢰 살포기 지뢰 증설": "지뢰 +2개, 설치 속도 +25%", "지뢰 살포기 도화선 점화": "터지면 주변 지뢰의 피해·범위 강화 (최대 3회)", "지뢰 살포기 점착 장판": "폭발 자리에 이속 -50% 장판 2.5초"};
+var CARD_BRIEF={"멀티 록온 미사일 공진": "폭발 자리에 감속 영역 (이속 -50%)", "메가빔 런처 연속 조사": "발사 후 같은 방향을 2번 더 훑음", "중력 캐논 쌍성": "보조 중력장 1개 추가", "빔 라이플 가열": "연속 명중할수록 빔 피해 누적 증가", "진동구 크기 증가": "범위 +20%, 틱 피해 +10%", "판넬 약화": "맞은 적이 받는 피해 +50%", "판넬 탄수 증가": "출격당 탄수 +2", "기관총 도탄": "맞은 탄이 근처 적 1체에 튕김 (70%)", "메가빔 런처 충격파": "맞은 적 주변에 충격파 (30%)", "번개 갈래 확대": "번개 갈래 +1", "판넬 탄 추가": "발사 탄 +1, 탄당 피해 -30%", "진동구 확산": "진동구가 점점 커짐", "집중 레이저 증가분 유지": "타겟이 바뀌어도 증가분 유지", "기관총 표식탄": "표식 중첩 → 받는 피해 증가 (모든 무기)", "번개 대전": "3초간 대전 → 번개가 주변 2체로 전이", "집중 레이저 폭발 레이저": "주기적으로 타겟에서 폭발 (범위 피해)", "판넬 기체 증설": "판넬 +1기, 총 화력 +30%", "EMP 펄스 정지": "닿은 적 1.2초 정지 (보스 제외)", "그레네이드 런처 단일 대형탄": "4발을 1발로 합침 (피해 합산)", "미사일 런처 미사일 추가": "발사 수 +1, 총 화력 +25%", "빔 라이플 잔광": "맞은 적이 1.5초간 열 피해 (30%)", "기관총 연발 증설": "탄수 +1, 총 화력 +50%", "EMP 펄스 무력화 확대": "한 번에 무력화하는 능력 +1개", "집중 레이저 체인 레이저": "주변 적 1기 동시 조사 (70%)", "중력 캐논 중력장 확대": "범위 +15%, 지속 +0.4초", "멀티 록온 미사일 록온 증설": "동시 록온 +1기", "번개 낙뢰": "4번째마다 체력 최대 적에 낙뢰 (×5)", "EMP 펄스 전이": "무력화한 적 주변 2체로 전이", "진동구 수렴": "진동구가 작아지며 피해 증가", "진동구 잔류 진동구": "종료 시 5초간 진동구 남김", "그레네이드 런처 탄환 증가": "탄수 +2, 총 화력 +40%", "미사일 런처 화상탄": "폭발에 휘말린 적 3초 지속 화상", "메가빔 런처 굵기 확대": "굵기 +30%, 피해 +10%", "중력 캐논 중력 붕괴": "내파 1단계 · 피해 ×1.8 · 범위 확대", "중력 캐논 내파": "소멸 시 내파 피해 +20", "멀티 록온 미사일 분열": "미사일이 2발로 분열 (60%)", "진동구 지속 증가": "지속 +3초, 타격 간격 단축", "메가빔 런처 다단히트": "여러 번 나눠 타격, 총 피해 증가", "빔 라이플 빔 막대 추가": "막대 +1, 총 화력 +50%", "요격 드론 드론 증설": "드론 +1기", "요격 드론 반격 파편": "요격한 탄이 터져 주변에 파편 피해", "요격 드론 빔 교란": "충전 중인 적 빔 취소 (드론당 6초)", "표식 스캐너 정밀 주사": "표식 대상 +1체", "표식 스캐너 표식 이전": "표식 대상이 죽으면 근처 적에게 이전", "표식 스캐너 심층 분석": "표식 피해 증가량 ×1.4", "냉동 캐논 범위 확대": "냉기 범위 +20%", "냉동 캐논 쇄빙": "빙결한 적 받는 피해 +40%, 죽으면 파편", "냉동 캐논 극저온": "한 번에 즉시 빙결", "레일건 연속 발사": "연속 발사 +1회, 총 화력 +50%", "레일건 장갑 관통": "코팅·장벽·실드 적에게 ×1.5", "레일건 처형": "체력 25% 미만이 되면 즉사 (보스 제외)", "화염 방사기 연료 확장": "분사 시간 +0.8초", "화염 방사기 유증": "화상이 주변 적에게 번짐", "화염 방사기 네이팜": "종료 지점 5초 불바다", "화염 방사기 화장": "처치 시 25% · 3초 불바다", "지뢰 살포기 지뢰 증설": "지뢰 +2개, 설치 속도 +25%", "지뢰 살포기 도화선 점화": "터지면 주변 지뢰의 피해·범위 강화 (최대 3회)", "지뢰 살포기 점착 장판": "폭발 자리에 이속 -50% 장판 2.5초"};
 
 var TERSE_SUB={'연발 증설':'탄 +1 · 화력 +50%','연사 강화':'연발 +1 (최대 1회)','도탄':'근처 적 1체 튕김 (70%)','표식탄':'표식 최대 '+MARK_MAX+'중 · 중첩당 피해 +'+Math.round(MARK_PER*100)+'%','빔 막대 추가':'막대 +1 · 화력 +50%','굵기 확대':'굵기 +30% · 피해 +10%','갈래 확대':'갈래 +1','중력장 확대':'범위 +15% · 지속 +0.4초','무력화 확대':'무력화 +1개','기체 증설':'기체 +1 · 화력 +30%','탄 추가':'탄 +1 · 탄당 피해 -30%','약화':'피격 적 받는 피해 +50%','탄수 증가':'출격 탄수 +2','미사일 추가':'발사 +1 · 화력 +25%','화상탄':'화상 3초 (폭발의 30%/초)','탄환 증가':'탄 +2 · 화력 +40%','단일 대형탄':'4발 → 1발 (피해 합산)','록온 증설':'록온 +1기','분열':'2발 분열 (60%)','공진':'감속 영역 '+LK_ZT+'초 · 이속 -50%','다단히트':'타격 +1회 · 총피해 +18%','가열':'연속 명중 피해 +'+Math.round(HEAT_PER*100)+'% 중첩 (최대 '+HEAT_MAX+'중)','잔광':'열 피해 '+GLOW_T+'초 ('+Math.round(GLOW_MUL*100)+'%)','연속 조사':'2회 추가 (각 '+Math.round(SWEEP_MUL*100)+'%)','충격파':'주변 '+SHOCK_R+'px · '+Math.round(SHOCK_MUL*100)+'%','대전':CHG_T+'초 대전 → 2체 전이','낙뢰':STRIKE_EVERY+'번째마다 낙뢰 (×'+STRIKE_MUL+')','중력 붕괴':'종료 시 내파 ×'+COLL_MUL,'쌍성':'보조 중력장 +1 (80%)','반격 파편':'요격탄 폭발 · 파편 피해','아이언 돔':'10초마다 근접 적 밀침 · 행동불가 1초','표식 이전':'사망 시 표식 이전','심층 분석':'표식 증가량 ×1.4','쇄빙':'빙결 적 피해 +40% · 사망 시 파편','극저온':'3중첩 즉시 빙결 · +1초','장갑 관통':'방어 적 피해 ×1.5','처형':'체력 25% 미만 즉사 (보스 제외)','유증':'화상 전파 (46px)','네이팜':'종료 시 불바다 5초','화장':'처치 시 25% · 불바다 3초','연료 강화':'사거리 ×1.5 · 방사각 60°','도화선 점화':'주변 지뢰 강화 (최대 3회)','점착 장판':'장판 2.5초 · 이속 -50%','비축 증폭':'지뢰 1개당 피해 +8%','정지':'정지 '+FREEZE_T+'초 (보스 제외)','전이':'주변 '+XFER_N+'체 전이','크기 증가':'범위 +20% · 틱 피해 +10%','지속 증가':'지속 +3초 · 타격 간격 단축','잔류 진동구':'종료 후 5초 잔류','확산':'점점 커짐','수렴':'점점 작아지며 피해 증가','폭발 레이저':'주기적 폭발 (70%)','증가분 유지':'타겟 변경해도 유지','체인 레이저':'주변 적 +1기 동시 조사 (70%)','범위':'도달 거리 +20%'};
 function terseOf(c){var ic=c.ic||{};if(!ic.w||!WDEF[ic.w])return null;var nm=WDEF[ic.w].name;if(c.n.indexOf(nm)!==0)return null;return TERSE_SUB[c.n.slice(nm.length).replace(/^\s+/,'')]||null;}
@@ -3981,7 +4011,7 @@ function drawCardIcon(c,y){
     drawGlyph((k==='sp'||k==='cnt')&&ic.g?ic.g:(k==='sp'?'sp':k),rx,cy,19,col,t);
   }
   if(sub&&cpt&&k!=='new')txt(sub,rx,y+91,sub.length>8?11:12,'#cfe8ff','center','bold');
-  if(cpt){ctx.fillStyle='#2a3558';ctx.fillRect(36,y+98,318,1);var dtx=(k==='new'?WEAP_BRIEF[ic.w]:(terseOf(c)||CARD_BRIEF[c.n]))||c.d;if(ic.b!=null&&ic.mx&&(k==='dmg'||k==='cd'||k==='range'||k==='charge'))dtx+='  ('+ic.b+'/'+ic.mx+'단계)';var tgs=(k==='new'&&CODEX[ic.w]&&CODEX[ic.w].t)?CODEX[ic.w].t.join(' · '):'';if(tgs){txt(tgs,195,y+111,9.5,'#7f8fb5','center');cardDesc(dtx,195,y+125,312,11,12,2,'#dbe7ff');}else cardDesc(dtx,195,y+113,312,11.5,14,2,'#dbe7ff');}
+  if(cpt){ctx.fillStyle='#2a3558';ctx.fillRect(36,y+98,318,1);var dtx=(k==='new'?WEAP_BRIEF[ic.w]:(terseOf(c)||CARD_BRIEF[c.n]))||c.d;if(c.n==='냉동 캐논 극저온'&&S.combo&&S.combo.mcryo)dtx='빙결 +1초 (냉동 집속탄이 즉시 빙결 대체)';if(ic.b!=null&&ic.mx&&(k==='dmg'||k==='cd'||k==='range'||k==='charge'))dtx+='  ('+ic.b+'/'+ic.mx+'단계)';var tgs=(k==='new'&&CODEX[ic.w]&&CODEX[ic.w].t)?CODEX[ic.w].t.join(' · '):'';if(tgs){txt(tgs,195,y+111,9.5,'#7f8fb5','center');cardDesc(dtx,195,y+125,312,11,12,2,'#dbe7ff');}else cardDesc(dtx,195,y+113,312,11.5,14,2,'#dbe7ff');}
   if(ic.w&&k!=='combo'){
     var cm=comboHints(ic.w),j;
     if(cm.length){
@@ -5058,7 +5088,8 @@ function drawOverlay(){
       txt('크레딧 '+meta.credits,374,44,18,'#ffd43b','right','bold');
       txt('금화 '+(meta.kits|0),374,62,11,'#7df9ff','right','bold');
       txt('도전 '+(meta.runs+1)+'  ·  등급 G'+gN+(gN<4?' (G'+(gN+1)+'까지 '+(gN*10-meta.runs)+'판)':' (최대)')+'  ·  후반 적 체력 +'+Math.round(0.02*Math.min(meta.runs,30)*100)+'%',16,76,10,'#ffd43b','left');
-      /* 상단: 시험/관리 버튼 */
+      /* 상단: 시험/관리 버튼 (개발용 · 로비 제목 5연타 또는 #dev) */
+      if(DEVUI){
       txt('TEST',16,86,9,'#6b7690','left','bold');
       ctx.strokeStyle='#b197fc';ctx.lineWidth=1.5;ctx.strokeRect(16.5,94.5,136,26);
       txt('전 무기 시험',84,111,12,'#d0bfff','center','bold');
@@ -5076,6 +5107,7 @@ function drawOverlay(){
         ctx.strokeStyle=gon?'#d0bfff':'#3a4460';ctx.lineWidth=gon?2:1;
         ctx.strokeRect(gx+0.5,126.5,52,22);
         txt('G'+(i+1),gx+26,141,11,gon?'#d0bfff':'#6b7690','center',gon?'bold':'');
+      }
       }
       /* 피로도 / 계정 레벨 */
       stamSync();
@@ -5175,9 +5207,9 @@ function drawOverlay(){
   }else if(S.state==='over'||S.state==='victory'){
     var win=S.state==='victory';
     ctx.fillStyle='rgba(5,7,13,0.82)';ctx.fillRect(0,0,W,H);
-    txt(win?MAXW+'웨이브 돌파!':'기지 파괴',W/2,120,30,win?'#69db7c':'#ff6b6b','center','bold');
+    txt(win?MAXW+'웨이브 돌파!':(S.quit?'출격 종료':'기지 파괴'),W/2,120,30,win?'#69db7c':(S.quit?'#ffd43b':'#ff6b6b'),'center','bold');
     txt('도달 웨이브 '+S.wave+'/'+MAXW+'  ·  처치 '+S.kills+'  ·  LV '+S.level,W/2,152,15,'#cfe8ff','center');
-    txt(S.test?'시험 모드: 크레딧 없음':'획득 크레딧 +'+S.earned,W/2,180,18,'#ffd43b','center','bold');
+    txt(S.test?'시험 모드: 크레딧 없음':(S.quit?'포기 · 보상 없음 · 피로도 -1':'획득 크레딧 +'+S.earned),W/2,180,18,'#ffd43b','center','bold');
     drawDpsGraph(20,200,350,170);
     var rcp=[],wl2=ORDER.filter(function(k){return S.w[k].own;}).map(function(k){var u3=S.w[k].d+S.w[k].c+S.w[k].s;return WDEF[k].short+(u3?'+'+u3:'');});
     rcp.push('무기  '+wl2.join(' · '));
@@ -5285,95 +5317,8 @@ function toLocal(e){
 function inRect(p,x,y,w,h){return p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h;}
 var uiPid=null;
 function pidOf(e){return e.pointerId==null?-1:e.pointerId;}
-cv.addEventListener('pointerdown',function(e){
-  uiPid=S.state!=='play'?pidOf(e):null;
-  if(e.preventDefault)e.preventDefault();
-  initAudio();
-  if(wakeOn&&!wakeLock&&wakeSt!=='미지원'&&wakeSt!=='불가')wakeAcquire();
-  var p=toLocal(e);
-  if(tutView){
-    uiPid=pidOf(e);
-    if(tutPg>=TUT_PAGES.length-1&&inRect(p,95,590,200,52)||inRect(p,W-90,12,90,34))tutClose();
-    else if(inRect(p,95,590,200,52))tutPg++;
-    return;
-  }
-  if(tmView){
-    uiPid=pidOf(e);
-    if(inRect(p,300,14,76,34)){tmView=false;tmMsg='';tmArm=0;}
-    else if(inRect(p,214,14,78,34))tmPage=tmPage?0:1;
-    else if(inRect(p,20,650,170,44))tmCopy();
-    else if(inRect(p,200,650,170,44)){if(tmArm>0){try{window.localStorage.removeItem('beamdef_tm_v1');}catch(er){}tmArm=0;tmMsg='삭제됨';}else tmArm=3;}
-    return;
-  }
-  if(NET.ui){uiPid=pidOf(e);netUIClick(p);return;}
-  if(NET.role==='guest'&&NET.st==='lost'){uiPid=pidOf(e);netClose();S=makeState('title',false);lobbyPage='main';return;}
-  if(paused&&S.state==='play'){
-    uiPid=pidOf(e);
-    if(inRect(p,95,230,200,56))paused=false;
-    else if(inRect(p,95,304,95,46)){soundOn=!soundOn;saveSettings();}
-    else if(inRect(p,200,304,95,46)){shakeOn=!shakeOn;saveSettings();}
-    else if(inRect(p,95,362,200,46)){wakeOn=!wakeOn;if(wakeOn){wakeSt='대기';wakeAcquire();}else wakeRelease();saveSettings();}
-    else if(inRect(p,95,508,200,46)){paused=false;endGame(false);}
-    else if(inRect(p,95,566,200,40)){tmView=true;}
-    else if(inRect(p,95,614,200,40)){tutOpen();}
-    else for(var sq=0;sq<3;sq++)if(inRect(p,95+sq*70,442,60,46)){GAME_SPEED=SPEEDS[sq];try{localStorage.setItem('beamdef_speed',String(GAME_SPEED));}catch(er){}}
-    return;
-  }
-  if(S.state==='play'&&NET.role!=='guest'&&inRect(p,316,10,64,42)){uiPid=pidOf(e);paused=true;return;}
-  if(S.state==='title'){
-    var li,lj;
-    if(lobbyPage!=='main'){
-      if(inRect(p,10,24,64,26)){lobbyPage=lobbyPage==='codexD'?'codex':(lobbyPage==='preset'?'loadout':'main');return;}
-      if(lobbyPage==='codex'||lobbyPage==='codexE'){
-        if(inRect(p,210,28,80,24)){lobbyPage='codex';return;}
-        if(inRect(p,296,28,80,24)){lobbyPage='codexE';return;}
-      }
-      if(lobbyPage==='codexE'){if(inRect(p,10,60,120,24))codexETab=0;else if(inRect(p,140,60,120,24))codexETab=1;return;}
-      if(lobbyPage==='codex'){var cpn=pagerHit(p,codexPg,Math.ceil(ORDER.length/CPG),640);if(cpn>=0){codexPg=cpn;return;}for(var ci2=codexPg*CPG;ci2<Math.min(ORDER.length,(codexPg+1)*CPG);ci2++)if(inRect(p,10,58+(ci2%CPG)*53,370,50)){codexSel=ORDER[ci2];lobbyPage='codexD';return;}}
-      if(lobbyPage==='preset'){presetsClick(p);return;}
-      if(lobbyPage==='loadout'){if(inRect(p,250,54,124,24)){lobbyPage='preset';tone(600,900,0.05,'triangle',0.03);return;}loadoutClick(p);return;}
-      if(lobbyPage==='upgrade'){
-        var upn=pagerHit(p,lobbyUp,Math.ceil(LROWS.length/LPG),650);if(upn>=0){lobbyUp=upn;return;}
-        for(li=lobbyUp*LPG;li<Math.min(LROWS.length,(lobbyUp+1)*LPG);li++)for(lj=0;lj<(LROWS[li]==='base'?1:(LROWS[li]==='ult'?2:3));lj++){
-          var br=lobbyBtn(li,lj);
-          if(inRect(p,br[0],br[1],br[2],br[3])){
-            var lv=meta.up[LROWS[li]][lj];
-            if(lv<MET_MAX&&meta.credits>=metaCost(lv)){meta.credits-=metaCost(lv);meta.up[LROWS[li]][lj]++;saveMeta();tone(900,1400,0.08,'triangle',0.04);}
-            return;
-          }
-        }
-      }
-      return;
-    }
-    if(inRect(p,284,158,86,44)){stamAd();return;}
-    if(inRect(p,30,214,160,52)){lobbyPage='upgrade';return;}
-    if(inRect(p,200,214,160,52)){lobbyPage='codex';return;}
-    if(inRect(p,30,274,330,26)){lobbyPage='loadout';return;}
-    if(inRect(p,66,307,26,22)){meta.heatSel=Math.max(0,meta.heatSel-1);saveMeta();return;}
-    if(inRect(p,126,307,26,22)){meta.heatSel=Math.min(meta.heatMax,meta.heatSel+1);saveMeta();return;}
-    for(var u2=0;u2<3;u2++){if(inRect(p,45+u2*105,390,100,32)){ultSel=ULTORDER[u2];return;}}
-    {var ck6=CHARS[meta.chr||0].k,cl6=(meta.cl[meta.chr||0])|0;
-     if(ck6&&inRect(p,228,572,146,20)){if(cl6<CH_MAXLV&&meta.kits>=chKitCost(cl6)){meta.kits-=chKitCost(cl6);meta.cl[meta.chr]=cl6+1;saveMeta();tone(900,1400,0.08,'triangle',0.04);}else tone(200,150,0.08,'square',0.04);return;}}
-    for(var c5=0;c5<CHARS.length;c5++){if(inRect(p,16+c5*72,454,68,116)){meta.chr=c5;saveMeta();tone(700,1000,0.06,'triangle',0.04);return;}}
-    for(var w2=0;w2<3;w2++){if(inRect(p,158+w2*56,94,52,26)){testWave=[1,5,10][w2];return;}}
-    if(inRect(p,302,596,72,68)){playMode=playMode%4+1;tone(520,780,0.05,'triangle',0.04);return;}
-    if(inRect(p,95,596,200,68)&&playMode===3){netStartUI(3);return;}
-    if(inRect(p,95,596,200,68)&&playMode===2&&!NET.hasGuest){if(loadoutList().length<LO_MAX){tone(200,150,0.08,'square',0.04);lobbyPage='loadout';return;}netStartUI(2);return;}
-    if(inRect(p,95,596,200,68)){if(loadoutList().length<LO_MAX){tone(200,150,0.08,'square',0.04);lobbyPage='loadout';return;}stamStart();return;}
-    if(inRect(p,16,94,136,26)){newGame(true);return;}
-    for(var g2=0;g2<4;g2++){if(inRect(p,158+g2*56,126,52,22)){testGrade=g2+1;return;}}
-    if(inRect(p,326,94,48,26)){
-      var nowT=Date.now();
-      if(resetArm>nowT){
-        meta.credits=0;meta.kits=0;meta.cl=CHARS.map(function(){return 0;});meta.runs=0;meta.acct_level=1;meta.acct_xp=0;meta.stamina_value=stamMax(1);meta.stamina_last_update=Date.now();meta.heatMax=0;meta.heatSel=0;Object.keys(meta.up).forEach(function(k){meta.up[k]=meta.up[k].map(function(){return 0;});});saveMeta();resetArm=0;
-      }else resetArm=nowT+3000;
-      return;
-    }
-    return;
-  }
-  if(S.state==='play'&&Math.hypot(p.x-UBX,p.y-UBY)<UBR+6){uiPid=pidOf(e);if(NET.role==='guest')netSendR({t:'u'});else fireUlt();return;}
-  if(S.state==='over'||S.state==='victory'){if(NET.role!=='guest'&&inRect(p,14,676,100,30)){tmView=true;return;}if(S.lock<=0||NET.role==='guest'){netClose();S=makeState('title',false);lobbyPage='main';}return;}
-  if(S.state==='pick'){
+var PK={down:null};
+function pickTap(p){
     if(S.lock>0)return;
     pickSync();
     if(S.mp&&S.P){
@@ -5407,10 +5352,106 @@ cv.addEventListener('pointerdown',function(e){
       }
     }
     return;
+}
+cv.addEventListener('pointerdown',function(e){
+  uiPid=S.state!=='play'?pidOf(e):null;
+  if(e.preventDefault)e.preventDefault();
+  initAudio();
+  if(wakeOn&&!wakeLock&&wakeSt!=='미지원'&&wakeSt!=='불가')wakeAcquire();
+  var p=toLocal(e);
+  if(tutView){
+    uiPid=pidOf(e);
+    if(tutPg>=TUT_PAGES.length-1&&inRect(p,95,590,200,52)||inRect(p,W-90,12,90,34))tutClose();
+    else if(inRect(p,95,590,200,52))tutPg++;
+    return;
   }
+  if(tmView){
+    uiPid=pidOf(e);
+    if(inRect(p,300,14,76,34)){tmView=false;tmMsg='';tmArm=0;}
+    else if(inRect(p,214,14,78,34))tmPage=tmPage?0:1;
+    else if(inRect(p,20,650,170,44))tmCopy();
+    else if(inRect(p,200,650,170,44)){if(tmArm>0){try{window.localStorage.removeItem('beamdef_tm_v1');}catch(er){}tmArm=0;tmMsg='삭제됨';}else tmArm=3;}
+    return;
+  }
+  if(NET.ui){uiPid=pidOf(e);netUIClick(p);return;}
+  if(NET.role==='guest'&&NET.st==='lost'){uiPid=pidOf(e);netClose();S=makeState('title',false);lobbyPage='main';return;}
+  if(paused&&S.state==='play'){
+    uiPid=pidOf(e);
+    if(inRect(p,95,230,200,56))paused=false;
+    else if(inRect(p,95,304,95,46)){soundOn=!soundOn;saveSettings();}
+    else if(inRect(p,200,304,95,46)){shakeOn=!shakeOn;saveSettings();}
+    else if(inRect(p,95,362,200,46)){wakeOn=!wakeOn;if(wakeOn){wakeSt='대기';wakeAcquire();}else wakeRelease();saveSettings();}
+    else if(inRect(p,95,508,200,46)){paused=false;S.quit=true;endGame(false);}
+    else if(inRect(p,95,566,200,40)){tmView=true;}
+    else if(inRect(p,95,614,200,40)){tutOpen();}
+    else for(var sq=0;sq<3;sq++)if(inRect(p,95+sq*70,442,60,46)){GAME_SPEED=SPEEDS[sq];try{localStorage.setItem('beamdef_speed',String(GAME_SPEED));}catch(er){}}
+    return;
+  }
+  if(S.state==='play'&&NET.role!=='guest'&&inRect(p,316,10,64,42)){uiPid=pidOf(e);paused=true;return;}
+  if(S.state==='title'){
+    var li,lj;
+    if(lobbyPage!=='main'){
+      if(inRect(p,10,24,64,26)){lobbyPage=lobbyPage==='codexD'?'codex':(lobbyPage==='preset'?'loadout':'main');return;}
+      if(lobbyPage==='codex'||lobbyPage==='codexE'){
+        if(inRect(p,210,28,80,24)){lobbyPage='codex';return;}
+        if(inRect(p,296,28,80,24)){lobbyPage='codexE';return;}
+      }
+      if(lobbyPage==='codexE'){if(inRect(p,10,60,120,24))codexETab=0;else if(inRect(p,140,60,120,24))codexETab=1;return;}
+      if(lobbyPage==='codex'){var cpn=pagerHit(p,codexPg,Math.ceil(ORDER.length/CPG),640);if(cpn>=0){codexPg=cpn;return;}for(var ci2=codexPg*CPG;ci2<Math.min(ORDER.length,(codexPg+1)*CPG);ci2++)if(inRect(p,10,58+(ci2%CPG)*53,370,50)){codexSel=ORDER[ci2];lobbyPage='codexD';return;}}
+      if(lobbyPage==='preset'){presetsClick(p);return;}
+      if(lobbyPage==='loadout'){if(inRect(p,250,54,124,24)){lobbyPage='preset';tone(600,900,0.05,'triangle',0.03);return;}loadoutClick(p);return;}
+      if(lobbyPage==='upgrade'){
+        var upn=pagerHit(p,lobbyUp,Math.ceil(LROWS.length/LPG),650);if(upn>=0){lobbyUp=upn;return;}
+        for(li=lobbyUp*LPG;li<Math.min(LROWS.length,(lobbyUp+1)*LPG);li++)for(lj=0;lj<(LROWS[li]==='base'?1:(LROWS[li]==='ult'?2:3));lj++){
+          var br=lobbyBtn(li,lj);
+          if(inRect(p,br[0],br[1],br[2],br[3])){
+            var lv=meta.up[LROWS[li]][lj];
+            if(lv<MET_MAX&&meta.credits>=metaCost(lv)){meta.credits-=metaCost(lv);meta.up[LROWS[li]][lj]++;saveMeta();tone(900,1400,0.08,'triangle',0.04);}
+            return;
+          }
+        }
+      }
+      return;
+    }
+    if(inRect(p,10,20,120,34)){devTap();return;}
+    if(inRect(p,284,158,86,44)){stamAd();return;}
+    if(inRect(p,30,214,160,52)){lobbyPage='upgrade';return;}
+    if(inRect(p,200,214,160,52)){lobbyPage='codex';return;}
+    if(inRect(p,30,274,330,26)){lobbyPage='loadout';return;}
+    if(inRect(p,66,307,26,22)){meta.heatSel=Math.max(0,meta.heatSel-1);saveMeta();return;}
+    if(inRect(p,126,307,26,22)){meta.heatSel=Math.min(meta.heatMax,meta.heatSel+1);saveMeta();return;}
+    for(var u2=0;u2<3;u2++){if(inRect(p,45+u2*105,390,100,32)){ultSel=ULTORDER[u2];return;}}
+    {var ck6=CHARS[meta.chr||0].k,cl6=(meta.cl[meta.chr||0])|0;
+     if(ck6&&inRect(p,228,572,146,20)){if(cl6<CH_MAXLV&&meta.kits>=chKitCost(cl6)){meta.kits-=chKitCost(cl6);meta.cl[meta.chr]=cl6+1;saveMeta();tone(900,1400,0.08,'triangle',0.04);}else tone(200,150,0.08,'square',0.04);return;}}
+    for(var c5=0;c5<CHARS.length;c5++){if(inRect(p,16+c5*72,454,68,116)){meta.chr=c5;saveMeta();tone(700,1000,0.06,'triangle',0.04);return;}}
+    if(DEVUI)for(var w2=0;w2<3;w2++){if(inRect(p,158+w2*56,94,52,26)){testWave=[1,5,10][w2];return;}}
+    if(inRect(p,302,596,72,68)){playMode=playMode%4+1;tone(520,780,0.05,'triangle',0.04);return;}
+    if(inRect(p,95,596,200,68)&&playMode===3){netStartUI(3);return;}
+    if(inRect(p,95,596,200,68)&&playMode===2&&!NET.hasGuest){if(loadoutList().length<LO_MAX){tone(200,150,0.08,'square',0.04);lobbyPage='loadout';return;}netStartUI(2);return;}
+    if(inRect(p,95,596,200,68)){if(loadoutList().length<LO_MAX){tone(200,150,0.08,'square',0.04);lobbyPage='loadout';return;}stamStart();return;}
+    if(DEVUI&&inRect(p,16,94,136,26)){newGame(true);return;}
+    if(DEVUI)for(var g2=0;g2<4;g2++){if(inRect(p,158+g2*56,126,52,22)){testGrade=g2+1;return;}}
+    if(DEVUI&&inRect(p,326,94,48,26)){
+      var nowT=Date.now();
+      if(resetArm>nowT){
+        meta.credits=0;meta.kits=0;meta.cl=CHARS.map(function(){return 0;});meta.runs=0;meta.acct_level=1;meta.acct_xp=0;meta.stamina_value=stamMax(1);meta.stamina_last_update=Date.now();meta.heatMax=0;meta.heatSel=0;Object.keys(meta.up).forEach(function(k){meta.up[k]=meta.up[k].map(function(){return 0;});});saveMeta();resetArm=0;
+      }else resetArm=nowT+3000;
+      return;
+    }
+    return;
+  }
+  if(S.state==='play'&&Math.hypot(p.x-UBX,p.y-UBY)<UBR+6){uiPid=pidOf(e);if(NET.role==='guest')netSendR({t:'u'});else fireUlt();return;}
+  if(S.state==='over'||S.state==='victory'){if(NET.role!=='guest'&&inRect(p,14,676,100,30)){tmView=true;return;}if(S.lock<=0||NET.role==='guest'){netClose();S=makeState('title',false);lobbyPage='main';}return;}
+  if(S.state==='pick'){PK.down={x:p.x,y:p.y,pid:pidOf(e)};return;}
   setTarget(p.x);
 });
-function uiRelease(e){if(uiPid!==null&&uiPid===pidOf(e))uiPid=null;}
+function uiRelease(e){
+  if(PK.down&&PK.down.pid===pidOf(e)){
+    var d=PK.down;PK.down=null;
+    if(e.type!=='pointercancel'&&S.state==='pick'){var q=toLocal(e);if(Math.hypot(q.x-d.x,q.y-d.y)<16)pickTap(d);}
+  }
+  if(uiPid!==null&&uiPid===pidOf(e))uiPid=null;
+}
 cv.addEventListener('pointerup',uiRelease);
 cv.addEventListener('pointercancel',uiRelease);
 window.addEventListener('pointerup',uiRelease);
