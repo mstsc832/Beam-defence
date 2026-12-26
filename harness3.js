@@ -187,7 +187,7 @@ if (s.stat.funnel < 3) fail('funnels should shoot while following');
   if (type === 'beam') {
     if (!dm_.slice(0, 5).every(v => v > 0)) fail('ult beam should hit enemies in column');
     if (dm_[5] !== 0) fail('ult beam should not hit enemies outside column');
-    if (dm_[2] < 66 * 0.5 * 6) fail('ult beam should hit multiple times');
+    if (Math.abs(dm_[2] - 150) > 1) fail('ult beam total should be 150 (17 ticks)');
   } else if (!dm_.every(v => v > 0)) fail('ult ' + type + ' should hit every enemy');
   if (s.stat.ult < 1) fail('ult not counted');
 });

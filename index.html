@@ -15,7 +15,7 @@ canvas{display:block;background:#0b0f1a;touch-action:none}
 <canvas id="c" width="390" height="720" aria-label="로그라이크 디펜스 타격감 프로토타입. 화면을 좌우로 드래그해 로봇을 움직입니다."></canvas>
 <!--@MAP
 이 주석의 용도: 게임 코드 검색을 빠르게 하는 목차(자동 생성, 게임 동작과 무관). 파일 설명은 tools/README.md 참고.
-CODE MAP (자동 생성: python3 tools/mkmap.py) · 줄번호=이 파일 기준 · 총 6583줄
+CODE MAP (자동 생성: python3 tools/mkmap.py) · 줄번호=이 파일 기준 · 총 6681줄
 검색 팁: grep -n "^function 이름" / 섹션 이동은 아래 [L시작] 사용. 수정 후 반드시 mkmap 재실행.
 [L1] (top)
   fn: bldPoint:97 saveSettings:102 wakeAcquire:106 wakeRelease:115 resize:123 rnd:136 clamp:137
@@ -24,71 +24,71 @@ CODE MAP (자동 생성: python3 tools/mkmap.py) · 줄번호=이 파일 기준 
   fn: initAudio:141 tone:147 noise:161 lpNoise:172 nz:183 boomMissile:196 boomLock:205 boom:212 railCharge:218 railFire:222 whoosh:229 rumble:230
   var: ac:140
 [L234] data
-  fn: comboAvail:334 wUps:339 chainZap:340 spPenMul:361 wUnl:384 stOpen:385 stHeatMax:386 wMul:387 wGold:388 wShard:389 shcSet:391 wShAvail:392 wShPay:393 stComShard:394 stBonus:395 stShard:396
-  var: ORDER:235 W1_A:236 WDEF:237 TYPES:257 MAXD:262 SP:263 RELICS:284 WTYPE:307 WTYPE_N:308 RELFAM:309 RELNEED:310 RELREP:311 MAXRELIC:312 HEAT_TXT:313 COMBO:314 COMBO_MINUP:338 ULT_CHARGE:350 ULT:351 ULTORDER:356 ultSel:357 UBX:358 DMG_STEP:359 PEN_T:360 SPPEN:366 S:368 NET:369 SND:370 NET_SRV:371 NET_HZ:372 RK:373 SKILLS:374 MAXW:381 NSTG:382 WUNL:383 SHC_USE:390 FIRST_GOLD:397
-[L398] 분석 이벤트: 로컬 링버퍼 + (앱) Firebase 브리지
-  fn: trL:402 langSet:410 faPlugin:413 consSetPlugin:414 trackBoot:415 trackProps:416 track:417 trackUserProps:429 chKitCost:433 chPct:434 chDesc:435 chf:436
-  var: LANG_KEY:399 _enRe:401 AN_KEY:411 meta:430 CHARS:431 CH_MAXLV:432 metaSave:437
-[L438] 피로도 / 계정 레벨 (설정값은 STAM에 모아둠)
-  fn: stamMax:440 xpNeed:441 stamEv:442 stamTake:443 stamSync:444 stamNext:455 stamGainXp:456 devTap:465 stamStart:467 adToday:479 adLeft:480 stamAd:482 loadoutList:496 loadMeta:502 saveMeta:540 metaCost:544 heatHp:545 heatSp:546 heatCnt:547 runRamp:548 lateHp:550 runHp:551 runSp:552 runCnt:553 stgDm:554 baseMaxOf:555 mD:556 mC:557 dm:558 relMul:559 cm:567 plOf:570 mpInit:571 plRun:577 nearRobotX:591 setTarget:592 makeState:593 tmSh:612 tmMs:613 tmHt:614 tmInc:615 startWave:616 bvPick:664 addMinions:665 bossBV:678 newGame:699
-  var: STAM:439 DEVUI:464 playMode:466 AD_DAILY:478 LO_N:495 MP_HP:549 DRAW_PL:569 WAVE_GAP:610 WAVE_SHIFT:611 MUT:644 MUT_P:651 BV:652 testWave:698
-[L723] positions
-  fn: mpos:724 nearest:744
-[L755] effects
-  fn: burst:756 addDebris:762 drawDebris:768 addImpact:778 addExplosion:785 fxBlast:792 addTrauma:799 addFreeze:800 addBeam:801 floatText:805 coatAng:806 coatArc:807 drawCoatFx:812 coatFx:853 barrierFx:865 shieldFx:870 slashFx:877 lzFx:883 hit:884
-[L938] ray helper
-  fn: rayHits:939
-[L953] weapons
-  fn: mgHitFx:954 clusFx:963 mgRicochet:974 updMG:983 microBoom:1011 updBullets:1024 fireBeamShot:1107 updBeam:1120 updBolts:1138 updGrenade:1176 updMissile:1212
-  var: DRONE_MG:982
-[L1231] 재밍: 미사일 계통 탄을 옆으로 튕겨냄
-  fn: jamReady:1233 jamDeflect:1234 explodeMissile:1246 explodeMissile0:1247 updMissiles:1274
-  var: JAM_CD:1232 MIS_R:1245
-[L1310] 멀티 록온 미사일
-  fn: lkN:1329 lkDmg:1330 lkLive:1331 lkState:1332 lkRetarget:1333 lkFire:1338 lkZone:1353 lkHit:1359 lkHit0:1360 updLockon:1392 drawLockon:1459 beamStopFx:1495 updMega:1503 genZap:1566 zapFan:1581 inZapSector:1582 segDist:1587 updLightning:1592 funSlot:1647 funMulti:1661 funWeak:1662 funAmmo:1663 funShots:1664 updFunnels:1666
-  var: HEAT_PER:1311 GEN:1312 NEWSP:1314 NF_STEP:1327 LK_CD:1328 BEAM_SPL_R:1494 ZAP_STUN:1591 FUN_MULTI_PEN:1660 FUN_TRIG_Y:1665
-[L1738] EMP pulse
-  fn: empRange:1740 empStrip:1741 empTick:1754 updEmp:1770 drawEmps:1828
-  var: EMP_DMG:1739
-[L1847] vibration ball
-  fn: vibMode:1850 vibR:1851 vibTick:1852 vibDmg:1853 vibShape:1854 vibPulse:1860 lzMode:1870 lzCap:1871 lzDps:1872 lzKeep:1873 lzDrop:1874 sfxAdd:1877 fodRoll:1878 updTides:1922 updMets:1941 lzTick:1965 updLase:1992 vibSlowAmt:2020 vibSlow:2021 updVib:2026 drawVibBall:2069 drawVib:2090 clusterTarget:2096 holeImp:2112 holeSpawn:2114 updHole:2120 updOrbsWells:2135
-  var: VIB_SPD:1848 VIB_MAXLV:1849 LZ_TICK:1869 FOD:1875 TIDE_DUR:1876 HOLE_SHR:2113
-[L2222] ultimate
-  fn: ultDmg:2223 fireUlt:2224 ultHit:2243 updUlt:2248
-  var: ULT_ON:2242
-[L2335] enemies / waves
-  fn: makeEnemy:2343 spawnBoss:2349 gradeForRuns:2382 pickKinds:2383 subsetKinds:2396 spawnEnemy:2406
-  var: ENEMY_SPEED:2336 HOLE_GROW:2337 BAR:2338 BOSS:2339 ENEMY_SCALE:2368 KINDS:2369
-[L2434] enemy attacks
-  fn: robotHit:2435 damageBase:2436 fireGun:2454 updEBullets:2463 startEBeam:2472 updEBeams:2478 alliesOf:2500 supportFx:2503 sk0:2508 supportAI:2509 meleeAI:2545 enemyAI:2567 metaTot:2581 spOpen:2582 spHint:2583 buildCards:2584 mgShare:2675 mpKeys:2679 mpBld:2680 mpBegin:2689 mpMirror:2698 mpChoose:2702 mpPickTick:2723 buildRelicCards:2732
-  var: HASTE_R:2507 MINION:2543 MELEE:2544 BUILD_ID:2578 MEGA_MAXM:2579 SPLV:2580 MG_VOL:2674
-[L2741] 신규 무기 6종 (초안 수치)
-  fn: nwClear:2743 XT:2744 afflicted:2745 scanBonus:2746 nwAng:2747 nwDeath:2748 dgBeams:2767 dgHitFx:2785 domeUpdate:2791 updDrone:2810 scanDebuff:2867 scanSweep:2875 updScan:2883 cryoBurst:2909 microCryo:2939 updCryo:2950 railTarget:2976 railBolt:2982 railBoltHit:3019 updRail:3039 flameGren:3079 updFlame:3086 mineBoom:3131 updMine:3147 debuffTick:3178 updNW:3181 cfx:3194 jag:3195 polyl:3196 polyStar:3197 updCmb:3198 drawCmb:3203 drawNW:3325 updateGame:3456 comboPickFx:3580 drawFlameBorder:3593 tmRecord:3610 tmLoad:3628 endGame:3629 updateFx:3660
-  var: NW_CD:2742 DGB:2766 DOME:2790 RLIT_DELAY:2981
-[L3706] draw
-  fn: poly:3707 line:3715 rectSt:3721 circ:3725 wrapKo:3730 txt:3752
-  var: EN_DICT:3745
-[L3760] icon library (unit space, neon line-art)
-  fn: icOpen:3761 icL:3762 icC:3763 icA:3764 icS:3765 icBolt:3766 icStar:3767 icArrow:3768 icEn:3769 icM:3776 icSpark:3777 icTr:3778 icMis:3779 drawWIcon:3787 drawGlyph:3885 icPlate:3947 icPips:3952 wSpec:3988 codexTotal:3993 drawStar:3994 drawStars:4000 codexChip:4001 codexChipL:4009
-  var: FAMN:3961 CODEX:3962 WSPEC:3983 CODEX_AX:3992 codexSel:4017
-[L4018] 적 도감
-  fn: codexTabs:4046 polyIcon:4053 drawCodexE:4058 spGlyph:4099 spMax:4107 comboHints:4113 roleBadge:4118 cardSub:4119 cardEffect:4133 drawOwnedPanel:4140 terseOf:4191 cardDesc:4193 relAff:4208 drawRelAff:4215 drawCardIcon:4222 bwPos:4270 bwSync:4271 drawBuilding:4285 drawBaseBar:4310 hexRGB:4319 lighten:4320 glowSpr:4325 glowAt:4332 assetImg:4340 assetSpr:4350 glyphSpr:4359 bgBuild:4374 drawBg:4401 cst:4407 drawChassis:4408 ownD:4442 drawRobotBody:4443 drawZapPath:4514 drawRobot:4547 drawFunnel:4553 drawEnemy:4564 drawMets:4638 drawSfxWorld:4657 drawSfxScreen:4730 drawLase:4749 drawWells:4782 drawFxAdd:4806 drawWorld:4994 btn:5060
-  var: codexETab:4019 ENEMY_DEX:4020 BOSS_DEX:4033 ABIL_DEX:4037 COMBO_MAIN:4098 ROLE_COL:4117 CARD_BRIEF:4188 TERSE_SUB:4190 WEAP_BRIEF:4192 NEON:4317 GLOW_C:4318 LETTER:4333 GLY_C:4334 ASSET_ON:4338 BG_CV:4373 BEAMSTYLE:4630
-[L5066] 플레이 기록(텔레메트리)
-  fn: tmAgg:5068 drawTm2:5080 drawTm:5091 tmCopy:5128 consOpen:5136 consApply:5137 consWrap:5140 drawCons:5142 consClick:5163 tutOpen:5179 tutClose:5180 drawTut:5181 drawPause:5214 drawHud:5232 drawUltBtn:5258 bkCode:5284 bkOpen:5285 lobbyNote:5305 loPmsg:5306 loSet:5307 loSame:5308 loCombos:5309 drawLoIcons:5310 drawLoRowBox:5314 drawLoBtn:5315 drawLoNames:5316 loRecipeLines:5317 loComboLine:5330 drawPresets:5331 presetsClick:5374 drawPager:5398 pagerHit:5402 loadoutClick:5403 lobbyBack:5418 lobbyBtn:5419 tmKey:5421 tmCard:5422 pickSync:5423 drawOverlay:5424 leafPath:5741 drawDpsGraph:5746
-  var: tmArm:5067 consView:5135 TUT_KEY:5172 TUT_PAGES:5173 LROWS:5274 LR:5275 LO_PRESETS:5276 loPopR:5283 CARD_Y:5420
-[L5787] b264: 인트로 + 버튼 연출
-  fn: nowS:5791 eo:5792 ixSeed:5793 ixShuffle:5806 ixPoly:5811 ixGlowText:5812 drawIntro:5821 btnFx:5932 drawBtnFx:5941 ctaFx:5957 drawTrans:5967 lobbyMin:5979 lobbyUnl1:5980 mpTutSeen:5982 sortieLay:5983 lobbyHubDraw:5997 render:6028 drawMpPickInfo:6049
-  var: FXOK:5788 INTRO:5789 BTNREC:5790 IX_EN:5794 SORT_LV:5981
-[L6070] input
-  fn: toLocal:6071 inRect:6075 pidOf:6077 pickTap:6079 pdMain:6119 uiRelease:6239
-  var: uiPid:6076 PK:6078
-[L6256] online (호스트 권위 · 스냅샷 동기화)
-  fn: netRep:6258 netSend:6264 netClose:6265 netPeerLost:6271 netOpened:6275 netUnwrap:6280 netRoomOpen:6281 netMkTr:6291 netHostRoom:6294 netJoinRoom:6315 netHasRoom:6332 netHost:6333 netJoin:6334 netLoadPeer:6335 netPeerOpts:6343 netWrapPeer:6344 netHostPeer:6347 netJoinPeer:6372 netWatch:6390 netSendR:6404 netStartUI:6409 netRecv:6413 netSnd:6426 netHostTick:6431 netApply:6439 netCap:6452 netInterp:6460 netExtrap:6474 netGuestFrame:6482 netUIClick:6495 drawNetUI:6516 drawNetLost:6550
-  var: NET_SKIP:6257 NET_ARR:6451
-[L6555] loop
-  fn: frame:6557
-  var: SPEEDS:6556
+  fn: comboAvail:334 wUps:339 chainZap:340 spPenMul:363 wUnl:386 stOpen:387 stHeatMax:388 wMul:389 wGold:390 wShard:391 shcSet:393 wShAvail:394 wShPay:395 stComShard:396 stBonus:397 stShard:398
+  var: ORDER:235 W1_A:236 WDEF:237 TYPES:257 MAXD:262 SP:263 RELICS:284 WTYPE:307 WTYPE_N:308 RELFAM:309 RELNEED:310 RELREP:311 MAXRELIC:312 HEAT_TXT:313 COMBO:314 COMBO_MINUP:338 ULT_CHARGE:350 ULT:351 ULTORDER:356 ULT_TICKS:358 ultSel:359 UBX:360 DMG_STEP:361 PEN_T:362 SPPEN:368 S:370 NET:371 SND:372 NET_SRV:373 NET_HZ:374 RK:375 SKILLS:376 MAXW:383 NSTG:384 WUNL:385 SHC_USE:392 FIRST_GOLD:399
+[L400] 분석 이벤트: 로컬 링버퍼 + (앱) Firebase 브리지
+  fn: trL:404 langSet:412 faPlugin:415 consSetPlugin:416 trackBoot:417 trackProps:418 track:419 trackUserProps:431 chKitCost:435 chPct:436 chDesc:437 chf:438
+  var: LANG_KEY:401 _enRe:403 AN_KEY:413 meta:432 CHARS:433 CH_MAXLV:434 metaSave:439
+[L440] 피로도 / 계정 레벨 (설정값은 STAM에 모아둠)
+  fn: stamMax:442 xpNeed:443 stamEv:444 stamTake:445 stamSync:446 stamNext:457 stamGainXp:458 devTap:467 stamStart:469 adToday:481 adLeft:482 stamAd:484 loadoutList:498 loadMeta:504 saveMeta:542 metaCost:546 heatHp:547 heatSp:548 heatCnt:549 runRamp:550 lateHp:552 runHp:553 runSp:554 runCnt:555 stgDm:556 baseMaxOf:557 mD:558 mC:559 dm:560 relMul:561 cm:569 plOf:572 mpInit:573 plRun:579 nearRobotX:593 setTarget:594 makeState:595 tmSh:614 tmMs:615 tmHt:616 tmInc:617 startWave:618 bvPick:666 addMinions:667 bossBV:680 newGame:701
+  var: STAM:441 DEVUI:466 playMode:468 AD_DAILY:480 LO_N:497 MP_HP:551 DRAW_PL:571 WAVE_GAP:612 WAVE_SHIFT:613 MUT:646 MUT_P:653 BV:654 testWave:700
+[L725] positions
+  fn: mpos:726 nearest:746
+[L757] effects
+  fn: burst:758 addDebris:764 drawDebris:770 addImpact:780 addExplosion:787 fxBlast:794 addTrauma:801 addFreeze:802 addBeam:803 floatText:807 coatAng:808 coatArc:809 drawCoatFx:814 coatFx:855 barrierFx:869 shieldFx:875 slashFx:882 lzFx:888 hit:889
+[L943] ray helper
+  fn: rayHits:944
+[L958] weapons
+  fn: mgHitFx:959 clusFx:968 mgRicochet:979 updMG:988 microBoom:1016 updBullets:1029 fireBeamShot:1112 updBeam:1125 updBolts:1143 updGrenade:1181 updMissile:1217
+  var: DRONE_MG:987
+[L1236] 재밍: 미사일 계통 탄을 옆으로 튕겨냄
+  fn: jamReady:1238 jamDeflect:1239 explodeMissile:1251 explodeMissile0:1252 updMissiles:1279
+  var: JAM_CD:1237 MIS_R:1250
+[L1315] 멀티 록온 미사일
+  fn: lkN:1334 lkDmg:1335 lkLive:1336 lkState:1337 lkRetarget:1338 lkFire:1343 lkZone:1358 lkHit:1364 lkHit0:1365 updLockon:1397 drawLockon:1464 beamStopFx:1500 updMega:1508 genZap:1571 zapFan:1586 inZapSector:1587 segDist:1592 updLightning:1597 funSlot:1652 funMulti:1666 funWeak:1667 funAmmo:1668 funShots:1669 updFunnels:1671
+  var: HEAT_PER:1316 GEN:1317 NEWSP:1319 NF_STEP:1332 LK_CD:1333 BEAM_SPL_R:1499 ZAP_STUN:1596 FUN_MULTI_PEN:1665 FUN_TRIG_Y:1670
+[L1743] EMP pulse
+  fn: empRange:1745 empStrip:1746 empTick:1759 updEmp:1775 drawEmps:1833
+  var: EMP_DMG:1744
+[L1852] vibration ball
+  fn: vibMode:1855 vibR:1856 vibTick:1857 vibDmg:1858 vibShape:1859 vibPulse:1865 lzMode:1875 lzCap:1876 lzDps:1877 lzKeep:1878 lzDrop:1879 sfxAdd:1882 fodRoll:1883 updTides:1927 updMets:1946 lzTick:1970 updLase:1997 vibSlowAmt:2025 vibSlow:2026 updVib:2031 drawVibBall:2074 drawVib:2095 clusterTarget:2101 holeImp:2117 holeSpawn:2119 updHole:2125 updOrbsWells:2140
+  var: VIB_SPD:1853 VIB_MAXLV:1854 LZ_TICK:1874 FOD:1880 TIDE_DUR:1881 HOLE_SHR:2118
+[L2227] ultimate
+  fn: ultDmg:2228 fireUlt:2229 ultHit:2248 updUlt:2254
+  var: ULT_ON:2247
+[L2354] enemies / waves
+  fn: makeEnemy:2362 spawnBoss:2368 gradeForRuns:2401 pickKinds:2402 subsetKinds:2415 spawnEnemy:2425
+  var: ENEMY_SPEED:2355 HOLE_GROW:2356 BAR:2357 BOSS:2358 ENEMY_SCALE:2387 KINDS:2388
+[L2453] enemy attacks
+  fn: robotHit:2454 damageBase:2455 fireGun:2473 updEBullets:2482 startEBeam:2491 updEBeams:2497 alliesOf:2519 supportFx:2522 sk0:2527 supportAI:2528 meleeAI:2564 enemyAI:2586 metaTot:2600 spOpen:2601 spHint:2602 buildCards:2603 mgShare:2694 mpKeys:2698 mpBld:2699 mpBegin:2708 mpMirror:2717 mpChoose:2721 mpPickTick:2742 buildRelicCards:2751
+  var: HASTE_R:2526 MINION:2562 MELEE:2563 BUILD_ID:2597 MEGA_MAXM:2598 SPLV:2599 MG_VOL:2693
+[L2760] 신규 무기 6종 (초안 수치)
+  fn: nwClear:2762 XT:2763 afflicted:2764 scanBonus:2765 nwAng:2766 nwDeath:2767 dgBeams:2786 dgHitFx:2804 domeUpdate:2810 updDrone:2829 scanDebuff:2886 scanSweep:2894 updScan:2902 cryoBurst:2928 microCryo:2958 updCryo:2969 railTarget:2995 railBolt:3001 railBoltHit:3038 updRail:3058 flameGren:3098 updFlame:3105 mineBoom:3150 updMine:3166 debuffTick:3197 updNW:3200 cfx:3213 jag:3214 polyl:3215 polyStar:3216 updCmb:3217 drawCmb:3222 drawNW:3344 updateGame:3475 comboPickFx:3599 drawFlameBorder:3612 tmRecord:3629 tmLoad:3647 endGame:3648 updateFx:3679
+  var: NW_CD:2761 DGB:2785 DOME:2809 RLIT_DELAY:3000
+[L3725] draw
+  fn: poly:3726 line:3734 rectSt:3740 circ:3744 wrapKo:3749 txt:3771
+  var: EN_DICT:3764
+[L3779] icon library (unit space, neon line-art)
+  fn: icOpen:3780 icL:3781 icC:3782 icA:3783 icS:3784 icBolt:3785 icStar:3786 icArrow:3787 icEn:3788 icM:3795 icSpark:3796 icTr:3797 icMis:3798 drawWIcon:3806 drawGlyph:3904 icPlate:3966 icPips:3971 wSpec:4007 codexTotal:4012 drawStar:4013 drawStars:4019 codexChip:4020 codexChipL:4028
+  var: FAMN:3980 CODEX:3981 WSPEC:4002 CODEX_AX:4011 codexSel:4036
+[L4037] 적 도감
+  fn: codexTabs:4065 polyIcon:4072 drawCodexE:4077 spGlyph:4118 spMax:4126 comboHints:4132 roleBadge:4137 cardSub:4138 cardEffect:4152 drawOwnedPanel:4159 terseOf:4210 cardDesc:4212 relAff:4227 drawRelAff:4234 drawCardIcon:4241 bwPos:4289 bwSync:4290 drawCoatDome:4305 addDome:4312 drawDomes:4316 drawCoatArc:4323 domeShatter:4345 drawBuilding:4353 drawBaseBar:4388 hexRGB:4397 lighten:4398 glowSpr:4403 glowAt:4410 assetImg:4420 assetSpr:4430 baseSpr:4440 glyphSpr:4449 bgBuild:4464 drawBg:4491 cst:4497 drawChassis:4498 ownD:4532 drawRobotBody:4533 drawZapPath:4604 drawRobot:4637 drawFunnel:4643 drawEnemy:4654 drawMets:4728 drawSfxWorld:4747 drawSfxScreen:4820 drawLase:4839 drawWells:4872 drawFxAdd:4896 drawWorld:5089 btn:5155
+  var: codexETab:4038 ENEMY_DEX:4039 BOSS_DEX:4052 ABIL_DEX:4056 COMBO_MAIN:4117 ROLE_COL:4136 CARD_BRIEF:4207 TERSE_SUB:4209 WEAP_BRIEF:4211 DOMES:4311 NEON:4395 GLOW_C:4396 LETTER:4411 GLY_C:4412 ASSET_ON:4416 BASE_SC:4439 BG_CV:4463 BEAMSTYLE:4720
+[L5161] 플레이 기록(텔레메트리)
+  fn: tmAgg:5163 drawTm2:5175 drawTm:5186 tmCopy:5223 consOpen:5231 consApply:5232 consWrap:5235 drawCons:5237 consClick:5258 tutOpen:5274 tutClose:5275 drawTut:5276 drawPause:5309 drawHud:5327 drawUltBtn:5353 bkCode:5379 bkOpen:5380 lobbyNote:5400 loPmsg:5401 loSet:5402 loSame:5403 loCombos:5404 drawLoIcons:5405 drawLoRowBox:5409 drawLoBtn:5410 drawLoNames:5411 loRecipeLines:5412 loComboLine:5425 drawPresets:5426 presetsClick:5472 drawPager:5496 pagerHit:5500 loadoutClick:5501 lobbyBack:5516 lobbyBtn:5517 tmKey:5519 tmCard:5520 pickSync:5521 drawOverlay:5522 leafPath:5839 drawDpsGraph:5844
+  var: tmArm:5162 consView:5230 TUT_KEY:5267 TUT_PAGES:5268 LROWS:5369 LR:5370 LO_PRESETS:5371 loPopR:5378 CARD_Y:5518
+[L5885] b264: 인트로 + 버튼 연출
+  fn: nowS:5889 eo:5890 ixSeed:5891 ixShuffle:5904 ixPoly:5909 ixGlowText:5910 drawIntro:5919 btnFx:6030 drawBtnFx:6039 ctaFx:6055 drawTrans:6065 lobbyMin:6077 lobbyUnl1:6078 mpTutSeen:6080 sortieLay:6081 lobbyHubDraw:6095 render:6126 drawMpPickInfo:6147
+  var: FXOK:5886 INTRO:5887 BTNREC:5888 IX_EN:5892 SORT_LV:6079
+[L6168] input
+  fn: toLocal:6169 inRect:6173 pidOf:6175 pickTap:6177 pdMain:6217 uiRelease:6337
+  var: uiPid:6174 PK:6176
+[L6354] online (호스트 권위 · 스냅샷 동기화)
+  fn: netRep:6356 netSend:6362 netClose:6363 netPeerLost:6369 netOpened:6373 netUnwrap:6378 netRoomOpen:6379 netMkTr:6389 netHostRoom:6392 netJoinRoom:6413 netHasRoom:6430 netHost:6431 netJoin:6432 netLoadPeer:6433 netPeerOpts:6441 netWrapPeer:6442 netHostPeer:6445 netJoinPeer:6470 netWatch:6488 netSendR:6502 netStartUI:6507 netRecv:6511 netSnd:6524 netHostTick:6529 netApply:6537 netCap:6550 netInterp:6558 netExtrap:6572 netGuestFrame:6580 netUIClick:6593 drawNetUI:6614 drawNetLost:6648
+  var: NET_SKIP:6355 NET_ARR:6549
+[L6653] loop
+  fn: frame:6655
+  var: SPEEDS:6654
 @MAP-->
 <script>
 (function(){
@@ -349,11 +349,13 @@ function chainZap(src,cnt,dmg,range,sty){
 }
 var ULT_CHARGE=120;
 var ULT={
-  beam:{name:'하이퍼 메가빔 런처',short:'하이퍼 빔',col:'#ff4d4d',desc:'정면 수직 대형 빔 3.5초 · 7회 타격 · 로봇 따라 이동',dmg:66},
+  beam:{name:'하이퍼 메가빔 런처',short:'하이퍼 빔',col:'#ff4d4d',desc:'수직 빔 3.5초 · 0.2초 틱 · 점점 강해짐',dmg:150},
   nuke:{name:'핵미사일',short:'핵',col:'#ffa94d',desc:'화면 중앙 폭발, 중심일수록 큰 피해',dmg:108},
   wave:{name:'충격 파동',short:'파동',col:'#69db7c',desc:'로봇에서 3겹 파동이 화면 끝까지 퍼짐',dmg:36}
 };
 var ULTORDER=['beam','nuke','wave'];
+/* 하이퍼 메가빔 런처(필살기) 틱 표: 0.2초마다 1틱, 총 150. 1~7틱 상승, 8틱(1.6초)부터 최대 */
+var ULT_TICKS=[1,3,4,6,7,9,10,11,11,11,11,11,11,11,11,11,11],ULT_TICK_DT=0.2,ULT_TICK_SUM=ULT_TICKS.reduce(function(a,b){return a+b;},0);
 var ultSel='beam';
 var UBX=338,UBY=598,UBR=34;
 var DMG_STEP=1.5,CD_STEP=0.85,ULT_DSTEP=1.25,ULT_CSTEP=0.88;
@@ -851,6 +853,8 @@ function drawCoatFx(c){
   ctx.restore();
 }
 function coatFx(e,broke){
+  if(!broke&&!ULT_ON&&e.hp>0)addDome(e,Math.atan2((RBY-40)-e.y,S.robotX-e.x),0.55,0.3);
+  if(ULT_ON){var tn=S.time||0;if(e.ucT!==undefined&&tn-e.ucT<0.4)return;e.ucT=tn;}
   if(!broke){
     S.stat.coatBlock++;coatArc(e,false);
     burst(e.x+Math.cos(coatAng(e))*e.r,e.y+Math.sin(coatAng(e))*e.r,'#7df9ff',6,200);
@@ -863,6 +867,7 @@ function coatFx(e,broke){
   }
 }
 function barrierFx(e){
+  if(ULT_ON){var tn=S.time||0;if(e.ubT!==undefined&&tn-e.ubT<0.4)return;e.ubT=tn;}
   e.fr=0.18;S.stat.barrierBlock++;
   S.rings.push({x:e.x,y:e.y,r:e.r+4,max:e.r+16,life:0.2,max_l:0.2,col:'#ffd43b',w:2});
   burst(e.x,e.y,'#ffd43b',4,180);
@@ -1158,7 +1163,7 @@ function updBolts(dt){
               for(sk=0;sk<S.enemies.length;sk++){var so=S.enemies[sk];if(so===e||so.dead||so.hideT>0)continue;if(Math.hypot(so.x-e.x,so.y-e.y)<sr+so.r){hit(so,sd,true,'blast');S.stat.beamSpl++;}}
               S.rings.push({x:e.x,y:e.y,r:4,max:sr,life:0.18,max_l:0.18,col:'#7df9ff',w:1.5});}
           }
-          if(e.coat&&bd<=10){var bl9=Math.hypot(b.vx,b.vy)||1;beamStopFx(b.x,b.y,b.vx/bl9,b.vy/bl9,false);b.dead=true;break;}
+          if(e.coat&&bd<=10){var bl9=Math.hypot(b.vx,b.vy)||1;beamStopFx(b.x,b.y,b.vx/bl9,b.vy/bl9,false);addDome(e,Math.atan2(-b.vy,-b.vx),0.6,0.3);b.dead=true;break;}
           if(b.n===0){S.stat.beamHit1++;addTrauma(0.3);addFreeze(0.05);}
           if(b.n===1)S.stat.beamHit2++;
           if(b.big){S.rings.push({x:e.x,y:e.y,r:6,max:e.r+34,life:0.3,max_l:0.3,col:'#69db7c',w:4});S.stars.push({x:e.x,y:e.y,life:0.22,max:0.22,size:30});burst(e.x,e.y,'#8ce99a',10,320);S.stat.comboFx++;}
@@ -1533,7 +1538,7 @@ function updMega(dt){
         var he=best.hs[i].e,got=hit(he,dmg,false,'beam');if(got>0)mgh++;
         if(got>0)addImpact(he.x,he.y,1.1);
         if(S.combo.hmega){addExplosion(he.x,he.y,42);S.rings.push({x:he.x,y:he.y,r:6,max:he.r+50,life:0.4,max_l:0.4,col:'#b197fc',w:5});hit(he,dmg*0.4,true,'blast');S.stat.comboFx++;}
-        if(he.coat&&(got===0||dmg<=10)){endT=Math.max(40,best.hs[i].t-he.r*0.5);stopI=i;beamStopFx(m.x+best.dx*endT,m.y+best.dy*endT,best.dx,best.dy,true);break;}
+        if(he.coat&&(got===0||dmg<=10)){endT=Math.max(40,best.hs[i].t-Math.max(he.r+26,46)*0.95);stopI=i;beamStopFx(m.x+best.dx*endT,m.y+best.dy*endT,best.dx,best.dy,true);addDome(he,Math.atan2(-best.dy,-best.dx),0.75,0.55);break;}
       }
       tmSh('mega');if(!mgh)tmMs('mega');
       var hsEff=stopI>=0?best.hs.slice(0,stopI+1):best.hs;
@@ -2241,7 +2246,8 @@ function fireUlt(){
 }
 var ULT_ON=false;
 function ultHit(e,mult){
-  ULT_ON=true;var got=hit(e,ultDmg()*mult,false,ultSel==='beam'?'beam':'blast');ULT_ON=false;
+  var uv=ultDmg()*mult;if(ultSel==='beam')uv=Math.max(1,Math.round(uv));
+  ULT_ON=true;var got=hit(e,uv,false,ultSel==='beam'?'beam':'blast');ULT_ON=false;
   if(got>0)addImpact(e.x,e.y,0.8);
   S.stat.ultHit++;
 }
@@ -2254,25 +2260,38 @@ function updUlt(dt){
   var f=u.fx;f.t+=dt;
   var cx=S.robotX,cy=RBY-40;
   if(f.type==='beam'){
-    var HT=3.5,HN=7,HW=W/4;
-    while((f.n|0)<HN&&f.t>=((f.n|0)+0.5)*(HT/HN)){
-      f.n=(f.n|0)+1;f.pulse=1;var nh=0;
+    var HT=3.5,HN=ULT_TICKS.length,HW=W/4;
+    while((f.n|0)<HN&&f.t>=((f.n|0)+1)*ULT_TICK_DT){
+      var tk0=f.n|0,big=(tk0%2===1);f.n=tk0+1;f.pulse=big?1:0.5;var nh=0;
+      /* 빔 코팅: 틱 피해가 10 이하이면 가장 가까운 코팅 적에서 빔이 막혀 뒤쪽 적은 맞지 않음 */
+      var tv=Math.max(1,Math.round(ultDmg()*ULT_TICKS[tk0]/ULT_TICK_SUM)),blk=null;
+      var oldBlk=f.blk;f.blk=null;f.stopY=null;
+      if(tv<=10)for(i=0;i<S.enemies.length;i++){
+        e=S.enemies[i];
+        if(e.dead||!e.coat)continue;
+        if(e.y-e.r<cy&&Math.abs(e.x-cx)<=HW+e.r*0.5&&(!blk||e.y>blk.y))blk=e;
+      }
+      if(blk){f.blk=blk;f.stopY=blk.y-blk.r*0.5;}
+      else if(oldBlk&&!oldBlk.dead)domeShatter(oldBlk);
       for(i=0;i<S.enemies.length;i++){
         e=S.enemies[i];
         if(e.dead)continue;
+        if(blk&&e!==blk&&e.y<f.stopY)continue;
         if(e.y-e.r<cy&&Math.abs(e.x-cx)<=HW+e.r*0.5){
           var ex0=e.x,ey0=e.y,er0=e.r;
-          ultHit(e,0.5);nh++;
-          fxBlast(ex0,ey0,'#ff3b3b','#ffffff',er0*1.6+22);
-          S.flashes.push({x:ex0,y:ey0,life:0.14,max:0.14,r:er0*2+18,col:'#ffe3e3'});
-          S.stars.push({x:ex0,y:ey0,life:0.2,max:0.2,size:er0*2.4+20});
-          burst(ex0,ey0,'#ff6b6b',10,420);
-          if(!e.dead&&!e.boss)e.ky-=34/(e.r/16);
+          ultHit(e,ULT_TICKS[tk0]/ULT_TICK_SUM);nh++;
+          if(big){
+            fxBlast(ex0,ey0,'#ff3b3b','#ffffff',er0*1.6+22);
+            S.flashes.push({x:ex0,y:ey0,life:0.14,max:0.14,r:er0*2+18,col:'#ffe3e3'});
+            S.stars.push({x:ex0,y:ey0,life:0.2,max:0.2,size:er0*2.4+20});
+            burst(ex0,ey0,'#ff6b6b',10,420);
+            if(!e.dead&&!e.boss)e.ky-=30/(e.r/16);
+          }else{burst(ex0,ey0,'#ff8787',4,260);}
         }
       }
-      S.flashes.push({x:cx,y:cy,life:0.12,max:0.12,r:70,col:'#ffd6d6'});
-      addTrauma(0.45);addFreeze(nh>0?0.05:0.02);S.white=Math.max(S.white||0,0.1);
-      noise(0.14,0.12);tone(260,70,0.16,'sawtooth',0.07);
+      S.flashes.push({x:cx,y:cy,life:0.12,max:0.12,r:big?70:46,col:'#ffd6d6'});
+      if(big){addTrauma(0.3);addFreeze(nh>0?0.04:0.02);S.white=Math.max(S.white||0,0.08);noise(0.14,0.12);tone(260,70,0.16,'sawtooth',0.07);}
+      else addTrauma(0.1);
     }
     if(f.pulse>0)f.pulse=Math.max(0,f.pulse-dt*7);
     if(f.t<HT){
@@ -2283,7 +2302,7 @@ function updUlt(dt){
         for(i=0;i<S.enemies.length;i++){
           e=S.enemies[i];
           if(e.dead)continue;
-          if(e.y-e.r<cy&&Math.abs(e.x-cx)<=HW+e.r*0.5){
+          if(e.y-e.r<cy&&Math.abs(e.x-cx)<=HW+e.r*0.5&&(f.stopY==null||e.y>=f.stopY)){
             S.flashes.push({x:e.x+rnd(-e.r,e.r)*0.5,y:e.y+e.r*0.4,life:0.06,max:0.06,r:e.r*0.9+8,col:'#ffd0d0'});
             burst(e.x,e.y+e.r*0.4,i%2?'#ffffff':'#ff8787',4,300);
           }
@@ -2575,7 +2594,7 @@ function enemyAI(e,dt){
   else if(e.atk==='support')supportAI(e,dt);
 }
 
-var BUILD_ID='b279';
+var BUILD_ID='b284';
 var MEGA_MAXM=3,MEGA_TICK=0.18,MEGA_W=0.625,MEGA_MULTI=0.18;
 var SPLV={lockon:[6,9],lase:[6,9,12],drone:[3,6],scan:[3,6],cryo:[3,6],rail:[3,6],flame:[3,6,9],mine:[3,6,9],mg:[3,6],emp:[3,6],hole:[3,6],vib:[3,6,9],funnel:[3,6,9],grenade:[6,9],beam:[6,9],mega:[6,9],lightning:[9,12],missile:[9,12,15]};
 function metaTot(id){var a=meta.up[id]||[0,0,0];return (a[0]|0)+1;}
@@ -3747,7 +3766,7 @@ EN_DICT['수집 항목: 앱 사용 이벤트, 기기·앱 식별자(Firebase Ana
 EN_DICT['이 게임은 만 16세 이상만 이용할 수 있습니다.']='This game is for ages 16 and over only.';
 EN_DICT['현재 설정: ']='Current setting: ';EN_DICT['분석 허용']='Analytics on';EN_DICT['분석 거부']='Analytics off';EN_DICT['미설정']='Unset';
 EN_DICT['플레이 버튼을 눌러 시작']='Tap Play to begin';EN_DICT['로봇이 자동으로 사격합니다  ·  화면을 좌우로 밀어 이동']='Robot fires automatically  ·  Drag left/right to move';EN_DICT['강화실 · 도감 · 출전 무기 · 스테이지 해금!']='Upgrades · Codex · Loadout · Stages unlocked!';
-EN_DICT['전투 준비']='Battle setup';EN_DICT['공통 조각 ']='Common shards ';EN_DICT[' · 사용 ON']=' · use ON';EN_DICT[' · 사용 OFF']=' · use OFF';EN_DICT['멀티플레이 해금!']='Multiplayer unlocked!';EN_DICT[' 달성 · 2인 협동 이용 가능']=' reached · 2-player co-op available';EN_DICT['시작 버튼 오른쪽 모드 버튼을 눌러 변경']='Tap the Mode button next to Start to switch';EN_DICT['방 생성 → 코드를 친구에게 전달']='Create room → share code with a friend';EN_DICT['친구에게 받은 코드 입력']='Enter the code from a friend';EN_DICT['AI 파트너와 혼자 연습']='Practice solo with an AI partner';EN_DICT['같은 기지를 함께 방어']='Defend the same base together';EN_DICT['확인']='OK';EN_DICT['시작']='Start';
+EN_DICT[' 필요']=' required';EN_DICT['사용 버튼으로 적용 · 카드를 누르면 레시피']='Use to apply · tap card for recipe';EN_DICT['전투 준비']='Battle setup';EN_DICT['공통 조각 ']='Common shards ';EN_DICT[' · 사용 ON']=' · use ON';EN_DICT[' · 사용 OFF']=' · use OFF';EN_DICT['멀티플레이 해금!']='Multiplayer unlocked!';EN_DICT[' 달성 · 2인 협동 이용 가능']=' reached · 2-player co-op available';EN_DICT['시작 버튼 오른쪽 모드 버튼을 눌러 변경']='Tap the Mode button next to Start to switch';EN_DICT['방 생성 → 코드를 친구에게 전달']='Create room → share code with a friend';EN_DICT['친구에게 받은 코드 입력']='Enter the code from a friend';EN_DICT['AI 파트너와 혼자 연습']='Practice solo with an AI partner';EN_DICT['같은 기지를 함께 방어']='Defend the same base together';EN_DICT['확인']='OK';EN_DICT['시작']='Start';
 EN_DICT['시작 전 확인']='Before you start';EN_DICT['이용할 수 없습니다']='Not available';EN_DICT['분석 없이 시작']='Start without analytics';
 function txt(s,x,y,size,col,align,weight,mw){
   if(LANG==='en'){s=trL(s);if(window.__enMiss&&/[가-힣]/.test(s))window.__enMiss[s]=1;}
@@ -4282,10 +4301,69 @@ function bwSync(hx){
   }
   while(broken>target){var cand=[];for(k=0;k<12;k++)if(S.bwin[k])cand.push(k);if(!cand.length)break;S.bwin[cand[Math.floor(Math.random()*cand.length)]]=0;broken--;}
 }
+/* 빔 코팅 돔: 평소엔 보이지 않다가, 빔이 닿는 면이 산란광으로 반짝이며 드러남 */
+function drawCoatDome(b,cx,k,uf){
+  var R=Math.max(b.r+26,46),hw=Math.min(97*k,R*3),x1=Math.max(b.x-R,cx-hw),x2=Math.min(b.x+R,cx+hw);
+  if(x2<=x1||k<=0.05)return;
+  var a1=Math.acos(clamp((x2-b.x)/R,-1,1)),a2=Math.acos(clamp((x1-b.x)/R,-1,1));
+  drawCoatArc(b.x,b.y,R,a1,a2,k);
+}
+var DOMES=[];
+function addDome(e,ang,span,dur){
+  for(var i=0;i<DOMES.length;i++)if(DOMES[i].e===e&&S.time-DOMES[i].t0<0.06){DOMES[i].a=ang;DOMES[i].t0=S.time;return;}
+  DOMES.push({e:e,a:ang,sp:span,t0:S.time,d:dur});if(DOMES.length>12)DOMES.shift();
+}
+function drawDomes(){
+  for(var i=DOMES.length-1;i>=0;i--){
+    var d=DOMES[i],age=S.time-d.t0;
+    if(age<0||age>=d.d||d.e.dead){DOMES.splice(i,1);continue;}
+    drawCoatArc(d.e.x,d.e.y,Math.max(d.e.r+26,46),d.a-d.sp,d.a+d.sp,1-age/d.d);
+  }
+}
+function drawCoatArc(bx,by,R,a1,a2,k){
+  var b={x:bx,y:by},tm=S.time,i,a,px,py,nx,ny,L;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  var fl=0.75+0.25*Math.sin(tm*47);
+  ctx.globalAlpha=0.1*k;ctx.strokeStyle='#7df9ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(b.x,b.y,R,0,Math.PI*2);ctx.stroke();
+  glowAt(b.x,b.y+R*0.4,R*1.5,'#7df9ff',0.22*k*fl);
+  ctx.globalAlpha=0.35*k*fl;ctx.strokeStyle='#7df9ff';ctx.lineWidth=9;ctx.beginPath();ctx.arc(b.x,b.y,R,a1,a2);ctx.stroke();
+  ctx.globalAlpha=0.95*k*fl;ctx.strokeStyle='#e3fafc';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(b.x,b.y,R,a1,a2);ctx.stroke();
+  for(i=0;i<22;i++){
+    a=a1+Math.random()*(a2-a1);px=b.x+Math.cos(a)*R;py=b.y+Math.sin(a)*R;nx=Math.cos(a);ny=Math.sin(a);
+    L=6+Math.random()*10;ctx.globalAlpha=(0.4+Math.random()*0.6)*k;ctx.strokeStyle=Math.random()<0.5?'#ffffff':'#7df9ff';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(px-L,py);ctx.lineTo(px+L,py);ctx.moveTo(px,py-L);ctx.lineTo(px,py+L);ctx.stroke();
+  }
+  for(i=0;i<18;i++){
+    a=a1+Math.random()*(a2-a1);px=b.x+Math.cos(a)*R;py=b.y+Math.sin(a)*R;
+    var tx=-Math.sin(a),ty=Math.cos(a),sg=(a<(a1+a2)/2)?-1:1,sp=(0.5+Math.random()*0.9),ln=18+Math.random()*42;
+    var ex=px+(tx*sg*sp+Math.cos(a)*0.45)*ln,ey=py+(ty*sg*sp+Math.sin(a)*0.45)*ln;
+    ctx.globalAlpha=(0.35+Math.random()*0.5)*k;ctx.strokeStyle=Math.random()<0.5?'#ff8787':'#ffe3e3';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(ex,ey);ctx.stroke();
+  }
+  ctx.restore();
+}
+function domeShatter(b){
+  var R=Math.max(b.r+26,46);
+  S.rings.push({x:b.x,y:b.y,r:R*0.6,max:R+46,life:0.35,max_l:0.35,col:'#7df9ff',w:4});
+  S.rings.push({x:b.x,y:b.y,r:R*0.3,max:R+20,life:0.25,max_l:0.25,col:'#ffffff',w:2});
+  S.flashes.push({x:b.x,y:b.y,life:0.12,max:0.12,r:R*2.2,col:'#c5f6fa'});
+  burst(b.x,b.y,'#7df9ff',18,520);burst(b.x,b.y,'#ffffff',8,360);
+  floatText(b.x,b.y-b.r-16,'코팅 파쇄','#ffffff');tone(1200,300,0.14,'sawtooth',0.05);
+}
 function drawBuilding(){
   var x0=BLD_X,y0=BLD_Y,w=BLD_W,h=BLD_H,f=clamp(S.baseHp/S.baseMax,0,1),hv=clamp(S.hurt/0.3,0,1),r,c;
   bwSync(null);
   var bcol=f>0.3?NEON.base:'#ff6b6b';
+  if(ASSET_ON&&ASSET_SVG['B']&&typeof document.createElement==='function'){
+    var bsp=baseSpr(bcol,false);
+    if(bsp){
+      ctx.globalCompositeOperation='lighter';glowAt(W/2,BASE_GY-34,70,bcol,0.3);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+      var bx=W/2-bsp.s/2,by2=BASE_GY-90*BASE_SC-BASE_PAD;
+      ctx.drawImage(bsp.c,bx,by2,bsp.s,bsp.s);
+      if(hv>0){var hsp=baseSpr('#ff6b6b',false);if(hsp){ctx.globalAlpha=hv*0.8;ctx.drawImage(hsp.c,bx,by2,hsp.s,hsp.s);ctx.globalAlpha=1;}}
+      return;
+    }
+  }
   ctx.globalCompositeOperation='lighter';glowAt(x0+w/2,y0+h/2,w*0.75,bcol,0.35);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   ctx.fillStyle='#0e1730';ctx.fillRect(x0,y0,w,h);
   ctx.globalAlpha=0.25;ctx.strokeStyle=bcol;ctx.lineWidth=4;ctx.strokeRect(x0+0.5,y0+0.5,w-1,h-1);ctx.globalAlpha=1;
@@ -4336,7 +4414,9 @@ var GLY_C={};
    ASSET_SVG[글자]=SVG문자열 (viewBox 0 0 100 100, 강조색=currentColor, 몸통 채움=#2a0f24).
    이미지가 아직 로딩 중이거나 실패하면 기존 글자 스프라이트로 자동 대체. ASSET_ON=false 로 전부 끌 수 있음. */
 var ASSET_ON=true,ASSET_SVG={},ASSET_IMG={},ASSET_C={};
-ASSET_SVG['a']='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g stroke-linejoin="round" stroke-linecap="round"><path d="M44 12L38 2M56 12L62 2" stroke="currentColor" stroke-width="3" fill="none"/><path d="M19 38L3 31L9 54Z M81 38L97 31L91 54Z" fill="currentColor" stroke="currentColor" stroke-width="2"/><path d="M50 10L82 28V66L50 90L18 66V28Z" fill="#2a0f24" stroke="currentColor" stroke-width="5"/><path d="M50 23L69 34V60L50 75L31 60V34Z" fill="none" stroke="currentColor" stroke-width="2" opacity="0.55"/><circle cx="50" cy="48" r="10" fill="currentColor"/><circle cx="50" cy="48" r="4" fill="#2a0f24"/></g></svg>';
+ASSET_SVG['a']='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M68,20 C76,20 79,28 79,38 L79,76 C79,82 74,84 70,80 L65,73 L65,33 C52,22 28,24 21,42 C16,55 18,74 34,82 C48,88 60,80 65,72" fill="#2a0f24" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><polygon points="50,86 38,60 44,32 56,32 62,60" fill="#2a0f24" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M26,48 C28,39 36,34 44,34 M27,64 C30,72 37,75 43,75" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.55"/><polygon points="36,24 42,14 48,26" fill="#2a0f24" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" opacity="0.85"/><polygon points="64,24 58,14 52,26" fill="#2a0f24" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" opacity="0.85"/><polygon points="50,74 44,57 50,51 56,57" fill="currentColor" opacity="0.95"/><line x1="50" y1="36" x2="50" y2="49" stroke="currentColor" stroke-width="2" opacity="0.65"/></svg>';
+ASSET_SVG['M']='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="10,84 10,20 26,12 42,42 50,52 58,42 74,12 90,20 90,84 74,88 70,48 56,74 50,82 44,74 30,48 26,88" fill="#2a0f24" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><polygon points="6,66 10,36 10,74" fill="#2a0f24" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><polygon points="94,66 90,36 90,74" fill="#2a0f24" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><polygon points="16,28 24,23 24,78 16,74" fill="#2a0f24" stroke="currentColor" stroke-width="1.8" opacity="0.75"/><polygon points="84,28 76,23 76,78 84,74" fill="#2a0f24" stroke="currentColor" stroke-width="1.8" opacity="0.75"/><line x1="20" y1="32" x2="20" y2="68" stroke="currentColor" stroke-width="2.2" opacity="0.9"/><line x1="80" y1="32" x2="80" y2="68" stroke="currentColor" stroke-width="2.2" opacity="0.9"/><path d="M27,22 L46,56 M73,22 L54,56" stroke="currentColor" stroke-width="1.6" opacity="0.55"/><polygon points="50,74 41,56 46,44 54,44 59,56" fill="#2a0f24" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="50" cy="58" r="6" fill="currentColor" opacity="0.95"/><circle cx="50" cy="58" r="10" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/><circle cx="18" cy="84" r="2.2" fill="currentColor"/><circle cx="82" cy="84" r="2.2" fill="currentColor"/></svg>';
+ASSET_SVG['B']='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="14,90 22,58 29,55 29,90" fill="#2a0f24" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><polygon points="86,90 78,58 71,55 71,90" fill="#2a0f24" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><line x1="23" y1="62" x2="20" y2="85" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/><line x1="77" y1="62" x2="80" y2="85" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/><polygon points="27,90 32,42 39,34 39,90" fill="#2a0f24" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><polygon points="73,90 68,42 61,34 61,90" fill="#2a0f24" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M31 66 L39 62 M32 54 L39 51 M69 66 L61 62 M68 54 L61 51" stroke="currentColor" stroke-width="1.2" opacity="0.5"/><polygon points="39,90 40,24 46,18 46,90" fill="#2a0f24" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><polygon points="61,90 60,24 54,18 54,90" fill="#2a0f24" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><rect x="46" y="25" width="8" height="65" fill="#2a0f24" stroke="currentColor" stroke-width="1.4" opacity="0.85"/><rect x="48" y="27" width="4" height="58" rx="2" fill="currentColor" opacity="0.9"/><line x1="50" y1="22" x2="50" y2="86" stroke="currentColor" stroke-width="1.8" opacity="0.95"/><path d="M41 34 H59 M41 48 H59 M39 68 H61" stroke="currentColor" stroke-width="1.3" opacity="0.45"/><polygon points="44,90 50,80 56,90" fill="#2a0f24" stroke="currentColor" stroke-width="1.6"/><path d="M10 90 H90" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M26 94 H74" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/></svg>';
 function assetImg(ch,col,fl){
   var k=ch+'|'+(fl?'#fff':col);if(ASSET_IMG[k]!==undefined)return ASSET_IMG[k];
   if(typeof Image==='undefined'||typeof btoa==='undefined'){return ASSET_IMG[k]=null;}
@@ -4355,6 +4435,16 @@ function assetSpr(ch,r,col,fl){
   g.shadowColor=fl?'#ffffff':col;g.shadowBlur=Math.max(6,rr*0.7);g.globalAlpha=fl?0.5:0.4;g.drawImage(im,side/2-sz/2,side/2-sz/2,sz,sz);
   g.shadowBlur=0;g.globalAlpha=1;g.drawImage(im,side/2-sz/2,side/2-sz/2,sz,sz);
   return ASSET_C[key]={c:c,s:side};
+}
+var BASE_SC=1.24,BASE_PAD=14,BASE_GY=653,BASE_C={};
+function baseSpr(col,fl){
+  var key=col+'|'+(fl?1:0);if(BASE_C[key]!==undefined)return BASE_C[key];
+  var im=assetImg('B',col,fl);if(!im)return null;
+  var d=2,bs=100*BASE_SC,side=Math.ceil(bs+BASE_PAD*2),c=document.createElement('canvas');c.width=c.height=side*d;
+  var g=c.getContext('2d');g.scale(d,d);
+  g.shadowColor=fl?'#ffffff':col;g.shadowBlur=10;g.globalAlpha=fl?0.5:0.45;g.drawImage(im,BASE_PAD,BASE_PAD,bs,bs);
+  g.shadowBlur=0;g.globalAlpha=1;g.drawImage(im,BASE_PAD,BASE_PAD,bs,bs);
+  return BASE_C[key]={c:c,s:side};
 }
 function glyphSpr(ch,r,col,fl){
   if(ASSET_ON&&ASSET_SVG[ch]&&typeof document.createElement==='function'){var as=assetSpr(ch,r,col,fl);if(as)return as;}
@@ -4853,22 +4943,27 @@ function drawFxAdd(){
       line(ex0,ey0,ex0+ee.dx*900,ey0+ee.dy*900,'#ffffff',3,1);
     }
   }
+  drawDomes();
   var uf=S.ult.fx;
   if(uf){
     var m2,cx2=S.robotX,cy2=RBY-40;
     if(uf.type==='beam'){
       var bf=clamp(Math.min(uf.t/0.15,(3.5-uf.t)/0.3,1),0,1),bk=bf*(0.97+0.03*Math.sin(S.time*60))*(1+0.16*(uf.pulse||0));
       var BW=[195,122,66,26],BC=['#a61e1e','#ff3b3b','#ffb3b3','#ffffff'],BA=[0.3,0.55,1,1],BAM=[0.07,0.06,0.04,0.02];
+      var ub=uf.blk&&!uf.blk.dead?uf.blk:null,tyv=ub?ub.y:-10;
+      if(ub){ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(ub.x,ub.y,Math.max(ub.r+26,46),0,Math.PI*2);ctx.clip('evenodd');}
       ctx.globalCompositeOperation='lighter';
       for(m2=0;m2<4;m2++){
-        var hw=BW[m2]*0.5*bk,am=BAM[m2]*hw,ph=S.time*13-m2*0.9,ys,xs;
+        var hw=BW[m2]*0.5*bk,am=BAM[m2]*hw,ph=S.time*13-m2*0.9,ys,xs,hwE=function(y){return hw;};
+        if(ub){var dR=Math.max(ub.r+26,46),y0=ub.y+dR*0.8,dr=Math.min(dR*0.95,hw),hh=hw;hwE=function(y){if(y>=y0+120)return hh;var q=clamp((y-y0)/120,0,1);return dr+(hh-dr)*q*q;};}
         ctx.fillStyle=BC[m2];ctx.globalAlpha=BA[m2]*bf;ctx.beginPath();
-        for(ys=cy2;ys>=-10;ys-=8){xs=cx2-hw-am*Math.sin(ys*0.045+ph)-am*0.5*Math.sin(ys*0.11-ph*1.7);if(ys===cy2)ctx.moveTo(xs,ys);else ctx.lineTo(xs,ys);}
-        for(ys=-10;ys<=cy2;ys+=8){ctx.lineTo(cx2+hw+am*Math.sin(ys*0.045+ph+1.3)+am*0.5*Math.sin(ys*0.11-ph*1.7+0.8),ys);}
+        for(ys=cy2;ys>=tyv;ys-=8){xs=cx2-hwE(ys)-am*Math.sin(ys*0.045+ph)-am*0.5*Math.sin(ys*0.11-ph*1.7);if(ys===cy2)ctx.moveTo(xs,ys);else ctx.lineTo(xs,ys);}
+        for(ys=tyv;ys<=cy2;ys+=8){ctx.lineTo(cx2+hwE(ys)+am*Math.sin(ys*0.045+ph+1.3)+am*0.5*Math.sin(ys*0.11-ph*1.7+0.8),ys);}
         ctx.closePath();ctx.fill();
       }
       ctx.globalAlpha=1;
-      var bmr=(26+8*Math.sin(S.time*40))*bk*2.4;if(uf.pulse>0){ctx.globalAlpha=uf.pulse*0.35;ctx.fillStyle='#ffffff';ctx.fillRect(cx2-BW[1]*0.5*bk,-10,BW[1]*bk,cy2+10);ctx.globalAlpha=1;}
+      var bmr=(26+8*Math.sin(S.time*40))*bk*2.4;if(uf.pulse>0){ctx.globalAlpha=uf.pulse*0.35;ctx.fillStyle='#ffffff';var pw=ub?Math.min(BW[1]*bk,Math.max(ub.r+26,46)*1.7):BW[1]*bk;ctx.fillRect(cx2-pw*0.5,tyv,pw,cy2-tyv);ctx.globalAlpha=1;}
+      if(ub){ctx.restore();drawCoatDome(ub,cx2,bk*bf,uf);}
       circ(cx2,cy2,bmr*1.5,BC[1],0.28*bf);circ(cx2,cy2,bmr,BC[2],0.6*bf);circ(cx2,cy2,bmr*0.5,'#ffffff',0.95*bf);
       ctx.globalCompositeOperation='source-over';
     }else if(uf.type==='nuke'){
@@ -5341,7 +5436,9 @@ function drawPresets(){
       txt(P.n,20,y+19,14,'#ffffff','left','bold');txt(P.d,20+(P.n.length*14+8),y+19,10,'#9fb4e0','left');
       txt(loComboLine(P.w,true)+' · 탭하여 레시피',20,y+38,10,'#ffd43b','left');
       drawLoIcons(P.w,38,y+58,50,11);drawLoNames(P.w,38,y+80,50);
-      drawLoBtn(296,y+8,76,28,same?'적용 중':'사용',!same);
+      var lkw=P.w.filter(function(k){return !wUnl(k);}),lkl=0;lkw.forEach(function(k){lkl=Math.max(lkl,WUNL[k]|0);});
+      if(lkw.length){drawLoBtn(296,y+8,76,28,'잠김',false);txt('계정 Lv'+lkl+' 필요',334,y+48,9.5,'#ff8787','center','bold');}
+      else drawLoBtn(296,y+8,76,28,same?'적용 중':'사용',!same);
     }
   }else{
     for(i=0;i<5;i++){
@@ -5360,7 +5457,8 @@ function drawPresets(){
   drawLoIcons(cur,38,634,50,13);drawLoNames(cur,38,656,50);
   if(cur.length===LO_N)txt(loComboLine(cur),20,676,10,'#ffd43b','left');
   var msgOn=Date.now()<presetMsgT;
-  txt(msgOn?presetMsg:(presetTab===0?'조합을 누르면 바로 적용됩니다 · 다시 고르려면 출전 무기 화면':'저장: 현재 구성을 슬롯에 보관 · 불러오기: 슬롯 구성을 적용'),20,693,10,msgOn?'#ffe066':'#8fa0c8','left');
+  txt(msgOn?presetMsg:(presetTab===0?'사용 버튼으로 적용 · 카드를 누르면 레시피':'저장: 현재 구성을 슬롯에 보관 · 불러오기: 슬롯 구성을 적용'),20,693,10,msgOn?'#ffe066':'#8fa0c8','left');
+  if(msgOn){var pmw=Math.min(350,presetMsg.length*12.5+36);ctx.fillStyle='rgba(8,12,24,0.94)';ctx.fillRect(W/2-pmw/2,330,pmw,44);ctx.strokeStyle='#ffd43b';ctx.lineWidth=1.5;ctx.strokeRect(W/2-pmw/2+0.5,330.5,pmw-1,43);txt(presetMsg,W/2,358,13,'#ffe066','center','bold',pmw-16);}
   if(presetOpen){
     var oa=presetOpen.a,ocs=loCombos(oa),oy=150,oh=Math.min(420,64+Math.max(1,ocs.length)*19);
     ctx.fillStyle='rgba(5,7,13,0.92)';ctx.fillRect(0,0,W,H);
