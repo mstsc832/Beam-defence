@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-<title>빔 디펜스 – 타격감 프로토타입</title>
+<title>알파벳 디펜스 – 타격감 프로토타입</title>
 <style>
 html,body{margin:0;height:100%;background:#05070d;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 body{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -302,9 +302,55 @@ var SKILLS={
   summon:{name:'소환',col:'#ff8787',cd:10}
 };
 var MAXW=10,MET_MAX=5,META_KEY='beamdef_meta_v1';
-var meta={active_run:0,stamina_value:10,stamina_last_update:0,acct_level:1,acct_xp:0,chr:0,kits:0,lopre:[null,null,null,null,null],cl:[0,0,0,0,0],credits:0,runs:0,heatMax:0,heatSel:0,up:{base:[0,0],mg:[0,0,0],beam:[0,0,0],missile:[0,0,0],grenade:[0,0,0],mega:[0,0,0],funnel:[0,0,0],hole:[0,0,0],lightning:[0,0,0],emp:[0,0,0],vib:[0,0,0],lase:[0,0,0],lockon:[0,0,0],drone:[0,0,0],scan:[0,0,0],cryo:[0,0,0],rail:[0,0,0],flame:[0,0,0],mine:[0,0,0],ult:[0,0]}};
+var NSTG=5,WLV_MAX=30,STG_DM=[0.7,0.8,0.9,1.0,1.1],STG_NM=['1. 외곽 방어선','2. 폐허 도심','3. 전선 기지','4. 철의 회랑','5. 최후의 관문'];
+var WUNL={mg:1,beam:1,missile:1,grenade:1,lightning:1,hole:1,cryo:1,rail:2,vib:3,funnel:4,drone:5,emp:6,mine:7,flame:8,lockon:9,scan:10,mega:11,lase:12};
+function wUnl(id){return (typeof S!=='undefined'&&S&&S.test)||meta.acct_level>=(WUNL[id]||1);}
+function stOpen(s){return s<=0||!!(meta.stg[s-1]&&meta.stg[s-1].c);}
+function stHeatMax(s){return meta.stg[s]?meta.stg[s].h:0;}
+function wMul(u){return (u+2)%5===0?2:1;}
+function wGold(u){return (40+20*(u+1))*wMul(u);}
+function wShard(u){return (u<9?1:(u<19?2:3))*wMul(u);}
+function wShAvail(id){return (meta.sh[id]|0)+(meta.shC|0);}
+function wShPay(id,n){var a=Math.min(n,meta.sh[id]|0);meta.sh[id]=(meta.sh[id]|0)-a;meta.shC=(meta.shC|0)-(n-a);}
+function stComShard(h){return h<2?0:(h<4?1:2);}
+function stBonus(st,h){return 300*(st+1)*(1+0.2*h);}
+function stShard(st,h){return (h<2?1:(h<4?2:3))+(st>=2?1:0);}
+var FIRST_GOLD=1000;
+/* ---------- 분석 이벤트: 로컬 링버퍼 + (앱) Firebase 브리지 ---------- */
+var LANG_KEY='beamdef_lang_v1',LANG='ko';
+try{var _l=window.localStorage.getItem(LANG_KEY);LANG=_l==='en'||_l==='ko'?_l:((typeof navigator!=='undefined'&&navigator.language&&!/^ko/i.test(navigator.language))?'en':'ko');}catch(er){}
+var _enRe=null,_enCache={},_enN=0;
+function trL(s){
+  if(LANG!=='en'||typeof s!=='string'||!/[가-힣]/.test(s))return s;
+  var c=_enCache[s];if(c!==undefined)return c;
+  if(!_enRe){var ks=Object.keys(EN_DICT).sort(function(a,b){return b.length-a.length;});_enRe=new RegExp(ks.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('|'),'g');}
+  var r=s.replace(_enRe,function(m){return EN_DICT[m];});
+  if(_enN++>4000){_enCache={};_enN=0;}
+  _enCache[s]=r;return r;
+}
+function langSet(l){LANG=l;try{window.localStorage.setItem(LANG_KEY,l);}catch(er){}_enCache={};_enN=0;}
+var AN_KEY='beamdef_an_v1',AN_MAX=300,CONS_KEY='beamdef_consent_v1',CONS={age:0,an:0,ts:0};
+try{var _c=JSON.parse(window.localStorage.getItem(CONS_KEY)||'null');if(_c&&_c.age)CONS={age:1,an:_c.an?1:0,ts:_c.ts|0};}catch(er){}
+function faPlugin(){var C=window.Capacitor;return C&&C.Plugins&&C.Plugins.FirebaseAnalytics;}
+function consSetPlugin(){try{var FA=faPlugin();if(FA&&FA.setEnabled)FA.setEnabled({enabled:!!CONS.an});}catch(er){}}
+function trackBoot(){try{if(!localStorage.getItem('beamdef_fo_v1')){localStorage.setItem('beamdef_fo_v1',String(Date.now()));track('first_open',{});}}catch(er){}track('session_start',{acct_level:meta.acct_level|0,runs:meta.runs|0});trackUserProps();}
+function trackProps(){var mx=0;try{meta.stg.forEach(function(g,i){if(g.c)mx=i+1;});}catch(er){}return {acct_level:meta.acct_level|0,max_stage:mx,runs:meta.runs|0,lang:LANG,build:BUILD_ID};}
+function track(name,params){
+  if(!CONS.an)return;
+  try{
+    var ev={n:name,t:Date.now(),p:params||{}};
+    var a=[];try{a=JSON.parse(localStorage.getItem(AN_KEY)||'[]');}catch(er){a=[];}
+    a.push(ev);if(a.length>AN_MAX)a=a.slice(a.length-AN_MAX);
+    localStorage.setItem(AN_KEY,JSON.stringify(a));
+    var FA=faPlugin();
+    if(FA&&FA.logEvent)FA.logEvent({name:name,params:params||{}});
+    if(typeof window.onGameEvent==='function')window.onGameEvent(name,params||{});
+  }catch(er){}
+}
+function trackUserProps(){try{var C=window.Capacitor,FA=C&&C.Plugins&&C.Plugins.FirebaseAnalytics,pr=trackProps();if(FA&&FA.setUserProperty)Object.keys(pr).forEach(function(k){FA.setUserProperty({key:k,value:String(pr[k])});});}catch(er){}}
+var meta={active_run:0,stamina_value:10,stamina_last_update:0,acct_level:1,acct_xp:0,chr:0,kits:0,lopre:[null,null,null,null,null],cl:[0,0,0,0,0],credits:0,runs:0,heatMax:0,heatSel:0,v258:1,shC:0,stg:[{c:0,h:0},{c:0,h:0},{c:0,h:0},{c:0,h:0},{c:0,h:0}],stSel:0,sh:{},up:{base:[0,0],mg:[0,0,0],beam:[0,0,0],missile:[0,0,0],grenade:[0,0,0],mega:[0,0,0],funnel:[0,0,0],hole:[0,0,0],lightning:[0,0,0],emp:[0,0,0],vib:[0,0,0],lase:[0,0,0],lockon:[0,0,0],drone:[0,0,0],scan:[0,0,0],cryo:[0,0,0],rail:[0,0,0],flame:[0,0,0],mine:[0,0,0],ult:[0,0]}};
 var CHARS=[{n:'기본 로봇',k:'cr',b:0.02,s:0.01},{n:'히어로 메카',k:'ult',b:0.03,s:0.02},{n:'전차 포대',k:'hp',b:0.03,s:0.02},{n:'호버 코어',k:'cd',b:0.02,s:0.01},{n:'꼬마 메카',k:'dmg',b:0.01,s:0.005}];
-var CH_MAXLV=5,CH_LABEL={ult:'필살기 충전',hp:'기지 체력',cd:'무기 쿨타임',cr:'획득 크레딧',dmg:'무기 피해'};
+var CH_MAXLV=5,CH_LABEL={ult:'필살기 충전',hp:'기지 체력',cd:'무기 쿨타임',cr:'획득 골드',dmg:'무기 피해'};
 function chKitCost(lv){return 3;}
 function chPct(i,lv){var c=CHARS[i];return c&&c.k?Math.round((c.b+c.s*lv)*1000)/10:0;}
 function chDesc(i,lv){var c=CHARS[i];if(!c||!c.k)return '균형형 · 보정 없음';return CH_LABEL[c.k]+(c.k==='cd'?' -':' +')+chPct(i,lv)+'%';}
@@ -367,10 +413,10 @@ function stamAd(){
   stamEv({t:'ad',gain:STAM.AD,stamina_value:meta.stamina_value,max_stamina:mx,over_cap:meta.stamina_value>mx});
   tone(900,1400,0.08,'triangle',0.04);
 }
-var LO_N=6,LO_MAX=7,LO_DEF=['mg','beam','missile','grenade','mega','funnel','hole','lightning','emp','vib'].slice(0,LO_MAX);
+var LO_N=6,LO_MAX=7,LO_DEF=['mg','beam','missile','grenade','lightning','hole','cryo'].slice(0,LO_MAX);
 function loadoutList(){
   var a=Array.isArray(meta.loadout)?meta.loadout.filter(function(k,i,arr){return ORDER.indexOf(k)>=0&&arr.indexOf(k)===i;}):[];
-  a=a.filter(function(k){return k!=='mg';});
+  a=a.filter(function(k){return k!=='mg'&&wUnl(k);});
   if(!Array.isArray(meta.loadout)||a.length>LO_N)a=LO_DEF.slice(1);
   return ['mg'].concat(a);
 }
@@ -383,8 +429,14 @@ function loadMeta(){
       if(m&&typeof m.runs==='number')meta.runs=Math.max(0,Math.floor(m.runs));
       if(m&&typeof m.adDay==='string'&&typeof m.adN==='number'){meta.adDay=m.adDay;meta.adN=Math.max(0,Math.floor(m.adN));}
       if(m&&typeof m.adLast==='number')meta.adLast=m.adLast;
-      if(m&&typeof m.heatMax==='number')meta.heatMax=clamp(Math.floor(m.heatMax),0,MAXHEAT);
-      if(m&&typeof m.heatSel==='number')meta.heatSel=clamp(Math.floor(m.heatSel),0,meta.heatMax);
+      if(m&&m.v258){
+        if(Array.isArray(m.stg))meta.stg=[0,1,2,3,4].map(function(i){var o=m.stg[i]||{};return {c:o.c?1:0,h:clamp((o.h|0),0,MAXHEAT)};});
+        if(typeof m.stSel==='number')meta.stSel=clamp(Math.floor(m.stSel),0,NSTG-1);
+        meta.shC=Math.max(0,(m.shC|0));
+        if(m.sh&&typeof m.sh==='object')Object.keys(m.sh).forEach(function(k){if(ORDER.indexOf(k)>=0)meta.sh[k]=Math.max(0,m.sh[k]|0);});
+      }
+      if(!stOpen(meta.stSel))meta.stSel=0;
+      meta.heatSel=clamp((typeof m.heatSel==='number'&&m.v258)?Math.floor(m.heatSel):0,0,stHeatMax(meta.stSel));
       if(m&&typeof m.kits==='number')meta.kits=Math.max(0,Math.floor(m.kits));
       if(m&&typeof m.active_run==='number')meta.active_run=Math.max(0,Math.min(STAM.COST,Math.floor(m.active_run)));
       if(m&&typeof m.acct_level==='number')meta.acct_level=clamp(Math.floor(m.acct_level),1,STAM.MAXLV);
@@ -398,7 +450,8 @@ function loadMeta(){
       if(m&&m.up)Object.keys(meta.up).forEach(function(k){
         var a=m.up[k];
         var nk=meta.up[k].length;
-        if(a&&a.length>=2){var r=[];for(var q=0;q<nk;q++)r.push(clamp((a[q]|0),0,MET_MAX));meta.up[k]=r;}
+        if(k==='base'||k==='ult'){if(a&&a.length>=2){var r=[];for(var q=0;q<nk;q++)r.push(clamp((a[q]|0),0,MET_MAX));meta.up[k]=r;}}
+        else if(m.v258&&a&&a.length>=1){meta.up[k]=[clamp((a[0]|0),0,WLV_MAX-1),0,0];}
       });
     }
     else{meta.stamina_value=stamMax(meta.acct_level);meta.stamina_last_update=Date.now();}
@@ -416,12 +469,13 @@ function heatCnt(){return S.heat>=3?1.1:1;}
 function runRamp(){return clamp((S.wave-1)/4,0,1);}
 var MP_HP=1.7;
 function lateHp(){return S.test?1:1+0.1*Math.max(0,S.wave-6);}
-function runHp(){return (S.mp?MP_HP:1)*(S.test?1:1+0.02*Math.min(meta.runs,30)*runRamp());}
-function runSp(){return S.test?1:1+0.003*Math.min(meta.runs,30)*runRamp();}
-function runCnt(){return S.test?1:1+0.007*Math.min(meta.runs,30)*runRamp();}
+function runHp(){return (S.mp?MP_HP:1)*(S.test?1:1+0.2*(S.stage|0)*runRamp());}
+function runSp(){return S.test?1:1+0.03*(S.stage|0)*runRamp();}
+function runCnt(){return S.test?1:1+0.07*(S.stage|0)*runRamp();}
+function stgDm(){return S.test?1:STG_DM[S.stage|0];}
 function baseMaxOf(){return BASEMAX+100*meta.up.base[0];}
-function mD(id){return 1+0.10*meta.up[id][0]+0.03*(meta.up[id][2]||0);}
-function mC(id){return 1-0.05*meta.up[id][1]-0.02*(meta.up[id][2]||0);}
+function mD(id){var u=meta.up[id][0]|0;return 1+0.005*u+0.01*Math.floor((u+1)/5);}
+function mC(id){var u=meta.up[id][0]|0;return 1-0.002*u-0.005*Math.floor((u+1)/5);}
 function dm(id){var w=S.w[id];return chf('dmg')*Math.pow(DMG_STEP,w.d)*spPenMul(id,w)*mD(id)*(S.relics[RELFAM[id]]?1.2:1)*relMul();}
 function relMul(){
   var R=S.rl,m=1,r=S.relics;if(!R||!r)return 1;
@@ -467,7 +521,7 @@ function makeState(st,all){
   return {
     state:st,wave:1,kinds:['ram','heavy','gun'],maxGrade:1,baseHp:baseMaxOf(),baseMax:baseMaxOf(),rerolls:1,hurt:0,ebullets:[],ebeams:[],robotX:W/2,targetX:W/2,mp:false,rx:[W/2,W/2],tx:[W/2,W/2],w:w,
     enemies:[],bullets:[],missiles:[],orbs:[],wells:[],funnels:[],relics:{},heat:0,emps:[],emOrbs:[],mt:[],cfx:[],mets:[],tides:[],burns:[],sfx:[],runT:0,dpsArr:[],dpsUlt:[],nw:{dr:[],shells:[],rail:null,mines:[],zones:[],fl:null,fx:[]},tm:{sh:{},ms:{},ht:{},dm:{},kl:{},hp:{},wt:{},of:{},hs:{},sp:{},ab:{},kw:{},hws:{},he:{},wk:{},dw:{}},waveMarks:[],lz:{tgt:null,t:0,tick:0,ex:1,delay:0,chain:[],on:0,cd:0},vib:null,vibS:[],rl:{interest:0,still:0,noHit:0,last:false,jp:0,cxd:0},
-    beams:[],bolts:[],zaps:[],slashes:[],flashes:[],parts:[],rings:[],stars:[],texts:[],smoke:[],
+    beams:[],bolts:[],zaps:[],slashes:[],flashes:[],parts:[],debris:[],rings:[],stars:[],texts:[],smoke:[],
     spawnLeft:0,spawnTimer:0,trauma:0,freeze:0,kills:0,cards:[],lock:0,time:0,
     ult:{charge:0,d:0,c:0,fx:null},combo:{},white:0,bossKilled:0,rewardLeft:0,
     roundTotal:0,roundDone:0,midDone:false,pickKind:'clear',level:1,test:false,earned:0,credited:false,bossTotal:0,
@@ -570,17 +624,20 @@ function newGame(all,mp){
   S.test=!!all;
   S.ch=meta.chr||0;S.chl=(meta.cl&&meta.cl[S.ch])|0;
   if(chf('hp')!==1){S.baseMax=Math.round(S.baseMax*chf('hp'));S.baseHp=S.baseMax;}
-  S.heat=all?0:clamp(meta.heatSel,0,meta.heatMax);
+  S.stage=all?0:clamp(meta.stSel|0,0,NSTG-1);
+  S.heat=all?0:clamp(meta.heatSel,0,stHeatMax(S.stage));
   if(S.heat>=4){S.baseMax=Math.round(S.baseMax*0.85);S.baseHp=S.baseMax;}
-  S.maxGrade=all?testGrade:gradeForRuns(meta.runs);
+  S.maxGrade=all?testGrade:Math.min(4,S.stage+1);
   S.kinds=pickKinds(S.maxGrade,!!all);
   S.kindsAll=S.kinds.slice();
   if(!all){S.lo=loadoutList();}
   if(all){S.ult.charge=100;S.wave=testWave;}
   startWave();
+  if(!all){track('run_start',{stage:S.stage+1,heat:S.heat,mp:mp?1:0,weapons:(S.lo||[]).join(','),acct_level:meta.acct_level|0,runs:meta.runs|0});trackUserProps();}
   if(!all){S.state='pick';S.pickKind='start';S.rewardLeft=0;S.cards=buildCards();S.lock=0.4;mpBegin();try{if(!localStorage.getItem(TUT_KEY))tutOpen();}catch(er){}}
 }
 S=makeState('title',false);
+consSetPlugin();if(CONS.an)trackBoot();
 loadMeta();
 (function(){var v0=meta.stamina_value,t0=meta.stamina_last_update,ar=meta.active_run>0;if(ar){window.__exitN=meta.active_run;meta.stamina_value+=meta.active_run;stamEv({t:'refund',reason:'app_exit',cost:meta.active_run,stamina_value:meta.stamina_value,max_stamina:stamMax(meta.acct_level)});meta.active_run=0;saveMeta();}stamSync();stamEv({t:'open',stamina_value:meta.stamina_value,max_stamina:stamMax(meta.acct_level),full_on_open:meta.stamina_value>=stamMax(meta.acct_level),acct_level:meta.acct_level,away_sec:t0>0?Math.round((Date.now()-t0)/1000):0,stored_value:v0});})();
 
@@ -622,6 +679,22 @@ function burst(x,y,col,n,spd){
     var a=rnd(0,Math.PI*2),v=rnd(spd*0.35,spd);
     S.parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(0.25,0.55),max:0.55,col:col});
   }
+}
+function addDebris(x,y,r,col,boss){
+  if(!S.debris||S.debris.length>70)return;
+  var n=boss?6:3+Math.floor(Math.random()*4),i;
+  for(i=0;i<n;i++){var a=rnd(0,Math.PI*2),v=rnd(70,200)*(boss?1.3:1);S.debris.push({x:x+Math.cos(a)*r*0.4,y:y+Math.sin(a)*r*0.4,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:rnd(0,6.28),va:rnd(-9,9),sz:Math.max(3,r*rnd(0.3,0.6)),life:0.5,max:0.5,col:col});}
+  S.rings.push({x:x,y:y,r:r*0.6,max:r*3.2,life:0.32,max_l:0.32,col:'#ffffff',w:1.2});
+}
+function drawDebris(){
+  if(!S.debris||!S.debris.length)return;
+  ctx.lineWidth=1.6;ctx.lineJoin='round';
+  for(var i=0;i<S.debris.length;i++){
+    var d=S.debris[i],u=clamp(d.life/d.max,0,1),c=Math.cos(d.a)*d.sz,sn=Math.sin(d.a)*d.sz;
+    ctx.globalAlpha=u;ctx.strokeStyle=u>0.7?'#ffffff':d.col;
+    ctx.beginPath();ctx.moveTo(d.x+c,d.y+sn);ctx.lineTo(d.x-sn*0.9-c*0.5,d.y+c*0.9-sn*0.5);ctx.lineTo(d.x+sn*0.5-c*0.6,d.y-c*0.5-sn*0.8);ctx.closePath();ctx.stroke();
+  }
+  ctx.globalAlpha=1;ctx.lineJoin='miter';
 }
 function addImpact(x,y,scale){
   S.stars.push({x:x,y:y,life:0.24,max:0.24,size:36*scale});
@@ -760,12 +833,12 @@ function hit(e,d,quiet,kind){
   var dealt=Math.max(0,Math.min(d,e.hp));if(dealt>0&&S.dpsArr){var bi=Math.floor(S.runT),da=ULT_ON?S.dpsUlt:S.dpsArr;da[bi]=(da[bi]||0)+dealt;}
   if(dealt>0&&S.tm){S.tm.ht[SRC]=(S.tm.ht[SRC]||0)+1;S.tm.dm[SRC]=(S.tm.dm[SRC]||0)+dealt;tmInc(S.tm.dw,S.wave,SRC,dealt);}
   e.hp-=d;
-  e.flash=0.09;
+  e.flash=0.06;
   if(!quiet)S.texts.push({x:e.x+rnd(-8,8),y:e.y-e.r-4,s:String(Math.round(d)),life:0.7});
   if(e.hp<=0){
     e.dead=true;S.kills++;nwDeath(e);if(S.tm){S.tm.kl[SRC]=(S.tm.kl[SRC]||0)+1;tmInc(S.tm.kw,S.wave,e.kind||(e.boss?'boss':'?'));}
     if(e.boss)S.bossTotal++;else S.roundDone++;
-    burst(e.x,e.y,e.col,16,260);
+    burst(e.x,e.y,e.col,16,260);addDebris(e.x,e.y,e.r,e.col,!!e.boss);
     S.rings.push({x:e.x,y:e.y,r:4,max:e.r*2.4,life:0.3,max_l:0.3,col:e.col,w:2});
     if(S.relics.chainx&&!e.boss&&S.rl&&S.rl.cxd<2){
       S.rl.cxd++;S.rings.push({x:e.x,y:e.y,r:6,max:62,life:0.3,max_l:0.3,col:'#ffa94d',w:3});burst(e.x,e.y,'#ffd8a8',8,260);
@@ -1090,11 +1163,11 @@ function jamDeflect(e,x,y,vx,vy){
   tone(1400,500,0.12,'square',0.05);noise(0.05,0.05);
   return {vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp};
 }
-var MIS_R=68,MIS_DMG_X=1.3,MIS_KB_X=0.5;
+var MIS_R=57.8,MIS_DMG_X=1.3,MIS_KB_X=0.5;
 function explodeMissile(m){var h0=tmHt('missile');explodeMissile0(m);if(tmHt('missile')===h0)tmMs('missile');}
 function explodeMissile0(m){
   S.stat.expl++;
-  var r=MIS_R,d0=16*MIS_DMG_X*dm('missile'),mg2=S.w.missile;
+  var r=MIS_R,d0=17*MIS_DMG_X*dm('missile'),mg2=S.w.missile;
   addExplosion(m.x,m.y,r);
   for(var i=0;i<S.enemies.length;i++){
     var e=S.enemies[i];
@@ -1136,7 +1209,7 @@ function updMissiles(dt){
     ms.vx=Math.cos(mcur)*msp;ms.vy=Math.sin(mcur)*msp;
     ms.x+=ms.vx*dt;ms.y+=ms.vy*dt;ms.t+=dt;
     ms.sm-=dt;
-    if(ms.sm<=0){ms.sm=0.02;S.smoke.push({x:ms.x,y:ms.y,life:0.4,max:0.4,r:rnd(3,5)*(S.combo.grav?1.5:1),col:S.combo.grav?'#9775fa':null});}
+    if(ms.sm<=0){ms.sm=0.02;S.smoke.push({x:ms.x,y:ms.y,life:0.4,max:0.4,r:rnd(3,5)*(S.combo.grav?1.5:1),col:S.combo.grav?'#9775fa':'#b24bf0'});}
     for(var i=0;i<S.enemies.length;i++){
       var e=S.enemies[i];
       if(e.dead||e.hideT>0||e===ms.ign)continue;
@@ -2104,15 +2177,41 @@ function updUlt(dt){
   if(f.type==='beam'){
     var HT=3.5,HN=7,HW=W/4;
     while((f.n|0)<HN&&f.t>=((f.n|0)+0.5)*(HT/HN)){
-      f.n=(f.n|0)+1;
+      f.n=(f.n|0)+1;f.pulse=1;var nh=0;
       for(i=0;i<S.enemies.length;i++){
         e=S.enemies[i];
         if(e.dead)continue;
-        if(e.y-e.r<cy&&Math.abs(e.x-cx)<=HW+e.r*0.5)ultHit(e,0.5);
+        if(e.y-e.r<cy&&Math.abs(e.x-cx)<=HW+e.r*0.5){
+          var ex0=e.x,ey0=e.y,er0=e.r;
+          ultHit(e,0.5);nh++;
+          fxBlast(ex0,ey0,'#ff3b3b','#ffffff',er0*1.6+22);
+          S.flashes.push({x:ex0,y:ey0,life:0.14,max:0.14,r:er0*2+18,col:'#ffe3e3'});
+          S.stars.push({x:ex0,y:ey0,life:0.2,max:0.2,size:er0*2.4+20});
+          burst(ex0,ey0,'#ff6b6b',10,420);
+          if(!e.dead&&!e.boss)e.ky-=34/(e.r/16);
+        }
       }
-      addTrauma(0.25);
+      S.flashes.push({x:cx,y:cy,life:0.12,max:0.12,r:70,col:'#ffd6d6'});
+      addTrauma(0.45);addFreeze(nh>0?0.05:0.02);S.white=Math.max(S.white||0,0.1);
+      noise(0.14,0.12);tone(260,70,0.16,'sawtooth',0.07);
     }
-    if(f.t<HT)addTrauma(0.04);
+    if(f.pulse>0)f.pulse=Math.max(0,f.pulse-dt*7);
+    if(f.t<HT){
+      addTrauma(0.04);
+      f.sp=(f.sp||0)-dt;
+      if(f.sp<=0){
+        f.sp=0.05;
+        for(i=0;i<S.enemies.length;i++){
+          e=S.enemies[i];
+          if(e.dead)continue;
+          if(e.y-e.r<cy&&Math.abs(e.x-cx)<=HW+e.r*0.5){
+            S.flashes.push({x:e.x+rnd(-e.r,e.r)*0.5,y:e.y+e.r*0.4,life:0.06,max:0.06,r:e.r*0.9+8,col:'#ffd0d0'});
+            burst(e.x,e.y+e.r*0.4,i%2?'#ffffff':'#ff8787',4,300);
+          }
+        }
+        burst(cx+rnd(-30,30),cy-4,'#ff8787',3,260);
+      }
+    }
     if(f.t>=HT){u.fx=null;addTrauma(0.3);}
   }else if(f.type==='nuke'){
     var FT=0.9;
@@ -2256,6 +2355,7 @@ function spawnEnemy(){
 /* ---------- enemy attacks ---------- */
 function robotHit(x,y){return (Math.abs(x-S.robotX)<22||(S.mp&&Math.abs(x-S.rx[1])<22))&&y>RBY-64&&y<RBY+6;}
 function damageBase(d,x,y,src){
+  d*=stgDm();
   S.baseHp-=d;S.hurt=0.3;S.stat.ehit++;if(S.tm){S.tm.hp[S.wave]=(S.tm.hp[S.wave]||0)+d;src=src||'etc';S.tm.hs[src]=(S.tm.hs[src]||0)+d;tmInc(S.tm.hws,S.wave,src,d);}
   if(S.rl)S.rl.noHit=0;
   if(S.baseHp<=0&&S.relics.last&&S.rl&&!S.rl.last){
@@ -2396,11 +2496,11 @@ function enemyAI(e,dt){
   else if(e.atk==='support')supportAI(e,dt);
 }
 
-var BUILD_ID='b256';
+var BUILD_ID='b273';
 var MEGA_MAXM=3,MEGA_TICK=0.18,MEGA_W=0.625,MEGA_MULTI=0.18;
 var SPLV={lockon:[6,9],lase:[6,9,12],drone:[3,6],scan:[3,6],cryo:[3,6],rail:[3,6],flame:[3,6,9],mine:[3,6,9],mg:[3,6],emp:[3,6],hole:[3,6],vib:[3,6,9],funnel:[3,6,9],grenade:[6,9],beam:[6,9],mega:[6,9],lightning:[9,12],missile:[9,12,15]};
-function metaTot(id){var a=meta.up[id]||[0,0,0];return (a[0]|0)+(a[1]|0)+(a[2]|0);}
-function spOpen(id){var w=S.w[id],k=(w.s||0),t=SPLV[id][k];if(S.test)return true;return t!==undefined&&metaTot(id)>=t;}
+function metaTot(id){var a=meta.up[id]||[0,0,0];return (a[0]|0)+1;}
+function spOpen(id){var w=S.w[id],k=(w.s||0),t=SPLV[id][k];if(S.test)return true;return t!==undefined&&metaTot(id)>=2*t;}
 function spHint(id){return '';}
 function buildCards(upOnly){
   var unowned=[],ups=[],pkk=S.mp?(BPK<0?0:BPK):0,ownN=ORDER.filter(function(k){return S.w[k].own&&(!S.mp||(S.w[k].pl|0)===pkk);}).length;
@@ -3431,7 +3531,7 @@ function drawFlameBorder(x,y,w,h,sel){
 function tmRecord(win){
   if(S.test||S.tmDone)return;S.tmDone=true;
   try{
-    var r={ts:Date.now(),v:BUILD_ID,ch:S.ch||0,win:win?1:0,q:S.quit?1:0,mp:S.mp?1:0,wave:S.wave,t:Math.round(S.runT),heat:S.heat,kills:S.kills,lvl:S.level,w:{},cb:Object.keys(S.combo).filter(function(k){return S.combo[k];}),rl:Object.keys(S.relics),dm:{},kl:{},hp:{},wt:{}};
+    var r={ts:Date.now(),v:BUILD_ID,ch:S.ch||0,win:win?1:0,q:S.quit?1:0,mp:S.mp?1:0,wave:S.wave,t:Math.round(S.runT),heat:S.heat,stg:(S.stage|0)+1,ul:ultSel,wlv:(S.lo||[]).map(function(k){return k+':'+(((meta.up[k]||[0])[0]|0)+1);}).join(','),kills:S.kills,lvl:S.level,w:{},cb:Object.keys(S.combo).filter(function(k){return S.combo[k];}),rl:Object.keys(S.relics),dm:{},kl:{},hp:{},wt:{}};
     ORDER.forEach(function(id){var g=S.w[id];if(g.own)r.w[id]=[g.d,g.c,g.s];});
     for(var k in S.tm.dm)r.dm[k]=Math.round(S.tm.dm[k]);
     for(k in S.tm.kl)r.kl[k]=S.tm.kl[k];
@@ -3448,6 +3548,7 @@ function tmRecord(win){
 }
 function tmLoad(){try{var a=JSON.parse(window.localStorage.getItem('beamdef_tm_v1')||'[]');return Array.isArray(a)?a:[];}catch(er){return [];}}
 function endGame(win){
+  if(!S.test){track('run_end',{win:win?1:0,quit:S.quit?1:0,stage:(S.stage|0)+1,heat:S.heat,wave:S.wave,sec:Math.round(S.runT),kills:S.kills,mp:S.mp?1:0});}
   tmRecord(win);
   S.state=win?'victory':'over';S.lock=0.8;
   S.lk=null;S.lkz=[];S.ebullets=[];S.ebeams=[];S.bullets=[];S.bolts=[];S.missiles=[];S.ult.fx=null;
@@ -3455,7 +3556,17 @@ function endGame(win){
     S.credited=true;
     S.earned=S.quit?0:Math.round((S.kills+S.wave*20+S.bossTotal*100+(win?300:0))*0.5*(1+0.2*S.heat)*chf('cr'));
     S.heatUnlock=false;
-    if(win&&S.heat===meta.heatMax&&meta.heatMax<MAXHEAT){meta.heatMax++;S.heatUnlock=true;}
+    S.rew=null;
+    if(win){
+      var si=S.stage|0,sg=meta.stg[si],first=!sg.c,bn=Math.round(stBonus(si,S.heat)),nsh=stShard(si,S.heat),los=S.lo||loadoutList();
+      sg.c=1;
+      if(S.heat===sg.h&&sg.h<MAXHEAT){sg.h++;S.heatUnlock=true;}
+      los.forEach(function(k){meta.sh[k]=(meta.sh[k]|0)+nsh;});
+      var ncs=stComShard(S.heat);meta.shC=(meta.shC|0)+ncs;
+      S.rew={bn:bn,first:first?FIRST_GOLD:0,sh:nsh,cs:ncs,nxt:(first&&si<NSTG-1)?si+2:0};
+      S.earned+=bn+S.rew.first;
+      track('stage_clear',{stage:si+1,heat:S.heat,first:first?1:0,gold:bn+S.rew.first,shards:nsh,common:ncs});
+    }
     meta.credits+=S.earned;if(!S.quit)meta.runs++;
     if(S.stamInfo&&!S.stamInfo.done){
       S.stamInfo.done=true;meta.active_run=0;var lv0=meta.acct_level;
@@ -3497,6 +3608,7 @@ function updateFx(dt){
   S.trauma=Math.max(0,S.trauma-dt*1.6);
   for(i=0;i<S.parts.length;i++){p=S.parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=0.94;p.vy*=0.94;p.life-=dt;}
   S.parts=S.parts.filter(function(q){return q.life>0;});
+  if(S.debris&&S.debris.length){for(i=0;i<S.debris.length;i++){p=S.debris[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=0.95;p.vy*=0.95;p.a+=p.va*dt;p.life-=dt;}S.debris=S.debris.filter(function(q){return q.life>0;});}
   for(i=0;i<S.rings.length;i++){p=S.rings[i];p.life-=dt;p.r=p.r+(p.max-p.r)*Math.min(1,dt*9);}
   S.rings=S.rings.filter(function(q){return q.life>0;});
   if(S.vort&&S.vort.length){for(i=0;i<S.vort.length;i++){p=S.vort[i];p.t+=dt;if(p.t>0){var vk=clamp(p.t/p.life,0,1);p.r=p.r0*(1-vk*vk);p.a+=dt*(5+8*vk);}}S.vort=S.vort.filter(function(q){return q.t<q.life;});}
@@ -3538,6 +3650,11 @@ function circ(x,y,r,col,a){
 }
 function wrapKo(s,max){
   var out=[],cur='',w=0,i,ch,cw;
+  if(typeof LANG!=='undefined'&&LANG==='en'&&/[\uAC00-\uD7A3]/.test(s)){
+    var ws=trL(s).split(' '),un=function(q){var u=0,k;for(k=0;k<q.length;k++)u+=q.charCodeAt(k)<128?0.55:1;return u;};
+    for(i=0;i<ws.length;i++){var t=cur?cur+' '+ws[i]:ws[i];if(un(t)>max&&cur){out.push(cur);cur=ws[i];}else cur=t;}
+    if(cur)out.push(cur);return out;
+  }
   for(i=0;i<s.length;i++){
     ch=s.charAt(i);cw=ch.charCodeAt(0)<128?0.55:1;
     if(w+cw>max){out.push(cur);cur='';w=0;}
@@ -3546,8 +3663,17 @@ function wrapKo(s,max){
   if(cur)out.push(cur);
   return out;
 }
-function txt(s,x,y,size,col,align,weight){
+var EN_DICT={"  (다음 ":"  (next ","  ·  돌파 피해 ":"  ·  Breach dmg ","  ·  속도 ":"  ·  Speed ","  ·  스테이지 ":"  ·  Stage ","  ·  승률 ":"  ·  Win rate ","  ·  적 G":"  ·  Enemy G","  ·  처치 ":"  ·  Kills ","  ·  최고 ":"  ·  Best ","  ·  쿨 ":"  ·  CD ","  ·  특수강화 ":"  ·  Special ","  완료":"  Done"," (5초 평균)  ·  총 ":" (5s avg)  ·  Total "," (미선택)":" (none)"," (반경 45)":" (radius 45)"," · 골드 +":" · Gold +"," · 공통 +":" · Common +"," · 공통 조각 +":" · Common shard +"," · 금화 ":" · Coins "," · 무기 조각 +":" · Weapon shards +"," · 범위 확대":" · AoE up"," · 선택":" · Select"," · 오늘 ":" · Today "," · 위험도 H":" · Risk H"," · 첫 클리어 +":" · First clear +"," · 체력 +":" · HP +"," · 초강화 ":" · Ultimate "," · 최대":" · Max"," · 출전 무기 조각 +":" · Equipped weapon shards +"," · 탭하여 레시피":" · Tap for recipe"," 계정 Lv":" Account Lv"," 골드":" Gold"," 골드 · 조각 ":" Gold · Shards "," 공진":" Resonance"," 기체 증설":" More units"," 내파":" Implosion"," 다단히트":" Multi-hit"," 단일 대형탄":" Single heavy shell"," 도탄":" Ricochet"," 런처":" Launcher"," 록온 증설":" More lock-ons"," 미사일 추가":" More missiles"," 범위":" Area"," 분열":" Split"," 선택":" Select"," 소모 · ":" Uses · "," 연발 증설":" More bursts"," 연사 강화":" Fire rate up"," 외 ":" + "," 절반 처치  ·  하나를 선택하세요":" Half killed  ·  choose one"," 증":" up"," 출현":" Appears"," 충전":" Charge"," 쿨":" CD"," 쿨타임":" Cooldown"," 클리어":" Clear"," 클리어  ·  영구 효과 1개를 선택하세요":" cleared  ·  choose 1 permanent effect"," 클리어 시 스테이지 ":" Clear to unlock Stage "," 탄환 증가":" More bullets"," 표식탄":" Mark shell"," 피해":" Damage"," 해금":" Unlock"," 해금!":" Unlocked!"," 화상탄":" Burn shell"," 환불됨 (앱 종료·새로고침)":"Refunded (app closed/refresh)","%  ·  평균 웨이브 ":"%  ·  Avg wave ","% · 피해 x":"% · Dmg x","% — 모든 무기의 피해에 적용":"% — applies to all weapons' damage","% 감소":"% less","% 중첩 (최대 ":"% stacking (max ","% 피해":"% damage","% 피해)":"% damage)","% 피해를 한 번 더 줍니다":"% damage once more","' 불러옴":"' loaded","' 적용됨":"' applied","' 적용됨 · 아래 '추천 조합'에서 변경":"' applied · change in 'Recommended' below","'내 조합 ":"'My set ","'에 저장됨":"' saved",") — 충전하거나 회복을 기다리세요":") — recharge or wait to recover","+1% 복구":"+1% restore",", 주변 범위)":", nearby area)","0.15초마다 4 + 화상 (초당 2)":"4 every 0.15s + burn (2/s)","0.8초 뒤 대낙뢰 (피해 ×1.2)":"Big lightning strike after 0.8s (dmg x1.2)","1. 외곽 방어선":"1. Outer Defense Line","1.1초 충전 · 직선 관통 고피해":"1.1s charge · piercing heavy hit","1.2초":"1.2s","2 (거의 없음)":"1.5 (almost none)","1.8초":"1.8s","1.8초 (2발 쏜 뒤)":"1.8s (after 2 shots)","10%: 피해 ×4 · 90%: 피해 -15% (기댓값 +16.5%)":"10%: dmg x4 · 90%: dmg -15% (expected +16.5%)","10초":"10s","10초 조사 후 5초 쿨타임":"10s beam, then 5s cooldown","10초 후 5초":"10s then 5s","10초마다 근접 적 밀침 · 행동불가 1초":"Every 10s pushes melee enemies · stun 1s","10초마다 기지에 근접한 적을 파동으로 밀쳐내고 1초 행동불가 + 약한 피해 (보스는 넉백 절반, 행동불가 대신 1초 감속)":"Every 10s a pulse pushes enemies near the base and stuns 1s + weak damage (bosses: half knockback, 1s slow instead of stun)","12초":"12s","12초 지속 후 10초":"12s active then 10s","14 (관통)":"14 (pierce)","12 / 발":"14.4 / shot","12/발":"14.4/shot","22 (반경 58)":"18 (radius 58)","22 (폭발, 반경 58)":"18 (blast, radius 58)","1면 무기":"Tier 1 weapons","1인":"1P","2. 폐허 도심":"2. Ruined Downtown","2.0초":"2.0s","20 (폭발 반경 80) + 넉백 + 이속 -45% 2.5초":"20 (blast radius 80) + knockback + speed -45% 2.5s","20 + 넉백":"20 + knockback","20% 확률로 0.9초 스턴 (보스 제외)":"20% chance 0.9s stun (not bosses)","22 × 3발 (각각 단일)":"22 x 3 shots (each single)","22×3발":"22x3 shots","23 (관통)":"23 (pierce)","23 (일직선 관통)":"23 (pierces the whole line)","26 × 4발 (한 점에 집중)":"26 x 4 shots (focused on one point)","26×4발":"26x4 shots","2면 카드":"Tier 2 cards","2발 분열 (60%)":"Splits into 2 (60%)","2발 연발 후 짧은 쿨타임. 낮은 피해":"2-shot burst then short cooldown. Low damage","2발 연발 후 쿨타임에 들어감":"2-shot burst then cooldown","2연발 · 저피해 · 짧은 쿨타임":"2-shot burst · low dmg · short CD","2인 방장":"2P Host","2인 연습":"2P Practice","2인 참가":"2P Join","2인 협동 · 방 만들기":"2P Co-op · Create room","2인 협동 · 참가":"2P Co-op · Join","2중첩이면 1.5초 빙결 (보스 제외)":"At 2 stacks freezes 1.5s (not bosses)","2회 추가 (각 ":"2 more (each ","3. 전선 기지":"3. Frontline Base","3.2초마다 1개":"1 every 3.2s","3.2초마다 설치 (최대 6개)":"Laid every 3.2s (max 6)","3.3초":"3.3s","3 × 2발 연발":"3.4 x 2-shot burst","3×2발":"3.4x2 shots","3종 중 랜덤: 광선(충전 빔)·소환(졸개+장벽)·폭격(폭탄 투하). 능력 2개":"Random of 3: beam (charged) · summon (minions+barrier) · bombing (drops bombs). 2 abilities","3종 중 랜덤: 포격(세 발 사격)·돌격(주기적 돌진)·호위(졸개 소환). 능력 1개":"Random of 3: barrage (3 shots) · charge (periodic dash) · escort (summons minions). 1 ability","3중첩 즉시 빙결 · +1초":"At 3 stacks instant freeze · +1s","3체 록온 · 유도탄 일제 발사":"Locks 3 targets · homing salvo","3초 뒤 능력 복구":"Abilities recover after 3s","3초간 대전 → 번개가 주변 2체로 전이":"Charges 3s → lightning jumps to 2 nearby","4. 철의 회랑":"4. Iron Corridor","4.3초":"4.3s","4/0.15초":"4.5/0.15s","4/0.15초 + 화상":"4/0.15s + burn","4→36/초":"4→36/s","4발 → 1발 (피해 합산)":"4 shots → 1 (damage summed)","4발을 1발로 합침 (피해 합산)":"Merges 4 shots into 1 (damage summed)","4발을 1발로 합침. 피해는 4발 합산 (베어내기 위험 집중)":"Merges 4 shots into 1, damage is the sum (high risk of being parried)","4번째마다 체력 최대 적에 낙뢰 (×5)":"Every 4th shot strikes the highest-HP enemy (x5)","4연발 · 한 점 집중":"4-shot burst · focused","5 / 0.2초 (초당 25)":"5 / 0.2s (25/s)","5. 최후의 관문":"5. Final Gate","5/0.2초":"5/0.2s","5·10웨이브 = 보스":"Waves 5 and 10 = boss","5초":"5s","5초 분사 후 12초":"5s spray then 12s","5초마다 미사일 계통 탄 1발을 옆으로 튕겨냄":"Every 5s deflects 1 missile-type shot sideways","5초마다 주변 아군 1체에 실드 부여":"Every 5s shields 1 nearby ally","6 + 냉기":"6 + cold","6 + 냉기 2중첩":"6 + cold, 2 stacks","6.5초":"6.5s","6.5초 (충전 1.1초)":"6.5s (1.1s charge)","6발 · 재충전 6초":"6 shots · reload 6s","6초":"6s","6초 재충전":"6s reload","6초마다 체력 80% 미만 아군을 30% 회복":"Every 6s heals an ally under 80% HP by 30%","70 (관통)":"70 (pierce)","70 (일직선 전부 관통)":"70 (pierces the whole line)","7초":"7s","7초마다 아군 1체를 1초간 은폐 (공격이 닿지 않음)":"Every 7s hides 1 ally for 1s (untargetable)","8초마다 가까운 아군(약 85px)을 1.5초간 1.3배 가속":"Every 8s speeds up nearby allies (~85px) x1.3 for 1.5s","6 (적당 1회)":"9 (once per enemy)","6 (적마다 1회)":"9 (once per enemy)","9.5초":"9.5s","DPS = 강화 전 단일 대상 기준 · 고르지 않은 무기는 이번 판에 나오지 않음":"DPS = single target before upgrades · weapons you don't pick won't appear this run","EMP 특수":"EMP special","EMP 펄스":"EMP Pulse","EMP 펄스 무력화 확대":"EMP Pulse wider disable","EMP 펄스 전이":"EMP Pulse chain","EMP 펄스 정지":"EMP Pulse stop","JSON 복사":"Copy JSON","Lv당 피해 +0.5% · 쿨 -0.2%  ·  5Lv마다 +1% · -0.5%(재료 x2)  ·  공통 조각 ":"Per Lv dmg +0.5% · CD -0.2%  ·  every 5 Lv +1% · -0.5% (materials x2)  ·  Common shards ","P2 연결 끊김 · AI 대체":"P2 disconnected · AI took over","P2 접속 완료":"P2 connected","[EMP 초강화] 무력화에 성공한 적은 3초간 과부하: 받는 피해 +35%, 이동 -30%":"[EMP Ultimate] Disabled enemies overload for 3s: take +35% damage, move -30%","[관통·소수 정밀] 가는 빔이 관통 (첫 적 100%, 둘째 50%에서 소멸), 명중 지점에 매우 약한 주변 피해(20%)":"[Pierce · Precision] Thin beam pierces (1st enemy 100%, 2nd 50%, then fades), very weak splash at impact (20%)","[군중제어·냉기] 냉기탄이 터져 범위 내 적을 둔화. 2중첩 시 1.5초 빙결 (보스는 둔화만)":"[Crowd Control · Cold] Frost shell bursts and slows enemies in range. 2 stacks freeze 1.5s (bosses only slowed)","[그레네이드 초강화] 느리게 출발해 가속하는 스커드 미사일로 변환, 탄이 한 점으로 모이는 역부채꼴 사격. 명중하면 그 지점에서 진행 방향 앞쪽으로 마이크로 미사일 10발이 좌우 번갈아 앞으로 연쇄 폭발하며 탄착군을 남김 (탄당 소범위 폭발)":"[Grenade Ultimate] Becomes slow-start accelerating scud missiles fired in a converging fan. On hit, 10 micro-missiles chain-explode forward from that point, alternating left and right, leaving a cluster (small blast per shell)","[기관총 초강화] 주황 작열탄, 명중 시 소폭발(범위 피해 70%), 피해 +180%":"[Machine Gun Ultimate] Orange incendiary rounds, small blast on hit (70% splash damage), damage +180%","[냉동 캐논 초강화] 거대 냉동탄을 발사, 적에게 터지면 마이크로탄 20발이 사방으로 확산 — 주변 적의 이동속도·공격속도 감소 (폭발 피해 ×2.5)":"[Cryo Cannon Ultimate] Fires a huge frost shell; on hit it scatters 20 micro-shells — slows nearby enemies' move and attack speed (blast dmg x2.5)","[넓은 범위·빔·관통] 굵은 레이저, 감쇠 없이 일직선 전부 관통. 다단히트 강화 시 총 피해가 크게 증가":"[Wide Area · Beam · Pierce] Thick laser piercing the whole line with no falloff. Multi-hit upgrades greatly raise total damage","[넓은 범위·전격·군중제어] 벼락 1~2가닥이 앞으로 뻗음 (사거리: 화면 중간까지). 명중 시 20% 확률로 0.9초 스턴 (보스 제외)":"[Wide Area · Lightning · Crowd Control] 1-2 bolts reach forward (range: mid-screen). On hit 20% chance to stun 0.9s (not bosses)","[넓은 범위·탄환] 폭발 범위 피해와 넉백. 유도는 약함. 특수강화로 지속 화상 선택 가능":"[Wide Area · Shell] Blast area damage and knockback. Weak homing. Special upgrade can add burning","[다중 타겟·필중·단일] 적 3체를 동시에 록온한 뒤 곡선 궤적의 미사일 3발을 일제 발사. 목표를 끝까지 따라가 회피할 수 없고 단일 피해만 준다. 미사일 계통이라 실드·베어내기·재밍의 영향을 받는다. 사거리 제한 없음":"[Multi-target · Sure-hit · Single] Locks 3 enemies at once, then fires 3 curving missiles in a salvo. They follow to the end and can't be dodged, single damage only. Missile-type: affected by shields, parry and jamming. Unlimited range","[단일·빔·보스 킬러] 같은 적을 맞출수록 피해가 계속 증가 (스플래시 없음), 타겟이 바뀌면 초기화. 4초 만에 상한, 보스에게 피해 +35%. 10초 조사 후 5초 쿨타임, 사정거리 화면의 약 80%":"[Single · Beam · Boss killer] Damage keeps rising on the same target (no splash), resets on target change. Caps after 4s, +35% vs bosses. 10s beam then 5s cooldown, range ~80% of the screen","[단일·탄·관통] 1.1초 충전 후 일직선을 꿰뚫는 고피해 사격. 체력 높은 적을 노림":"[Single · Shell · Pierce] 1.1s charge then a high-damage shot through the line. Targets high-HP enemies","[레일건 초강화] 탄이 지나가고 0.8초 뒤 천둥이 한 번 더 찢는다. 같은 경로에 지그재그 대낙뢰(탄과 같은 피해 ×1.2, 번개 선에 닿은 적만 피격), 벼락에 맞은 적 주변으로 전이. 옆으로 갈라진 갈래번개에 닿은 적도 피해 ×0.4":"[Rail Gun Ultimate] 0.8s after the shot passes, thunder tears through again. A zigzag mega-lightning on the same path (same dmg as shot x1.2, only enemies touched by the bolt), chaining to nearby enemies. Side forks deal x0.4","[멀티 록온 초강화] 록온 없이 전탄 일제 발사: 발사 수 ×2, 맵 위 적들의 대략적인 위치에 무차별 폭격. 탄마다 범위 폭발(반경 약 44, 단일 피해의 80%)":"[Multi Lock-on Ultimate] Fires everything without locking: shots x2, carpet-bombs approximate enemy positions. Each shell blasts (radius ~44, 80% of single damage)","[메가빔 초강화] 보라색 빔, 굵기 2배, 피해 +80%, 관통한 적마다 연쇄 폭발":"[Mega Beam Ultimate] Purple beam, 2x width, damage +80%, chain explosion on each pierced enemy","[미사일 초강화] 보라색 중력탄, 폭발 지점에 소형 중력장 2초(도트 피해 강화), 폭발 피해를 입은 적은 3초간 이동속도 -30%":"[Missile Ultimate] Purple gravity shell, small gravity field 2s at blast (stronger DoT), enemies hit by the blast move -30% for 3s","[방어·탄] 본진 주변을 도는 드론이 날아오는 적 탄환을 요격. 보유 중엔 기관총 강화 (피해 +10~20%·드론 수만큼 추가 관통(관통마다 피해 -33%), 푸른 탄). 증설로 드론 +1기":"[Defense · Shell] Drones orbiting the base intercept incoming enemy shots. While owned, boosts machine gun (damage +10~20%, pierce per drone (-33% dmg per pierce), blue shells). Upgrade adds +1 drone","[번개 초강화] 굵은 푸른 번개, 피해 +80%, 갈래 +1, 적중한 적에서 주변 2체로 연쇄":"[Lightning Ultimate] Thick blue lightning, damage +80%, +1 fork, chains from the hit enemy to 2 nearby","[범위·미사일·설치] 화면 곳곳에 지뢰를 깔아 밟으면 폭발 + 넉백 + 이속 감소. 최대 6개":"[Area · Missile · Placed] Lays mines around the map; stepping on one explodes + knockback + slow. Max 6","[범위·특수·지속] 넓은 부채꼴(90°) 화염을 5초간 분사, 맞은 적은 화상, 불길 속 일반 적은 살짝씩 밀려남. 초강화 시 행동불능(근접 카운터)":"[Area · Special · Sustained] Sprays a wide 90° cone of fire for 5s; hit enemies burn, normal enemies in flames are nudged back. Ultimate disables (melee counter)","[빔 라이플 초강화] 초록색 대형 빔, 굵기 약 2배, 나선 스파크. 피해 +50%, 관통해도 피해 감소 없음(최대 4체)":"[Beam Rifle Ultimate] Large green beam, ~2x width, spiral sparks. Damage +50%, no falloff on pierce (max 4 enemies)","[신규] ":"[New] ","[요격 드론 초강화] 드론이 날개를 펴고 빔포를 내밀어 변신 — 기관총이 적을 맞힌 직후 모든 드론이 같은 적에게 일직선 관통 빔을 발사 (기관총 탄 피해의 25%). 기존 드론 강화는 그대로 유지":"[Interceptor Drone Ultimate] Drones unfold wings and extend beam cannons — right after the machine gun hits an enemy, all drones fire a piercing beam at that same enemy (25% of machine gun shot damage). Existing drone upgrades stay","[유물] ":"[Relic] ","[유틸·특수] 체력 높은 적을 표식으로 지정 — 7초간 모든 무기의 피해 +25%, 은폐 해제":"[Utility · Special] Marks a high-HP enemy — all weapons deal +25% damage to it for 7s, removes cloaking","[조합] ":"[Combo] ","[중력 캐논 초강화] 중력장 범위 +15%·지속 +0.5초, 내부 적에게 0.5초마다 연쇄 전격, 소멸 시 내파 피해 +15%":"[Gravity Cannon Ultimate] Field radius +15%, duration +0.5s, chain lightning to enemies inside every 0.5s, implosion damage +15% on expiry","[지뢰 살포기 초강화] 사건의 지평선 — 폭발 피해 ×1.8, 폭발 자리에 2초간 소형 중력장 (적을 끌어당기며 도트 피해)":"[Mine Layer Ultimate] Event Horizon — blast damage x1.8, leaves a small gravity field for 2s at the blast (pulls enemies, damage over time)","[진동구 초강화] 벽에 튕길 때마다 소형 EMP 방출, 틱 피해 +60%, 이동속도 저하 효과 삭제, 피해를 입은 적은 0.2초간 행동불능(보스 제외), 튕길 때마다 볼 속도 +50%(최대 5배), 이중 공진 링":"[Vibration Orb Ultimate] Emits a mini EMP on each wall bounce, tick damage +60%, no slow effect, damaged enemies are stunned 0.2s (not bosses), ball speed +50% per bounce (max 5x), double resonance rings","[집중 레이저 초강화] 매 타격마다 확률로: 즉사(일반 적) / 본진 1% 회복 / 최상단으로 워프 / 메테오(충격+3초 화상) / 웨이브(전체 넉백+타격) / 하데스의 분노(보스 제외 전체 최대 체력 50% 절단)":"[Focus Laser Ultimate] Each hit has a chance for: instant kill (normal enemies) / heal base 1% / warp to the top / meteor (impact + 3s burn) / wave (knockback all + hit) / Wrath of Hades (cuts all non-boss enemies' max HP by 50%)","[판넬 초강화] 연두색 전격탄, 사격마다 근처(약 130px 이내) 판넬끼리만 전격이 흐르며 지나는 적에게 광역 피해, 주변 2체로 연쇄, 피해 +50%":"[Panel Ultimate] Green lightning shells; each shot arcs lightning only between panels within ~130px, dealing area damage to enemies passing through, chains to 2 nearby, damage +50%","[표식 스캐너 초강화] 맵 전체를 아래에서 위로 훑는 매트릭스 스캔 후 3기 지정 (스캐너 강화마다 +2기), 4초간 받는 피해 증가·주는 피해 감소·이속·공속 감소 (보스는 효과 절반)":"[Mark Scanner Ultimate] A matrix scan sweeps the whole map bottom to top, then marks 3 (+2 per scanner upgrade): for 4s they take more damage, deal less, and move/attack slower (bosses: half effect)","[화염 방사기 초강화] 사정거리 +25%(움직이지 않아도 닿는다), 방사각 48°, 화염 피해 ×1.25, 불길 속 일반 적 0.1초 행동불능(밀치기 대신), 불길에 노출된 1초마다 화상 틱 피해 +1 (2→3), 분사하는 동안 사정거리 안에서 소형 그레네이드가 연달아 터지며 소이 효과 — 불이 붙은 적은 죽을 때까지 화상":"[Flamethrower Ultimate] Range +25% (reaches without moving), cone 48°, fire damage x1.25, normal enemies in flames stunned 0.1s (instead of pushback), burn tick +1 per second in flames (2→3), mini grenades burst in range while spraying with incendiary effect — burning enemies burn until death","px에 충격파, ":"px shockwave, ","px의 적 ":"px enemies ","← 로비":"← Lobby","↻ 새로고침 (무료 1회)":"↻ Refresh (1 free)","↻ 새로고침 (시험 모드: 무제한)":"↻ Refresh (test mode: unlimited)","▲ 스테이지 ":"▲ Stage ","★ 노랑 = 선택한 무기로 초강화 완성 가능 · 회색 = 아직 불가":"★ Yellow = ultimate can be completed with chosen weapons · Gray = not yet","★ 초강화 ":"★ Ultimate ","★ 초강화  ":"★ Ultimate  ","★ 추천 조합":"★ Recommended","★초강화":"★Ultimate","✓ 다시 누르면 확정":"✓ Tap again to confirm","✓ 선택됨 · 한 번 더 누르면 확정":"✓ Selected · tap once more to confirm","가득 참":"Full","가속":"Haste","가속병":"Hastener","가열":"Heat","가열 / 잔광 — 서로 독립":"Heat / Afterglow — independent","가장 본진에 가까운 적 3체를 동시에 록온 후 일제 발사":"Locks the 3 enemies closest to the base, then fires a salvo","가져오기":"Import","가져오기 완료 · 새로고침하면 적용됩니다":"Import done · refresh to apply","갈래 +1":"Fork +1","갈래 확대":"Wider fork","감속 영역 ":"Slow zone ","감쇠 없이 일직선의 적을 전부 관통":"Pierces the whole line with no falloff","강화 선택":"Upgrade select","강화실":"Upgrades","같은 적 명중 시 피해 증가 · 보스 특화":"Damage rises on repeat hits · boss specialist","같은 적에 빔이 연속 명중할수록 빔 피해 +":"Beam damage rises the more it hits the same enemy +","같은 적을 맞출수록 피해 증가 (4초에 상한)":"Damage rises on the same target (caps at 4s)","개인정보":"Privacy","개인정보 · 분석 설정":"Privacy · Analytics","개조 Lv":"Mod Lv","건너뛰기":"Skip","건물 체력":"Base HP","건물 체력 +300 (최대 ":"Base HP +300 (max ","건물 체력 -15%":"Base HP -15%","게임 개선을 위해 익명 이용 통계(접속, 진행, 이탈)를 수집할 수 있습니다. 거부해도 게임은 똑같이 이용할 수 있고, 로비 하단 개인정보 버튼에서 언제든 바꿀 수 있습니다.":"To improve the game we may collect anonymous usage stats (sessions, progress, drop-off). You can decline and play the same, and change this anytime with the Privacy button at the bottom of the lobby.","게임 속도":"Game speed","게임 시작":"Start game","계속하기":"Continue","계정 Lv":"Account Lv","계정 Lv ":"Account Lv ","고속 부대":"Fast squad","고속 충전기":"Fast charger","고정":"Fixed","곡선 궤적으로 목표를 끝까지 추적 (사거리 제한 없음)":"Tracks the target on a curved path to the end (unlimited range)","골드":"Gold","골드 ":"Gold ","공진":"Resonance","공진 진동체":"Resonant Orb","과부하 펄스":"Overload Pulse","과열 모드":"Overheat mode","관통":"Pierce","관통 2체 (100% / 50%)":"Pierces 2 (100% / 50%)","광선형":"Beam type","교란!":"Jammed!","구체를 적 근처로 보내 좁은 범위로 파동 방출. 닿은 적의 특수능력을 한 번에 1개씩 3초간 무력화 (이후 복구, 장벽·은폐 무시), 피해는 아주 낮음":"Sends an orb near enemies and emits a narrow pulse. Disables one special ability per touched enemy for 3s (then recovers, ignores barrier/cloak), very low damage","군중제어":"Crowd Control","굵기 +30% · 피해 +10%":"Width +30% · dmg +10%","굵기 +30%, 피해 +10%":"Width +30%, dmg +10%","굵기 확대":"Wider beam","균형형":"Balanced","균형형 · 보정 없음":"Balanced · no modifier","그레네이드 런처":"Grenade Launcher","그레네이드 런처 단일 대형탄":"Grenade Launcher Single heavy shell","그레네이드 런처 탄환 증가":"Grenade Launcher More bullets","극저온":"Cryogenic","근접 ":"Melee ","근처 적 1체 튕김 (70%)":"Bounces to 1 nearby enemy (70%)","금화 ":"Coins ","기":" ","기 → ":" → ","기관총":"Machine Gun","기관총 도탄":"Machine Gun Ricochet","기관총 명중 시 드론 관통빔 (25%)":"Machine gun hit → drone piercing beam (25%)","기관총 연발 증설":"Machine Gun More bursts","기관총 외 ":"Machine Gun + ","기관총 특수":"Machine Gun Special","기관총 표식탄":"Machine Gun Mark shell","기록 부족":"Not enough data","기록 없음":"No records","기록 초기화":"Reset records","기본":"Basic","기본 2기, 일반강화로 최대 5기":"2 by default, up to 5 with normal upgrades","기본 로봇":"Basic Robot","기본 피해":"Base damage","기본: 충전 중인 적 빔을 날아가 취소시킴 (드론당 6초)":"Basic: flies to cancel enemy beams while charging (6s per drone)","기지":"Base","기지 40% 미만: 쿨타임 -20%":"Base under 40%: cooldown -20%","기지 수리":"Base repair","기지 체력":"Base HP","기지 체력 +300 · 전회복":"Base HP +300 · full heal","기지 파괴":"Base destroyed","기지에 닿으면 자폭 (범위 피해). 닿기 전에 처치":"Self-destructs on reaching the base (area damage). Kill it before it arrives","기체 +1 · 화력 +30%":"Unit +1 · firepower +30%","기체 증설":"More units","기체 증설 ":"More units ","기타":"Other","기합":"Spirit","기합!":"Spirit!","깔려 있는 지뢰 1개당 모든 지뢰의 폭발 피해 +8%·범위 +4% (6개면 피해 +48%·범위 +24%)":"Each laid mine gives all mines +8% blast damage, +4% area (6 mines: +48% dmg, +24% area)","꺼짐":"Off","꼬마 메카":"Mini Mech","낙뢰":"Lightning strike","낭만 혼합":"Mixed Romance","내 구성":"My loadout","내 구성 무기로 진행됩니다":"Proceeds with your loadout","내 조합":"My set","내 조합 ":"My set ","내파 1단계 · 피해 ×1.8 · 범위 확대":"Implosion 1st stage · dmg x1.8 · wider area","내파 1단계 부여 · 내파 피해 ×":"Grants implosion stage 1 · implosion dmg x","내파 범위 반경 45":"Implosion radius 45","냉각 코어":"Cooling Core","냉기 범위 +20%":"Cold area +20%","냉기 폭발 · 2중첩 빙결 1.5초":"Cold burst · 2 stacks freeze 1.5s","냉기 폭발 범위 +20%":"Cold burst area +20%","냉동":"Freeze","냉동 집속탄":"Cryo Cluster Shell","냉동 캐논":"Cryo Cannon","냉동 캐논 극저온":"Cryo Cannon Cryogenic","냉동 캐논 범위 확대":"Cryo Cannon Wider area","냉동 캐논 쇄빙":"Cryo Cannon Ice breaker","냉동 특수":"Cryo Special","넉백":"Knockback","네이팜":"Napalm","느리고 단단함. 기지 앞에서 지면 강타 반복 (2.4초 간격)":"Slow and sturdy. Repeatedly slams the ground in front of the base (every 2.4s)","능력 무력화 3초 · 저피해":"Disables abilities 3s · low damage","다단히트":"Multi-hit","다단히트 ":"Multi-hit ","다단히트 강화: 단계마다 총 피해 +18%":"Multi-hit upgrade: total damage +18% per stage","다련장":"Rocket Barrage","다련장 미사일 런처":"Rocket Barrage Launcher","다련장 특수":"Rocket Barrage Special","다음":"Next","다음 +1  ":"Next +1  ","다중 스캐너":"Multi Scanner","단계)":" stage)","단계별 한계 피해(5/8/12/18) 이하 공격 무효":"Attacks at or below the limit per stage (5/8/12/18) do nothing","단일":"Single","단일 대형탄":"Single heavy shell","단일 화력":"Single-target power","닫기":"Close","닿은 적 1.2초 정지 (보스 제외)":"Touched enemies stop 1.2s (not bosses)","대기":"Standby","대전":"Charge-up","대전 / 낙뢰 — 서로 독립":"Charge / Lightning strike — independent","대형보스":"Big Boss","덮어쓰기?":"Overwrite?","도감":"Codex","도달 거리 +20%":"Reach +20%","도달 웨이브 ":"Reached wave ","도메인":"Domain","도박 코어":"Gamble Core","도전 ":"Run ","도탄":"Ricochet","도탄 (맞은 적 근처의 다른 적에게 튕김) / 표식탄 (맞은 적에 표식이 쌓여 받는 피해 증가) — 서로 독립":"Ricochet (bounces to another enemy near the hit one) / Mark shell (marks stack on hit enemy, raising damage taken) — independent","도화선 점화":"Fuse ignition","도화선 점화(주변 지뢰 강화) / 점착 장판 / 비축 증폭(깔린 지뢰 수 비례) — 서로 독립":"Fuse ignition (powers up nearby mines) / Sticky field / Stockpile amp (scales with mines laid) — independent","돌격병":"Rammer","돌격형":"Assault type","돌진!":"Charge!","돌파 ":"Breach ","동시 록온 +1기":"Simultaneous lock-ons +1","동시 록온 +1기 (최대 6기, 같은 적에게는 최대 3발), 발당 피해 감소 없음":"Simultaneous lock-ons +1 (max 6, max 3 shots at the same enemy), no per-shot damage loss","동시에 표식을 남기는 적 +1체":"Enemies marked at once +1","동의하고 시작":"Agree and start","뒤로":"Back","드론":"Drone","드론 +1기":"Drone +1","드론 +1기 (요격 속도 증가), 기관총 피해 배율 +5%p (10→15→20%)":"Drone +1 (faster intercept), machine gun damage bonus +5%p (10→15→20%)","드론 증설":"More drones","드론 특수":"Drone Special","드론이 본진으로 날아오는 적 탄환을 직접 요격":"Drones directly intercept enemy shots flying at the base","딱총병":"Popgunner","레벨 업!  LV ":"Level up!  LV ","레벨업마다 카드 1장 선택":"Pick 1 card each level up","레이저 굵기 +30%, 피해 +10%":"Laser width +30%, damage +10%","레이저 특수":"Laser Special","레이저가 ":"The laser ","레일건":"Rail Gun","레일건 연속 발사":"Rail Gun Rapid fire","레일건 장갑 관통":"Rail Gun Armor pierce","레일건 처형":"Rail Gun Execute","레일건 특수":"Rail Gun Special","로봇에서 3겹 파동이 화면 끝까지 퍼짐":"3 layers of waves spread from the robot to the screen edge","록온":"Lock-on","록온 +1기":"Lock-on +1","록온 증설":"More lock-ons","록온 증설 ":"More lock-ons ","록온 특수":"Lock-on Special","마지막 방벽":"Last Barrier","마지막 방벽!":"Last Barrier!","막대 +1 · 화력 +50%":"Rod +1 · firepower +50%","막대 +1, 총 화력 +50%":"Rod +1, total firepower +50%","만 16세 미만입니다":"I am under 16","만 16세 이상입니다":"I am 16 or older","맞은 뒤 체력 25% 미만이 되는 적(보스 제외)은 즉사":"Enemies (not bosses) left under 25% HP after a hit die instantly","맞은 적 주변에 충격파 (30%)":"Shockwave around the hit enemy (30%)","맞은 적에 표식이 쌓여(최대 ":"Marks stack on the hit enemy (max ","맞은 적이 ":"Hit enemy ","맞은 적이 1.5초간 열 피해 (30%)":"Hit enemy takes heat damage for 1.5s (30%)","맞은 적이 받는 피해 +50%":"Hit enemy takes +50% damage","맞은 적이 지속 동안 받는 피해 +50% (Lv마다 지속 +1초)":"Hit enemy takes +50% damage while active (+1s per Lv)","맞은 탄이 근처 적 1체에 튕김 (70%)":"Hit shell bounces to 1 nearby enemy (70%)","매우 빠른 소형. 기지 앞에서 연속 베기 (1.0초 간격)":"Very fast and small. Repeated slashes in front of the base (every 1.0s)","멀리 뒤에서 멈춰 10초마다 약한 하수인 2기 소환 (직접 공격 없음)":"Stops far behind and summons 2 weak minions every 10s (no direct attack)","멀티 록온 미사일":"Multi Lock-on Missile","멀티 록온 미사일 공진":"Multi Lock-on Missile Resonance","멀티 록온 미사일 록온 증설":"Multi Lock-on Missile More lock-ons","멀티 록온 미사일 분열":"Multi Lock-on Missile Split","멈춘 뒤 0.8초 충전해 빔 발사 (피해 70, 4.2초 간격)":"Stops, charges 0.8s, then fires a beam (dmg 70, every 4.2s)","메가 빔라이플":"Mega Beam Rifle","메가빔":"Mega Beam","메가빔 런처":"Mega Beam Launcher","메가빔 런처 굵기 확대":"Mega Beam Launcher Wider beam","메가빔 런처 다단히트":"Mega Beam Launcher Multi-hit","메가빔 런처 연속 조사":"Mega Beam Launcher Sustained fire","메가빔 런처 충격파":"Mega Beam Launcher Shockwave","메가빔 특수":"Mega Beam Special","메인 + 유틸 무기 초강화":"Main + Utility weapon ultimates","메테오":"Meteor","명중 지점 주변에 20% 피해":"20% damage around the impact point","명중한 탄이 근처(130px)의 다른 적 1체에게 튕겨 ":"Hit shell bounces to another enemy nearby (130px) ","모드":"Mode","모든 적이 첫 피격을 1회 막음":"Every enemy blocks the first hit once","모든 판넬이 복귀한 뒤에 재충전 시작":"Recharge starts after all panels return","목표 없이 남은 미사일(적 3체 미만)이나 목표를 잃은 미사일은 직진 후 소멸":"Leftover missiles (under 3 enemies) or ones that lost their target fly straight and vanish","무기":"Weapon","무기  ":"Weapon  ","무기 선택 필요 (":"Pick weapons (","무기 영향 없음 (기지·필살기)":"Not affected by weapons (base/ultimate)","무기 조합":"Weapon combos","무기 조합과 초강화로 기지를 지키는 로그라이크 디펜스":"A roguelike defense where weapon combos and ultimates protect the base","무기 쿨타임":"Weapon cooldown","무기 피해":"Weapon damage","무기는 자동 발사":"Weapons fire automatically","무기를 누르면 설명과 초강화 목록이 뜹니다":"Tap a weapon to see its description and ultimates","무기별 영구 강화 Lv1~30  ·  골드 + 해당 무기 조각":"Per-weapon upgrade Lv1~30  ·  Gold + that weapon's shards","무력화 ":"Disable ","무력화 +1개":"Disable +1","무력화 적 피해 +35% (3초)":"Disabled enemies take +35% damage (3s)","무력화 확대":"Wider disable","무력화한 적 주변 ":"Around the disabled enemy ","무력화한 적 주변 2체로 전이":"Chains to 2 enemies around the disabled one","무피격 5초마다 쿨타임 -2% (최대 -20%)":"Every 5s without taking hits: cooldown -2% (max -20%)","물량 폭주":"Swarm Rush","미사일":"Missile","미사일 계열 피해 +20%":"Missile-type damage +20%","미사일 계열이라 베어내기에 막힘":"Missile-type, blocked by parry","미사일 계통: 실드에 막히고(실드 소모), 베어내기·재밍의 영향을 받음":"Missile-type: blocked by shields (shield consumed), affected by parry and jamming","미사일 런처":"Missile Launcher","미사일 런처 미사일 추가":"Missile Launcher More missiles","미사일 런처 화상탄":"Missile Launcher Burn shell","미사일 증폭 코어":"Missile Amp Core","미사일 집속 · 마이크로 연쇄 폭발":"Missile cluster · micro chain explosions","미사일 추가":"More missiles","미사일 추가 또는 지속 화상탄 중 택1":"Choose 1: more missiles or sustained burn shell","미사일 특수":"Missile Special","미사일 폭격":"Missile Barrage","미사일·록온 중심":"Missile / Lock-on focused","미사일·탄을 10% 확률로 베어 소멸시킴":"10% chance to slash and destroy missiles/shells","미사일이 2발로 분열 (60%)":"Missile splits into 2 (60%)","미사일이 날아가다 소형 미사일 2발로 분열해 각각 목표를 타격 (발당 피해 ":"Missile splits into 2 small missiles mid-flight, each hits a target (damage per shot ","미사일이 폭발한 자리에 ":"Where the missile exploded ","미설정":"Unset","미지원":"Unsupported","미확인":"Unverified","반격 파편":"Counter Shrapnel","반격 파편 / 아이언 돔 — 서로 독립":"Counter Shrapnel / Iron Dome — independent","반경 140 파동, 닿은 적의 특수능력을 3초간 무력화":"Radius 140 pulse, disables special abilities of touched enemies for 3s","반경 80, 범위 내 적 이동속도 -10%":"Radius 80, enemy move speed in range -10%","발":"shot","발 → ":"shot → ","발사":"Fire","발사 +1 · 화력 +25%":"Shots +1 · firepower +25%","발사 ×2 · 록온 없이 폭격":"Shots x2 · bombard without lock-on","발사 간격 -12%":"Fire interval -12%","발사 수 +1, 총 화력 +25%":"Shots +1, total firepower +25%","발사 수 +1, 총 화력 +25% (발당 피해는 감소)":"Shots +1, total firepower +25% (damage per shot drops)","발사 수 +1, 총 화력 +25% (발당 피해는 감소, 최대 +3)":"Shots +1, total firepower +25% (damage per shot drops, max +3)","발사 탄 +1 (레벨마다), 탄당 피해는 -30% 고정":"Shots +1 per level, damage per shot fixed -30%","발사 탄 +1, 탄당 피해 -30%":"Shots +1, damage per shot -30%","발사 탄수 +1, 총 화력 +50% (탄당 피해는 감소, 최대 +3)":"Shots +1, total firepower +50% (damage per shot drops, max +3)","발사 탄수 +2, 총 화력 +40% (탄당 피해는 감소)":"Shots +2, total firepower +40% (damage per shot drops)","발사 탄수 4 → 6, 총 화력 +40% (이후 최대 8발)":"Shots 4 → 6, total firepower +40% (max 8 afterwards)","발사 후 0.5초 간격으로 2번 더 같은 방향을 훑음 (각 ":"Sweeps the same direction 2 more times at 0.5s intervals (each ","발사 후 같은 방향을 2번 더 훑음":"Sweeps the same direction 2 more times","발키리 스웜":"Valkyrie Swarm","밟으면 폭발해 뒤로 밀고 이동속도를 낮춤 (보스는 -25%)":"Explodes when stepped on, pushing back and slowing (bosses -25%)","방 코드":"Room code","방어":"Defense","방어 적 피해 ×1.5":"Damage to defensive enemies x1.5","방어막 부대":"Shield Squad","방을 찾지 못했습니다":"Room not found","방장의 4자리 코드를 입력하세요":"Enter the host's 4-digit code","방장이 일시정지했습니다":"Host paused the game","번 나눠 타격 (틱당 피해 감소, 총 피해 +18%씩 증가)":" hits split (less damage per tick, total damage +18% each)","번개":"Lightning","번개 ":"Lightning ","번개 갈래 +1":"Lightning fork +1","번개 갈래 +1, 더 넓게 퍼짐 (피해 유지)":"Lightning fork +1, spreads wider (damage kept)","번개 갈래 확대":"Wider lightning fork","번개 낙뢰":"Lightning Strike","번개 대전":"Lightning Charge","번개 특수":"Lightning Special","번개·레일건 중심":"Lightning / Rail Gun focused","번째마다 낙뢰 (×":" shots a lightning strike (x","번째마다 체력 가장 높은 적에게 낙뢰 (피해 ×":" shots strike the highest-HP enemy with lightning (damage x","범위":"Area","범위 +15% · 지속 +0.4초":"Area +15% · duration +0.4s","범위 +15%, 지속 +0.4초":"Area +15%, duration +0.4s","범위 +20% · 틱 피해 +10%":"Area +20% · tick damage +10%","범위 +20%, 틱 피해 +10%":"Area +20%, tick damage +10%","범위 강화 ":"Area up ","범위 폭발 · 넉백":"Area blast · knockback","범위 확대":"Wider area","베어내기":"Parry","벼락 1~2가닥, 사거리는 화면 중간까지":"1-2 bolts, range to mid-screen","벽 반사 · 지속 피해 · 감속":"Wall bounce · damage over time · slow","변이 · ":"Mutation · ","변이 웨이브 보상":"Mutation wave reward","변이: ":"Mutation: ","별점은 임시 평가 · 쿨타임은 짧을수록, 초강화는 효과가 클수록 높음":"Stars are provisional · lower cooldown and stronger ultimates rate higher","보스":"Boss","보스 ":"Boss ","보스 · 능력":"Boss · Ability","보스 격파 보상 ":"Boss kill reward ","보스는 끌어당김이 절반":"Bosses are pulled half as much","보스에게 피해 +35%, 사거리는 화면의 약 80%":"+35% damage to bosses, range ~80% of the screen","보유 무기":"Owned weapons","보유 중 기관총 강화: 피해 +10~20%, 드론 수만큼 추가 관통 (관통할 때마다 피해 -33%), 푸른 탄환 (작열 기관총은 관통하며 맞을 때마다 폭발)":"While owned boosts machine gun: damage +10~20%, extra pierce per drone (-33% damage per pierce), blue shells (incendiary MG pierces and explodes on each hit)","보조":"Support","보조 중력장 +1 (80%)":"Support gravity field +1 (80%)","보조 중력장 1개 추가":"Adds 1 support gravity field","복리 이자":"Compound Interest","복사":"Copy","복사 불가":"Can't copy","복사 불가 — 이 환경에서는 막혀 있음":"Can't copy — blocked in this environment","복사됨":"Copied","복사됨 (":"Copied (","본진 피해 원인":"Base damage sources","부채꼴 5초 분사 · 화상 · 넉백":"5s cone spray · burn · knockback","분마다 +1 · 결과에 따라 계정 EXP 획득, 레벨업 시 최대 피로도 증가":" min +1 · results grant account EXP, level-ups raise max stamina","분사 시간 +0.8초":"Spray time +0.8s","분사 종료 지점에 5초 불바다":"5s sea of fire where the spray ends","분석 거부":"Decline analytics","분석 없이 시작":"Start without analytics","분석 허용":"Allow analytics","분열":"Split","분열 (비행 중 소형 미사일 2발로 분열) / 공진 (폭발 자리에 감속 영역) — 서로 독립":"Split (splits into 2 small missiles in flight) / Resonance (slow zone at the blast) — independent","불가":"N/A","불길 속 일반 적은 틱마다 뒤로 조금 밀려남 (1.5px, 보스 제외), 소이탄 폭풍 초강화 시 0.1초씩 행동불능":"Normal enemies in flames are pushed back slightly each tick (1.5px, not bosses); with Incendiary Storm ultimate they're stunned 0.1s each tick","불러오기":"Load","비상 전원":"Emergency Power","비어 있음 — 아래 현재 구성을 저장할 수 있습니다":"Empty — you can save the current setup below","비축 증폭":"Stockpile Amp","빔":"Beam","빔 계열 중심":"Beam type focused","빔 계열 피해 +20%":"Beam damage +20%","빔 라이플":"Beam Rifle","빔 라이플 가열":"Beam Rifle Heat","빔 라이플 빔 막대 추가":"Beam Rifle Extra beam rod","빔 라이플 잔광":"Beam Rifle Afterglow","빔 막대 +1, 총 화력 +50% (막대당 피해는 감소, 최대 +2)":"Beam rod +1, total firepower +50% (damage per rod drops, max +2)","빔 막대 추가":"Extra beam rod","빔 증폭 코어":"Beam Amp Core","빔 코팅":"Beam Coating","빔 특수":"Beam Special","빔 폭격":"Beam Barrage","빔.디펜스":"Beam.Defense","빔·레이저 피해가 10 이하면 무효, 그 이상은 10만큼 감소":"Beam/laser damage of 10 or less is nullified, more is reduced by 10","빔·미사일 섞은 기본 구성":"Basic mix of beam and missile","빔병":"Beamer","빔에 맞은 적 주변 ":"Around the beam-hit enemy ","빔에 맞은 적이 ":"Beam-hit enemy ","빙결 +1초 (냉동 집속탄이 즉시 빙결 대체)":"Freeze +1s (Cryo Cluster Shell freezes instantly instead)","빙결 적 피해 +40% · 사망 시 파편":"Frozen enemies take +40% · shards on death","빙결한 적 받는 피해 +40%, 죽으면 파편":"Frozen enemies take +40% damage, shards on death","빙결한 적은 받는 피해 +40%, 죽으면 얼음 파편이 주변에 피해":"Frozen enemies take +40% damage; on death ice shards damage nearby enemies","사거리 190, 방사각 90°의 부채꼴 (발화 지점은 최소 10px 폭), 가까운 적을 따라 회전":"Range 190, 90° cone (ignition point at least 10px wide), rotates to follow close enemies","사거리 ×1.5 · 방사각 60°":"Range x1.5 · cone 60°","사격 통제":"Fire Control","사격 통제 +40%":"Fire Control +40%","사망 시 표식 이전":"Mark transfers on death","사용":"Use","사정거리 1.5배, 방사각 90° → 60° (발화 지점 폭은 그대로)":"Range x1.5, cone 90° → 60° (ignition width unchanged)","삭제됨":"Deleted","상대 선택을 기다리는 중...":"Waiting for the other player to pick...","상대가 코드를 입력하면 접속됩니다":"Connects when the other player enters the code","상태이상 적 받는 피해 +15%":"Status-afflicted enemies take +15% damage","상태이상 증폭":"Status Amp","상태이상 지속 +30%":"Status duration +30%","새로고침 사용함":"Refresh used","서버 오류 (":"Server error (","선택":"Select","선택 완료":"Selection done","선택 중":"Selecting","선택 중 ":"Selecting ","선택: ":"Selected: ","선택됨 · 직접 복사하세요":"Selected · copy it manually","선택률":"Pick rate","설치":"Place","세트 ":"Set ","소리 ":"Sound ","소멸 시 내파 피해 +":"Implosion damage on expiry +","소멸 시 내파 피해 +20":"Implosion damage on expiry +20","소이탄 폭풍":"Incendiary Storm","소환":"Summon","소환병":"Summoner","소환형":"Summon type","속도 +25% · 수 -15%":"Speed +25% · count -15%","쇄빙":"Ice Breaker","쇄빙 / 극저온 — 서로 독립":"Ice Breaker / Cryogenic — independent","수 +40% · 체력 -25%":"Count +40% · HP -25%","수 -40% · 체력 +80%":"Count -40% · HP +80%","수렴":"Converge","수리":"Repair","수집 항목: 앱 사용 이벤트, 기기·앱 식별자(Firebase Analytics). 이름·연락처는 수집하지 않습니다. 동의를 철회하면 이후 수집이 중단됩니다.":"Collected: app usage events, device/app identifiers (Firebase Analytics). We do not collect names or contact info. If you withdraw consent, collection stops from then on.","수치는 1웨이브·기본 난이도 기준 (웨이브마다 체력 +25%, 속도 +3%)":"Values are for wave 1, base difficulty (per wave HP +25%, speed +3%)","스캐너":"Scanner","스캐너 특수":"Scanner Special","스테이지":"Stage","스테이지 ":"Stage ","슬롯 ":"Slot ","승률":"Win rate","시간별 DPS":"DPS over time","시간이 지날수록 진동구가 작아지며 피해가 점진적으로 증가":"Over time the orb shrinks and damage gradually increases","시간이 지날수록 진동구가 점점 커짐 (단계마다 최종 크기 증가)":"Over time the orb grows (final size increases per stage)","시작":"Start","시작 보너스!  LV ":"Start bonus!  LV ","시작 전 확인":"Before you start","시험 등급":"Test grade","시험 모드: 골드 없음":"Test mode: no gold","시험 전 종류 (G":"Enemy types before test (G","신규":"New","신규 무기  ·  무기 ":"New weapon  ·  weapon ","실드":"Shield","실드 방어":"Shield block","실드병":"Shielder","심층 분석":"Deep analysis","쌍성":"Twin Stars","썬더볼트":"Thunderbolt","아무 곳이나 탭하면 닫힙니다":"Tap anywhere to close","아이언 돔":"Iron Dome","아이언 돔!":"Iron Dome!","아직 기록이 없습니다 (시험 모드 제외)":"No records yet (test mode excluded)","약화":"Weaken","여러 번 나눠 타격, 총 피해 증가":"Hits several times, higher total damage","연결 모듈을 불러오지 못했습니다":"Failed to load the connection module","연결 실패":"Connection failed","연결 중...":"Connecting...","연결 초기화 실패":"Connection init failed","연결됨 · 방장의 시작을 기다리는 중...":"Connected · waiting for the host to start...","연결이 끊어졌습니다":"Disconnected","연료 강화":"Fuel Boost","연료 확장":"Fuel Expansion","연발":"Burst","연발 +1 (최대 1회)":"Burst +1 (max 1)","연발 → ":"Burst → ","연발 증설":"More bursts","연발 증설 ":"More bursts ","연사":"Rapid fire","연사 강화":"Fire rate up","연사 강화 ":"Fire rate up ","연속 명중 피해 +":"Consecutive hit damage +","연속 명중할수록 빔 피해 누적 증가":"Beam damage stacks the more it keeps hitting","연속 발사":"Sustained fire","연속 발사 +1회, 총 화력 +50%":"Sustained fire +1, total firepower +50%","연속 발사 +1회, 총 화력 +50% (발당 피해는 감소)":"Sustained fire +1, total firepower +50% (damage per shot drops)","연속 조사":"Sustained beam","연속 조사 / 충격파 — 서로 독립":"Sustained beam / Shockwave — independent","연쇄 폭발":"Chain explosion","열 피해 ":"Heat damage ","영향":"Affects","영향받는 보유 무기 없음":"No owned weapons affected","오늘 충전 횟수를 다 썼습니다. 내일 다시 충전할 수 있어요.":"You've used all recharges today. Try again tomorrow.","오류":"Error","올바른 백업 코드가 아닙니다":"Not a valid backup code","완료":"Done","요격":"Intercept","요격 0.65초":"Intercept 0.65s","요격 · 기관총 +10~20%":"Intercept · machine gun +10~20%","요격 드론":"Interceptor Drone","요격 드론 드론 증설":"Interceptor Drone More drones","요격 드론 반격 파편":"Interceptor Drone Counter shrapnel","요격 드론 빔 교란":"Interceptor Drone Beam jam","요격 후 0.65초":"0.65s after intercept","요격탄 폭발 · 파편 피해":"Intercepted shell bursts · shrapnel damage","요격한 탄이 터져 주변에 파편 피해":"Intercepted shell bursts and deals shrapnel damage around it","요격한 탄이 터지며 주변 적에게 파편 피해":"Intercepted shell bursts, dealing shrapnel damage to nearby enemies","우측 하단 게이지 100% 시 발사":"Fires when the bottom-right gauge hits 100%","워프":"Warp","웨이브":"Wave","웨이브 ":"Wave ","웨이브  ·  피로도 -":"Wave  ·  Stamina -","웨이브 돌파!":"Wave cleared!","웨이브 클리어 시 보상 선택":"Choose a reward on wave clear","웨이브 클리어: 기지 +5%":"Wave clear: base +5%","웨이브마다 피해 +2% (최대 +20%)":"Damage +2% per wave (max +20%)","웨이브별 본진 피해 / 소요(초) — 막히는 구간":"Base damage per wave / seconds taken — choke points","위험도":"Risk","위험도 H":"Risk H","유도 없는 4연발 다련장. 쿨타임 6.5초, 한 점에 꽂히는 탄착군, 스플래시 없음 (베어내기 가능)":"Unguided 4-shot barrage. Cooldown 6.5s, shells land in a cluster, no splash (can be parried)","유도 없음, 스플래시 없음":"No homing, no splash","유도는 약함":"Weak homing","유물":"Relic","유물 ":"Relic ","유물  ":"Relic  ","유물 획득":"Relic obtained","유증":"Fuel Add","유증 / 네이팜 / 연료 강화 / 화장 — 서로 독립":"Fuel Add / Napalm / Fuel Boost / Cosmetic — independent","유틸":"Utility","은폐":"Cloak","은폐병":"Cloaker","이 게임은 만 16세 이상만 이용할 수 있습니다.":"This game is for ages 16 and over only.","이 무기가 들어가는 초강화는 아직 없습니다":"No ultimate uses this weapon yet","이 페이지에서는 실시간 연결을 쓸 수 없습니다":"Real-time connection isn't available on this page","이동":"Move","이동속도 +5%":"Move speed +5%","이벤트 호라이즌":"Event Horizon","이용할 수 없습니다":"Unavailable","이전 판이 비정상 종료되어 피로도 ":"Previous run ended abnormally, stamina ","일반 → 특수 → 초강화 순서":"Order: normal → special → ultimate","일반 적":"Normal enemies","일반강화 ":"Normal upgrade ","일반강화 시 총 화력 +30%씩 (기체당 피해는 감소)":"Normal upgrade: total firepower +30% each (damage per unit drops)","일반강화: 갈래 확대":"Normal upgrade: wider fork","일반강화: 굵기 확대 (+30%)":"Normal upgrade: wider beam (+30%)","일반강화: 드론 증설 (+1기, 기관총 배율 +5%p)":"Normal upgrade: more drones (+1, machine gun bonus +5%p)","일반강화: 무력화 확대 (능력 +1개)":"Normal upgrade: wider disable (+1 ability)","일반강화: 범위 +20%":"Normal upgrade: area +20%","일반강화: 분사 +0.8초":"Normal upgrade: spray +0.8s","일반강화: 빔 막대 추가 (막대 +1, 총 화력 +50%씩)":"Normal upgrade: extra beam rod (rod +1, total firepower +50% each)","일반강화: 연속 발사 (총 화력 +50%, 100%/75%/67%)":"Normal upgrade: sustained fire (total firepower +50%, 100%/75%/67%)","일반강화: 정밀 주사 (표식 대상 +1체)":"Normal upgrade: precision scan (marked targets +1)","일반강화: 중력장 확대 / 내파 (소멸 시 피해 +20, 반경 45)":"Normal upgrade: wider gravity field / implosion (+20 damage on expiry, radius 45)","일반강화: 지뢰 +2개, 설치 속도 +25%":"Normal upgrade: mines +2, lay speed +25%","일반강화: 피해·쿨타임 외에 록온 증설 (동시 록온 +1기, 최대 6기, 발당 피해 감소 없음)":"Normal upgrade: besides damage/cooldown, more lock-ons (simultaneous +1, max 6, no per-shot loss)","일반강화: 피해·쿨타임 외에 연사 강화 (연발 +1, 최대 1회), 연발 증설 (탄 +1, 총 화력 +50%씩, 최대 +3)":"Normal upgrade: besides damage/cooldown, fire rate up (burst +1, max 1), more bursts (shots +1, total firepower +50% each, max +3)","일시정지":"Paused","일정 간격마다 타겟에서 폭발 (현재 피해량의 70%, 주변 적도 피해). 레벨마다 범위 확대·간격 단축":"Explodes on the target at intervals (70% of current damage, nearby enemies hurt too). Per level: bigger area, shorter interval","일정 높이에서 멈춰 탄 연사 (피해 15, 1.5초 간격)":"Stops at a set height and fires shells (damage 15, every 1.5s)","일정 속도로 적에게 접근해 딱총을 쏘는 포대 2기":"2 turrets that approach at constant speed and fire popguns","자)":" units)","자동 사격 포대 2기":"2 auto-fire turrets","자동 수리 장치":"Auto Repair","자연":"Nature","자연 계열 피해 +20%":"Nature-type damage +20%","자연 증폭 코어":"Nature Amp Core","자율":"Auto","자폭병":"Bomber","작열 기관총":"Blazing Machine Gun","잔광":"Afterglow","잔류 진동구":"Lingering Orb","잠긴 무기 포함 · ":"Locked weapon included · ","잠김":"Locked","장갑 관통":"Armor Pierce","장갑 관통 / 처형 — 서로 독립":"Armor Pierce / Execute — independent","장갑 보강판":"Armor Plate","장벽":"Barrier","장벽 +1":"Barrier +1","장판 2.5초 · 이속 -50%":"Field 2.5s · speed -50%","재밍":"Jamming","재밍!":"Jammed!","저장":"Save","저장 백업":"Save backup","저장 백업 · 아래 코드를 복사해 보관하고, 복원 시 붙여넣어 가져오기":"Save backup · copy the code below and keep it; paste it to restore","저장 불가":"Can't save","저장 불가: 이번 접속에서만 유지됩니다":"Can't save: lasts only for this session","저장: 현재 구성을 슬롯에 보관 · 불러오기: 슬롯 구성을 적용":"Save: store current setup in slot · Load: apply slot setup","저장됨":"Saved","적":"Enemy","적 수 +10%":"Enemy count +10%","적 처치 시 25% 확률로 3초 불바다":"25% chance on kill: 3s sea of fire","적 체력 +10%":"Enemy HP +10%","적 탄환 1발 요격 (직접 공격 없음)":"Intercepts 1 enemy shell (no direct attack)","적용 없음  (이 스테이지 최대 H":"None applied  (max H of this stage ","적용 중":"Active","적을 따라다니며 명중률 100%":"Follows enemies, 100% accuracy","적이 기지(하단선)에 닿으면 피해":"Damages the base when enemies reach it (bottom line)","전 무기 시험":"All-weapon test","전격 라인":"Lightning Line","전도 특이점":"Conduction Singularity","전도 판넬":"Conduction Panel","전방 번개 · 스턴 20% (보스 제외)":"Forward lightning · 20% stun (not bosses)","전이":"Chain","전차 포대":"Tank Battery","전체 스캔 · 3기 표식":"Full scan · marks 3","전탄발사":"Full Salvo","전탄발사!":"Full Salvo!","점점 작아지며 피해 증가":"Shrinks over time, damage rises","점점 커짐":"Grows over time","점착 장판":"Sticky Field","점화 ×":"Ignite x","정면 수직 대형 빔 3.5초 · 7회 타격 · 로봇 따라 이동":"Vertical heavy beam ahead 3.5s · 7 hits · follows the robot","정밀":"Precision","정밀 주사":"Precision Scan","정예 부대":"Elite Squad","정지":"Stop","정지 ":"Stop ","정지 / 전이 — 서로 독립":"Stop / Chain — independent","정지 5초 이상: 피해 +40%":"Stationary 5s+: damage +40%","제시":"Offered","조각 ":"Shards ","조합을 누르면 바로 적용됩니다 · 다시 고르려면 출전 무기 화면":"Tap a set to apply it immediately · to pick again use the weapon screen","좁은 범위의 중력장으로 적을 끌어모은다":"A narrow gravity field pulls enemies together","종":" types","종 · ":" types · ","종 가능":" types possible","종료 시 5초간 진동구 남김":"Leaves an orb for 5s at the end","종료 시 그 자리에 5초간 멈춰 있는 진동구를 남김":"Leaves a stationary orb at that spot for 5s at the end","종료 시 내파 ×":"Implosion on end x","종료 시 불바다 5초":"Sea of fire 5s on end","종료 지점 5초 불바다":"5s sea of fire at the end point","종료 후 5초 잔류":"Lingers 5s after the end","종을 모두 골라야 저장할 수 있습니다":"Pick all types to save","종을 모두 골라야 출격합니다":"Pick all types to sortie","주기적 폭발 (70%)":"Periodic explosion (70%)","주기적으로 타겟에서 폭발 (범위 피해)":"Periodically explodes on the target (area damage)","주력":"Main","주변 ":"Nearby ","주변 적 +1기 동시 조사 (70%)":"Also hits +1 nearby enemy at once (70%)","주변 적 1기 동시 조사 (70%)":"Also hits 1 nearby enemy at once (70%)","주변 지뢰 강화 (최대 3회)":"Powers up nearby mines (max 3 times)","중 · 중첩당 피해 +":" stacks · damage per stack +","중)":" stacks)","중, ":" stacks, ","중간보스":"Mid-boss","중력":"Gravity","중력 미사일":"Gravity Missile","중력 붕괴":"Gravity Collapse","중력 붕괴 / 쌍성 — 서로 독립":"Gravity Collapse / Twin Stars — independent","중력 캐논":"Gravity Cannon","중력 캐논 내파":"Gravity Cannon Implosion","중력 캐논 쌍성":"Gravity Cannon Twin Stars","중력 캐논 중력 붕괴":"Gravity Cannon Gravity Collapse","중력 캐논 중력장 확대":"Gravity Cannon Wider field","중력 특수":"Gravity Special","중력장 2초 · 이속 -30%":"Field 2s · speed -30%","중력장 약 3초 지속 (발사 시점부터), 날아가며 적을 끌어당김":"Field lasts ~3s (from launch), pulls enemies while flying","중력장 옆에 보조 중력장 1개를 함께 생성 (범위·지속 80%)":"Spawns 1 support gravity field beside it (area/duration 80%)","중력장 확대":"Wider field","중력장 확대 · 내부 연쇄 전격":"Wider field · chain lightning inside","중력장으로 적 모음":"Gathers enemies with a gravity field","중심부 틱 5 · 내파는 일반강화":"Core tick 4.5 · implosion via normal upgrade","중장갑병":"Heavy Trooper","중첩마다 이속 -20% (보스는 최대 -30%)":"Speed -20% per stack (bosses max -30%)","즉사":"Instant kill","즉시 빙결 · 마이크로탄 20발 · 이속·공속 감소":"Instant freeze · 20 micro-shells · move/attack speed down","증가분 유지":"Keeps the gain","증설":"Expand","지뢰":"Mine","지뢰 +2개, 설치 속도 +25%":"Mines +2, lay speed +25%","지뢰 1개당 피해 +8%":"Damage +8% per mine","지뢰 살포기":"Mine Layer","지뢰 살포기 도화선 점화":"Mine Layer Fuse ignition","지뢰 살포기 점착 장판":"Mine Layer Sticky field","지뢰 살포기 지뢰 증설":"Mine Layer More mines","지뢰 설치 · 폭발 · 넉백 · 감속":"Lay mines · blast · knockback · slow","지뢰 증설":"More mines","지뢰 최대 +2개, 설치 속도 +25%":"Max mines +2, lay speed +25%","지뢰 특수":"Mine Special","지뢰가 터지면 주변 140px 지뢰를 강화 (폭발 피해 +25%·범위 +10%, 지뢰당 최대 3회 누적 → 피해 +75%·범위 +30%)":"When a mine blows, mines within 140px are boosted (blast dmg +25%, area +10%, up to 3 times per mine → +75% dmg, +30% area)","지뢰는 라운드가 넘어가도 유지됨":"Mines persist across rounds","지속 +3초 · 타격 간격 단축":"Duration +3s · shorter hit interval","지속 +3초, 타격 간격 -0.025초 (다단히트 빨라짐)":"Duration +3s, hit interval -0.025s (multi-hit gets faster)","지속 +3초, 타격 간격 단축":"Duration +3s, shorter hit interval","지속 증가":"Longer duration","지속 효과 연장":"Longer effect duration","지속피해":"Damage over time","지원기능":"Support ability","지원병이 부여. 1초간 공격 대상에서 제외":"Granted by support units. Untargetable for 1s","지원병이 부여. 어떤 공격이든 첫 1회 차단 (차단 시 소모)":"Granted by support units. Blocks the first hit of any attack (consumed on block)","직선 전체 관통":"Pierces the whole line","직진해 기지 앞에서 멈춰 박치기 반복 (1.6초 간격)":"Charges straight to the base, stops and head-butts repeatedly (every 1.6s)","진동 범위 +20%, 틱 피해 +10%":"Vibration area +20%, tick damage +10%","진동구":"Vibration Orb","진동구 수렴":"Vibration Orb Converge","진동구 잔류 진동구":"Vibration Orb Lingering orb","진동구 지속 증가":"Vibration Orb Longer duration","진동구 크기 증가":"Vibration Orb Bigger size","진동구 특수":"Vibration Orb Special","진동구 확산":"Vibration Orb Spread","진동구가 작아지며 피해 증가":"Orb shrinks and damage rises","진동구가 점점 커짐":"Orb keeps growing","진행 상황은 이 기기 브라우저에 저장됩니다":"Progress is saved in this device's browser","집중":"Focus","집중 레이저":"Focus Laser","집중 레이저 증가분 유지":"Focus Laser Keep the gain","집중 레이저 체인 레이저":"Focus Laser Chain laser","집중 레이저 폭발 레이저":"Focus Laser Explosive laser","참가":"Join","처치 ":"Kills ","처치 시 25% · 3초 불바다":"25% on kill · 3s sea of fire","처치 시 25% · 불바다 3초":"25% on kill · 3s sea of fire","처치 시 폭발 · 적 최대체력 20%":"Explodes on kill · 20% of enemy max HP","처치%":"Kill %","처형":"Execute","천천히 나아가며 맵 벽에 튕기는 진동구. 12초간 범위 내 적에게 지속 피해 + 이동속도 -10% (공진 진동체는 이동속도 저하 대신 행동불능), 끝나면 쿨타임":"Advances slowly and bounces off the map walls. For 12s deals damage over time to enemies in range + speed -10% (Resonant Orb disables instead of slowing), then cooldown","천천히 나아가며 맵 벽에 튕김":"Advances slowly, bouncing off the map walls","철갑 부대":"Ironclad Squad","첫 무기를 선택하세요":"Pick your first weapon","첫 적 100%, 둘째 적 50% 피해 후 소멸":"1st enemy 100%, 2nd 50% damage, then fades","첫 클리어 +":"First clear +","체 전이":" enemies chain","체력 +100":"HP +100","체력 +30% · 속도 -10%":"HP +30% · speed -10%","체력 25% 미만 즉사 (보스 제외)":"Instant kill under 25% HP (not bosses)","체력 25% 미만이 되면 즉사 (보스 제외)":"Instant kill when HP drops under 25% (not bosses)","체력 높은 적을 표식, 모든 무기의 피해가 증가":"Marks a high-HP enemy, boosting all weapons' damage","체력이 가장 높은 적을 노림":"Targets the highest-HP enemy","체에게 능력 1개씩 전이 무력화":"Chains: disables 1 ability each on enemies","체인 레이저":"Chain Laser","초":"s","초 (":"s (","초 (보스 제외)":"s (not bosses)","초 · 이속 -50%":"s · speed -50%","초 대전 → 2체 전이":"s charge → chains to 2 enemies","초 유지)":"s duration)","초 유지) 중첩당 받는 피해 +":"s duration) damage taken per stack +","초 후 다시 할 수 있습니다":"s you can do it again","초간 남은 열로 피해 (명중 피해의 ":"s burns with leftover heat (of the hit damage ","초간 대전, 이후 번개가 닿으면 주변 2체로 전이 (":"s of charge, then lightning that touches them chains to 2 nearby (","초간 정지":"s stop","초간 진동 영역 생성, 영역 안의 적 이동속도 ":"s creates a vibration zone, enemies inside move speed ","초강화":"Ultimate","초강화  ":"Ultimate  ","초강화 가능 세트가 적습니다 · 추천 조합 확인 또는 한 번 더 눌러 출격":"Few ultimates possible with this set · check Recommended or tap once more to sortie","초강화 없음":"No ultimate","초강화: 록온 없이 발사 수 ×2, 적 위치 주변을 무차별 폭격 (탄당 범위 피해 60%)":"Ultimate: fires without lock-on, shots x2, carpet-bombs around enemy positions (60% area damage per shell)","초강화: 한 점으로 모여 명중하면 앞쪽으로 마이크로 미사일 10발씩 연쇄 폭발 (발사당 40발)":"Ultimate: converges to a point and on hit 10 micro-missiles chain-explode forward (40 per salvo)","초과 보유 · 자연 회복 정지":"Over cap · natural recovery paused","초기화":"Reset","초당 4 → 36":"4 → 36 per second","초당피해":"Damage/s","총 10웨이브":"10 waves total","총합":"Total","최근 ":"Recent ","최대 ":"Max ","최대 체력 ":"Max HP ","추천 조합":"Recommended","추천 조합 '":"Recommended '","추천·내 조합 ▶":"Recommended · My set ▶","출격":"Sortie","출격 1회 피로도 ":"Stamina per sortie ","출격 종료":"Sortie ended","출격 탄수 +2":"Shots per sortie +2","출격당 6발, 복귀 후 6초 재충전":"6 shots per sortie, reload 6s after return","출격당 탄수 +2":"Shots per sortie +2","출격당 탄수 +2 (레벨마다), 오래 버티며 전선을 유지":"Shots per sortie +2 (per level), holds the line longer","출전 무기":"Equipped weapons","출전 무기 ":"Equipped weapons ","출전 무기  ":"Equipped weapons  ","출현 ":"Appears ","충격 파동":"Shock Pulse","충격파":"Shockwave","충전":"Charge","충전 강화 ":"Charge boost ","충전 중 조준선이 보이고 대상을 추적":"Aim line visible while charging and tracks the target","충전 중인 적 빔 취소 (드론당 6초)":"Cancels enemy beams while charging (6s per drone)","충전은 ":"Charging is ","취소":"Cancel","치명 피해를 1회 체력 1로 버팀":"Survive 1 lethal hit at 1 HP","치명타 1회 방어 · 체력 30% 회복":"Blocks 1 critical hit · heals 30% HP","카드":"Card","카드 기록은 이 버전 이후 판부터 쌓입니다":"Card records accumulate from runs after this version","카드 선택률 (제시 많은 순)":"Card pick rate (most offered first)","카드를 한 장 더 선택하세요":"Pick one more card","캐릭터":"Character","켜짐":"On","코팅":"Coating","코팅 관통":"Coating pierce","코팅·장벽·실드 적에게 ×1.5":"x1.5 vs coating/barrier/shield enemies","코팅·장벽·실드가 있는 적에게 피해 ×1.5 (실드 제거)":"Damage x1.5 vs enemies with coating/barrier/shield (removes shield)","쾌속병":"Swift","쿨 ":"CD ","쿨타임":"Cooldown","쿨타임 -8%":"Cooldown -8%","쿨타임 강화 ":"Cooldown boost ","크기 증가":"Bigger size","크기·지속·잔류·확산·수렴 중 택1":"Choose 1: size · duration · lingering · spread · converge","클리어 ✓":"Cleared ✓","클리어 보상  골드 +":"Clear reward  Gold +","타겟 변경해도 유지":"Kept after target change","타겟 주변 일정 거리 내 다른 적 1기를 동시에 조사 (레벨마다 +1기, 피해 70%)":"Also hits 1 other enemy within range of the target (+1 per level, 70% damage)","타겟이 바뀌면 초기화":"Resets on target change","타겟이 바뀌어도 증가분 유지":"Keeps the gain after target change","타겟이 바뀌어도 증가분 유지 (Lv1 50%, Lv2 100%, Lv3 최대 증가 한도 +25%)":"Keeps the gain after target change (Lv1 50%, Lv2 100%, Lv3 max gain cap +25%)","타격 +1회 · 총피해 +18%":"Hits +1 · total damage +18%","타격마다 즉사·워프·메테오·웨이브 확률 발동":"Each hit can trigger instant kill / warp / meteor / wave","탄":"Shell","탄 +1 · 탄당 피해 -30%":"Shots +1 · damage per shot -30%","탄 +1 · 화력 +50%":"Shots +1 · firepower +50%","탄 +2 · 화력 +40%":"Shots +2 · firepower +40%","탄 계열 피해 +20%":"Shell-type damage +20%","탄 요격 (직접 공격 없음)":"Intercepts shells (no direct attack)","탄 요격 · 기관총 강화":"Shell intercept · machine gun boost","탄 증폭 코어":"Shell Amp Core","탄 추가":"More shells","탄 추가, 약화, 탄수 증가 중 택1":"Choose 1: more shells, weaken, or more shots","탄수 +1, 총 화력 +50%":"Shots +1, total firepower +50%","탄수 +2, 총 화력 +40%":"Shots +2, total firepower +40%","탄수 증가":"More shots","탄이 남았는데 적이 없으면 복귀 대신 공중을 선회":"If shells remain but no enemies, circles in the air instead of returning","탄환 +2발 또는 단일 대형탄 중 택1":"Choose 1: +2 shells or single heavy shell","탄환 증가":"More bullets","탭하면 로비로 돌아갑니다":"Tap to return to the lobby","탭하면 필살기 발동":"Tap to use ultimate","탭하여 돌아가기":"Tap to go back","탭하여 로비로":"Tap for lobby","탭하여 변경":"Tap to change","터지면 주변 지뢰의 피해·범위 강화 (최대 3회)":"On blast, boosts nearby mines' damage and area (max 3 times)","튕길 때 EMP · 볼 가속":"EMP on bounce · ball speeds up","튜토리얼 ":"Tutorial ","튜토리얼 보기":"View tutorial","특성 강화를 선택하세요  ·  선택 후 전투 재개":"Choose a trait upgrade  ·  combat resumes after","특수":"Special","특수 (독립) 가열: 같은 적 연속 명중 시 피해 +25% 중첩(최대 3)":"Special (independent) Heat: +25% damage stacking on consecutive hits to the same enemy (max 3)","특수 (독립) 극저온: 한 번에 빙결 (냉동 집속탄 보유 시 빙결 +1초로 대체)":"Special (independent) Cryogenic: freezes in one hit (with Cryo Cluster Shell, +1s freeze instead)","특수 (독립) 낙뢰: 4번째 번개마다 체력 최고 적에 낙뢰(×5)":"Special (independent) Lightning Strike: every 4th bolt strikes the highest-HP enemy (x5)","특수 (독립) 대전: 맞은 적이 3초간 대전, 이후 번개가 닿으면 주변 2체로 전이":"Special (independent) Charge: hit enemies are charged for 3s, then lightning touching them chains to 2 nearby","특수 (독립) 도화선 점화: 터지면 주변 지뢰 피해·범위 강화(최대 3회) / 점착 장판 / 비축 증폭: 깔린 지뢰 1개당 피해 +8%·범위 +4%":"Special (independent) Fuse ignition: on blast, boosts nearby mines' damage/area (max 3) / Sticky field / Stockpile amp: each laid mine +8% damage, +4% area","특수 (독립) 쇄빙: 빙결 적 받는 피해 +40%, 죽으면 파편":"Special (independent) Ice Breaker: frozen enemies take +40% damage, shards on death","특수 (독립) 쌍성: 보조 중력장 1개 추가 생성":"Special (independent) Twin Stars: spawns 1 support gravity field","특수 (독립) 연속 조사: 0.5초 간격 2회 추가 타격(50%)":"Special (independent) Sustained beam: 2 extra hits at 0.5s intervals (50%)","특수 (독립) 유증: 화상 번짐 / 네이팜: 5초 불바다 / 연료 강화: 사거리 1.5배·방사각 60° / 화장: 처치 시 25% 불바다 3초":"Special (independent) Fuel Add: burn spreads / Napalm: 5s sea of fire / Fuel Boost: range x1.5, cone 60° / Cosmetic: 25% 3s sea of fire on kill","특수 (독립) 잔광: 맞은 적이 1.5초간 열 피해(명중의 30%)":"Special (independent) Afterglow: hit enemy takes heat damage for 1.5s (30% of the hit)","특수 (독립) 장갑 관통 / 처형 (체력 25% 미만 즉사)":"Special (independent) Armor Pierce / Execute (instant kill under 25% HP)","특수 (독립) 전이: 주변 120px 적 2체에 능력 1개씩 무력화":"Special (independent) Chain: disables 1 ability each on 2 enemies within 120px","특수 (독립) 정지: 닿은 적(보스 제외) 1.2초 정지":"Special (independent) Stop: touched enemies (not bosses) stop for 1.2s","특수 (독립) 중력 붕괴: 내파 1단계 부여, 피해 ×1.8, 범위 확대":"Special (independent) Gravity Collapse: grants implosion stage 1, damage x1.8, wider area","특수 (독립) 충격파: 명중 적 주변 60px에 30% 피해":"Special (independent) Shockwave: 30% damage within 60px of the hit enemy","특수 (독립) 표식 이전 / 심층 분석 (증가량 ×1.4)":"Special (independent) Mark transfer / Deep analysis (gain x1.4)","특수 계열 피해 +20% · 표식 증가량 +20%":"Special-type damage +20% · mark gain +20%","특수 능력 (6웨이브부터 일반 적·보스에게 붙음)":"Special abilities (attach to normal enemies and bosses from wave 6)","특수 증폭 코어":"Special Amp Core","특수: 반격 파편 — 요격한 탄이 터져 주변에 피해":"Special: Counter Shrapnel — intercepted shells burst and damage the surroundings","특수: 아이언 돔 — 10초마다 기지 근접 적을 밀쳐내고 1초 행동불가 (보스: 넉백 절반, 1초 감속)":"Special: Iron Dome — every 10s pushes enemies near the base and stuns 1s (bosses: half knockback, 1s slow)","특수강화 ":"Special upgrade ","특수강화 (서로 독립) 공진: 폭발한 자리에 2.2초간 진동 영역, 영역 안 적 이동속도 50% 감소":"Special upgrade (independent) Resonance: 2.2s vibration zone at the blast, enemies inside move 50% slower","특수강화 (서로 독립) 도탄: 명중한 탄이 근처 적 1체에 튕겨 70% 피해":"Special upgrade (independent) Ricochet: hit shell bounces to 1 nearby enemy for 70% damage","특수강화 (서로 독립) 분열: 비행 중 소형 미사일 2발로 분열 (각 60% 피해, 풀 버스트에서는 미적용)":"Special upgrade (independent) Split: splits into 2 small missiles in flight (60% damage each, not applied in full burst)","특수강화 (서로 독립) 표식탄: 맞은 적에 표식 중첩(최대 5, 3.5초), 중첩당 받는 피해 +4% (전 무기 적용)":"Special upgrade (independent) Mark shell: marks stack on hit enemy (max 5, 3.5s), +4% damage taken per stack (all weapons)","특수강화 (택1)":"Special upgrade (choose 1)","특수강화: 단일 대형탄 (1발 104)":"Special upgrade: single heavy shell (1 shot 104)","특수강화: 탄 추가 / 약화 / 탄수 증가 (출격당 +2발씩)":"Special upgrade: more shells / weaken / more shots (+2 per sortie)","특수강화로 지속 화상 선택 가능":"Special upgrade can add sustained burn","특수속성 +8%p · 보스 체력 +25%":"Special element +8%p · boss HP +25%","특정 무기 2종 보유 + 강화 = 초강화":"Own 2 specific weapons + upgrade = Ultimate","틱":"Tick","틱 1.5 · 내파 20":"Tick 1.5 · implosion 20","틱 5 · 내파 일반강화":"Tick 4.5 · implosion via normal upgrade","틱 → ":"Tick → ","파동":"Wave","파동 도달 거리 +20%":"Wave reach +20%","파동에 닿은 적(보스 제외)이 ":"Enemies touched by the wave (not bosses) ","판":" panels","판넬":"Panel","판넬 +1기, 총 화력 +30%":"Panel +1, total firepower +30%","판넬 +1기, 총 화력 +30% (기체당 피해는 감소)":"Panel +1, total firepower +30% (damage per unit drops)","판넬 간 전격 · 광역 피해":"Lightning between panels · area damage","판넬 기체 증설":"More panels","판넬 약화":"Panel Weaken","판넬 탄 추가":"Panel More shells","판넬 탄수 증가":"Panel More shots","판넬 특수":"Panel Special","판수":"Plays","평가":"Rating","평균 ":"Avg ","포격형":"Artillery type","포기 · 보상 없음 · 피로도 -1":"Give up · no reward · stamina -1","포기하고 결과 보기":"Give up and see results","폭격!":"Bombardment!","폭격형":"Bombardier type","폭발 ×1.8 · 중력장 2초":"Blast x1.8 · gravity field 2s","폭발 레이저":"Explosive Laser","폭발 범위 피해와 넉백":"Blast area damage and knockback","폭발 자리에 2.5초간 끈적한 장판 (이속 -50%)":"Sticky field 2.5s at the blast (speed -50%)","폭발 자리에 감속 영역 (이속 -50%)":"Slow zone at the blast (speed -50%)","폭발 자리에 이속 -50% 장판 2.5초":"Speed -50% field for 2.5s at the blast","폭발·증가분 유지·체인 중 택1":"Choose 1: blast · keep gain · chain","폭발에 휘말린 적 3초 지속 화상":"Enemies caught in the blast burn for 3s","폭발에 휘말린 적에게 3초간 지속 화상 (초당 피해 = 폭발의 30%, 레벨마다 +10%p)":"Enemies caught in the blast burn for 3s (damage/s = 30% of blast, +10%p per level)","표식":"Mark","표식 +25%":"Mark +25%","표식 +25% 피해":"Mark +25% damage","표식 대상 +1체":"Marked targets +1","표식 대상 받는 피해 +25% (7초)":"Marked targets take +25% damage (7s)","표식 대상은 은폐가 풀림":"Marked targets lose cloaking","표식 대상이 죽으면 근처 적에게 남은 표식이 옮겨감":"When a marked target dies, the remaining mark moves to a nearby enemy","표식 대상이 죽으면 근처 적에게 이전":"When a marked target dies, transfers to a nearby enemy","표식 스캐너":"Mark Scanner","표식 스캐너 심층 분석":"Mark Scanner Deep analysis","표식 스캐너 정밀 주사":"Mark Scanner Precision scan","표식 스캐너 표식 이전":"Mark Scanner Mark transfer","표식 이전":"Mark transfer","표식 이전 / 심층 분석 — 서로 독립":"Mark transfer / Deep analysis — independent","표식 중첩 → 받는 피해 증가 (모든 무기)":"Mark stacks → more damage taken (all weapons)","표식 증가량 ×1.4":"Mark gain x1.4","표식 최대 ":"Mark max ","표식 피해 증가량 ×1.4":"Mark damage gain x1.4","표식: 받는 피해 +25% (7초)":"Mark: damage taken +25% (7s)","표식의 피해 증가량 ×1.4":"Mark's damage gain x1.4","표식탄":"Mark shell","표적 지정":"Target designation","풀 버스트 폭격":"Full Burst Barrage","풀체력 적 받는 피해 +25%":"Full-HP enemies take +25% damage","플라즈마 번개":"Plasma Lightning","플레이 기록":"Play records","플레이 기록 보기":"View play records","피":"HP","피격 적 받는 피해 +50%":"Hit enemy takes +50% damage","피로도":"Stamina","피로도 부족 (필요 ":"Not enough stamina (need ","피로도 충전":"Recharge stamina","피해":"Damage","피해 ":"Damage ","피해 +180% · 명중 시 폭발":"Damage +180% · explodes on hit","피해 +40%":"Damage +40%","피해 +50% · 관통 감쇠 없음":"Damage +50% · no pierce falloff","피해 +80% · 2체 연쇄":"Damage +80% · chains to 2","피해 +80% · 관통마다 연쇄 폭발":"Damage +80% · chain explosion on each pierce","피해 ×1.25 · 사거리 +25% · 방사각 48° · 노출 1초마다 화상 +1 (2→3)":"Damage x1.25 · range +25% · cone 48° · burn +1 per second exposed (2→3)","피해 강화 ":"Damage boost ","피해 강화: 증가량 +40%씩":"Damage boost: gain +40% each","피해 증가 속도 +14%":"Damage ramp-up speed +14%","피해%":"Damage %","피해·쿨타임은 강화 전 기준 값":"Damage/cooldown are pre-upgrade values","필살":"Ult","필살기":"Ultimate","필살기 (":"Ultimate (","필살기 강화":"Ultimate upgrade","필살기 선택":"Choose ultimate","필살기 총 ":"Ultimate total ","필살기 충전":"Ultimate charge","필살기 충전 +35%":"Ultimate charge +35%","필살기: 쿨타임 초기화 · 3초간 피해 +30%":"Ultimate: resets cooldowns · damage +30% for 3s","필중":"Sure hit","핑거 오브 데스":"Finger of Death","하나를 선택하세요  ·  LV ":"Choose one  ·  LV ","하데스의 분노":"Wrath of Hades","하이퍼 메가빔 런처":"Hyper Mega Beam Launcher","하이퍼 빔":"Hyper Beam","한 번 더":"Once more","한 번 더 누르면 덮어씁니다":"Tap again to overwrite","한 번 더 누르면 삭제":"Tap again to delete","한 번에 1개씩, 장벽·은폐 무시":"One at a time, ignores barrier/cloak","한 번에 3중첩 → 즉시 빙결":"3 stacks at once → instant freeze","한 번에 무력화하는 능력 +1개":"Abilities disabled at once +1","한 번에 쏘는 연발 수 +1 (쿨타임은 그대로, 최대 1회)":"Burst shots per volley +1 (cooldown unchanged, max 1)","한 번에 즉시 빙결":"Instant freeze in one hit","핵":"Nuke","핵미사일":"Nuclear Missile","현재 설정: ":"Current setting: ","현재 출전 무기  ":"Equipped weapons now  ","호버 코어":"Hover Core","호위형":"Escort type","화면 어디든 무작위로 설치, 0.6초 뒤 작동":"Placed at random anywhere on screen, activates after 0.6s","화면 중앙 폭발, 중심일수록 큰 피해":"Blast at screen center, bigger damage near the center","화면 켜짐 유지 ":"Keep screen on ","화면을 드래그해 로봇 이동":"Drag the screen to move the robot","화상 3초 (폭발의 30%/초)":"Burn 3s (30%/s of blast)","화상 전파 (46px)":"Burn spreads (46px)","화상 피해 +10%p":"Burn damage +10%p","화상이 주변 46px의 적에게 번짐":"Burn spreads to enemies within 46px","화상이 주변 적에게 번짐":"Burn spreads to nearby enemies","화상탄":"Burn shell","화염":"Flame","화염 방사기":"Flamethrower","화염 방사기 네이팜":"Flamethrower Napalm","화염 방사기 연료 확장":"Flamethrower Fuel expansion","화염 방사기 유증":"Flamethrower Fuel Add","화염 방사기 화장":"Flamethrower Cosmetic","화염 특수":"Flame Special","화장":"Cosmetic","확산":"Spread","회":" times","회복":"Heal","회복병":"Healer","획득 골드":"Gold earned","획득 골드 +":"Gold earned +","흔들림 ":"Shake ","히어로 메카":"Hero Mech"};
+EN_DICT['수집 항목: 앱 사용 이벤트, 기기·앱 식별자(Firebase Analytics). 이름·연락처는 수집하지 않습니다. 동의를 철회하면 이후 수집이 중단됩니다.']='Data collected: in-app usage events, device/app identifiers (Firebase Analytics). No name or contact info is collected. Withdrawing consent stops further collection.';
+EN_DICT['이 게임은 만 16세 이상만 이용할 수 있습니다.']='This game is for ages 16 and over only.';
+EN_DICT['현재 설정: ']='Current setting: ';EN_DICT['분석 허용']='Analytics on';EN_DICT['분석 거부']='Analytics off';EN_DICT['미설정']='Unset';
+EN_DICT['출격 버튼을 눌러 시작']='Tap Sortie to begin';EN_DICT['로봇이 자동으로 사격합니다  ·  화면을 좌우로 밀어 이동']='Robot fires automatically  ·  Drag left/right to move';EN_DICT['강화실 · 도감 · 출전 무기 · 스테이지 해금!']='Upgrades · Codex · Loadout · Stages unlocked!';
+EN_DICT['출격 준비']='Sortie setup';EN_DICT['멀티플레이 해금!']='Multiplayer unlocked!';EN_DICT[' 달성 · 2인 협동 이용 가능']=' reached · 2-player co-op available';EN_DICT['출발 버튼 오른쪽 모드 버튼을 눌러 변경']='Tap the Mode button next to Launch to switch';EN_DICT['방 생성 → 코드를 친구에게 전달']='Create room → share code with a friend';EN_DICT['친구에게 받은 코드 입력']='Enter the code from a friend';EN_DICT['AI 파트너와 혼자 연습']='Practice solo with an AI partner';EN_DICT['같은 기지를 함께 방어']='Defend the same base together';EN_DICT['확인']='OK';EN_DICT['출발']='Launch';
+EN_DICT['시작 전 확인']='Before you start';EN_DICT['이용할 수 없습니다']='Not available';EN_DICT['분석 없이 시작']='Start without analytics';
+function txt(s,x,y,size,col,align,weight,mw){
+  if(LANG==='en'){s=trL(s);if(window.__enMiss&&/[가-힣]/.test(s))window.__enMiss[s]=1;}
   ctx.font=(weight||'')+' '+size+'px system-ui,-apple-system,sans-serif';
+  if(LANG==='en'&&s){var tw=ctx.measureText(s).width,av=mw||((align==='center'?2*Math.min(x,W-x):(align==='right'?x:W-x))-6);if(av>40&&tw>av){size=Math.max(6,size*av/tw);ctx.font=(weight||'')+' '+size+'px system-ui,-apple-system,sans-serif';}}
   ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.textBaseline='alphabetic';
   ctx.fillText(s,x,y);
 }
@@ -3755,15 +3881,15 @@ function icPips(cx,y,n,cur,col,flash){
 }
 var FAMN={ampBeam:['빔','#7df9ff'],ampMis:['미사일','#ffa94d'],ampBul:['탄','#ffd43b'],ampElec:['자연','#8ce99a'],ampSpec:['특수','#da77f2']};
 var CODEX={
-  mg:{t:['연사'],d:'3.4×2발',c:'1.8초',dd:'3.4 × 2발 연발',cd:'1.8초 (2발 쏜 뒤)',ax:[2,1,1,3,2],ex:['2발 연발 후 쿨타임에 들어감','일반강화: 피해·쿨타임 외에 연사 강화 (연발 +1, 최대 1회), 연발 증설 (탄 +1, 총 화력 +50%씩, 최대 +3)','특수강화 (서로 독립) 도탄: 명중한 탄이 근처 적 1체에 튕겨 70% 피해','특수강화 (서로 독립) 표식탄: 맞은 적에 표식 중첩(최대 5, 3.5초), 중첩당 받는 피해 +4% (전 무기 적용)']},
+  mg:{t:['연사'],d:'3×2발',c:'1.8초',dd:'3 × 2발 연발',cd:'1.8초 (2발 쏜 뒤)',ax:[2,1,1,3,2],ex:['2발 연발 후 쿨타임에 들어감','일반강화: 피해·쿨타임 외에 연사 강화 (연발 +1, 최대 1회), 연발 증설 (탄 +1, 총 화력 +50%씩, 최대 +3)','특수강화 (서로 독립) 도탄: 명중한 탄이 근처 적 1체에 튕겨 70% 피해','특수강화 (서로 독립) 표식탄: 맞은 적에 표식 중첩(최대 5, 3.5초), 중첩당 받는 피해 +4% (전 무기 적용)']},
   beam:{t:['관통','정밀'],d:'14 (관통)',c:'2.0초',dd:'14 (관통)',cd:'2.0초',ax:[3,1,1,3,2],ex:['첫 적 100%, 둘째 적 50% 피해 후 소멸','명중 지점 주변에 20% 피해','일반강화: 빔 막대 추가 (막대 +1, 총 화력 +50%씩)','특수 (독립) 가열: 같은 적 연속 명중 시 피해 +25% 중첩(최대 3)','특수 (독립) 잔광: 맞은 적이 1.5초간 열 피해(명중의 30%)']},
-  missile:{t:['범위','넉백'],d:'17 (반경 68)',c:'3.3초',dd:'17 (폭발, 반경 68)',cd:'3.3초',ax:[2,3,2,2,1],ex:['폭발 범위 피해와 넉백','유도는 약함','특수강화로 지속 화상 선택 가능']},
+  missile:{t:['범위','넉백'],d:'22 (반경 58)',c:'3.3초',dd:'22 (폭발, 반경 58)',cd:'3.3초',ax:[2,3,2,2,1],ex:['폭발 범위 피해와 넉백','유도는 약함','특수강화로 지속 화상 선택 가능']},
   grenade:{t:['단일','다련장'],d:'26×4발',c:'6.5초',dd:'26 × 4발 (한 점에 집중)',cd:'6.5초',ax:[2,1,1,1,1],ex:['유도 없음, 스플래시 없음','미사일 계열이라 베어내기에 막힘','특수강화: 단일 대형탄 (1발 104)','초강화: 한 점으로 모여 명중하면 앞쪽으로 마이크로 미사일 10발씩 연쇄 폭발 (발사당 40발)']},
   mega:{t:['범위','관통'],d:'23 (관통)',c:'4.3초',dd:'23 (일직선 관통)',cd:'4.3초',ax:[3,2,1,2,3],ex:['감쇠 없이 일직선의 적을 전부 관통','다단히트 강화: 단계마다 총 피해 +18%','일반강화: 굵기 확대 (+30%)','특수 (독립) 연속 조사: 0.5초 간격 2회 추가 타격(50%)','특수 (독립) 충격파: 명중 적 주변 60px에 30% 피해']},
-  funnel:{t:['자율'],d:'14.4/발',c:'6초 재충전',dd:'14.4 / 발',cd:'출격당 6발, 복귀 후 6초 재충전',ax:[3,1,1,3,3],ex:['기본 2기, 일반강화로 최대 5기','적을 따라다니며 명중률 100%','일반강화 시 총 화력 +30%씩 (기체당 피해는 감소)','모든 판넬이 복귀한 뒤에 재충전 시작','탄이 남았는데 적이 없으면 복귀 대신 공중을 선회','특수강화: 탄 추가 / 약화 / 탄수 증가 (출격당 +2발씩)']},
-  lightning:{t:['범위','군중제어'],d:'9 (적당 1회)',c:'1.2초',dd:'9 (적마다 1회)',cd:'1.2초',ax:[1,2,3,3,3],ex:['벼락 1~2가닥, 사거리는 화면 중간까지','20% 확률로 0.9초 스턴 (보스 제외)','일반강화: 갈래 확대','특수 (독립) 대전: 맞은 적이 3초간 대전, 이후 번개가 닿으면 주변 2체로 전이','특수 (독립) 낙뢰: 4번째 번개마다 체력 최고 적에 낙뢰(×5)']},
-  hole:{t:['범위','군중제어'],d:'틱 4.5 · 내파 일반강화',c:'9.5초',dd:'중심부 틱 4.5 · 내파는 일반강화',cd:'9.5초',ax:[1,2,3,1,3],ex:['중력장 약 3초 지속 (발사 시점부터), 날아가며 적을 끌어당김','보스는 끌어당김이 절반','내파 범위 반경 45','일반강화: 중력장 확대 / 내파 (소멸 시 피해 +20, 반경 45)','특수 (독립) 중력 붕괴: 내파 1단계 부여, 피해 ×1.8, 범위 확대','특수 (독립) 쌍성: 보조 중력장 1개 추가 생성']},
-  emp:{t:['유틸'],d:'1.5',c:'6초',dd:'1.5 (거의 없음)',cd:'6초',ax:[1,1,3,2,2],ex:['반경 140 파동, 닿은 적의 특수능력을 3초간 무력화','한 번에 1개씩, 장벽·은폐 무시','3초 뒤 능력 복구','일반강화: 무력화 확대 (능력 +1개)','특수 (독립) 정지: 닿은 적(보스 제외) 1.2초 정지','특수 (독립) 전이: 주변 120px 적 2체에 능력 1개씩 무력화']},
+  funnel:{t:['자율'],d:'12/발',c:'6초 재충전',dd:'12 / 발',cd:'출격당 6발, 복귀 후 6초 재충전',ax:[3,1,1,3,3],ex:['기본 2기, 일반강화로 최대 5기','적을 따라다니며 명중률 100%','일반강화 시 총 화력 +30%씩 (기체당 피해는 감소)','모든 판넬이 복귀한 뒤에 재충전 시작','탄이 남았는데 적이 없으면 복귀 대신 공중을 선회','특수강화: 탄 추가 / 약화 / 탄수 증가 (출격당 +2발씩)']},
+  lightning:{t:['범위','군중제어'],d:'6 (적당 1회)',c:'1.2초',dd:'6 (적마다 1회)',cd:'1.2초',ax:[1,2,3,3,3],ex:['벼락 1~2가닥, 사거리는 화면 중간까지','20% 확률로 0.9초 스턴 (보스 제외)','일반강화: 갈래 확대','특수 (독립) 대전: 맞은 적이 3초간 대전, 이후 번개가 닿으면 주변 2체로 전이','특수 (독립) 낙뢰: 4번째 번개마다 체력 최고 적에 낙뢰(×5)']},
+  hole:{t:['범위','군중제어'],d:'틱 5 · 내파 일반강화',c:'9.5초',dd:'중심부 틱 5 · 내파는 일반강화',cd:'9.5초',ax:[1,2,3,1,3],ex:['중력장 약 3초 지속 (발사 시점부터), 날아가며 적을 끌어당김','보스는 끌어당김이 절반','내파 범위 반경 45','일반강화: 중력장 확대 / 내파 (소멸 시 피해 +20, 반경 45)','특수 (독립) 중력 붕괴: 내파 1단계 부여, 피해 ×1.8, 범위 확대','특수 (독립) 쌍성: 보조 중력장 1개 추가 생성']},
+  emp:{t:['유틸'],d:'2',c:'6초',dd:'2 (거의 없음)',cd:'6초',ax:[1,1,3,2,2],ex:['반경 140 파동, 닿은 적의 특수능력을 3초간 무력화','한 번에 1개씩, 장벽·은폐 무시','3초 뒤 능력 복구','일반강화: 무력화 확대 (능력 +1개)','특수 (독립) 정지: 닿은 적(보스 제외) 1.2초 정지','특수 (독립) 전이: 주변 120px 적 2체에 능력 1개씩 무력화']},
   vib:{t:['지속피해','군중제어'],d:'5/0.2초',c:'10초',dd:'5 / 0.2초 (초당 25)',cd:'12초 지속 후 10초',ax:[2,2,2,1,2],ex:['천천히 나아가며 맵 벽에 튕김','반경 80, 범위 내 적 이동속도 -10%']},
   lase:{t:['단일','보스'],d:'4→36/초',c:'10초 후 5초',dd:'초당 4 → 36',cd:'10초 조사 후 5초 쿨타임',ax:[3,1,1,2,3],ex:['같은 적을 맞출수록 피해 증가 (4초에 상한)','타겟이 바뀌면 초기화','보스에게 피해 +35%, 사거리는 화면의 약 80%']},
   drone:{t:['방어','요격'],d:'탄 요격 (직접 공격 없음)',c:'요격 0.65초',dd:'적 탄환 1발 요격 (직접 공격 없음)',cd:'요격 후 0.65초',ax:[1,3,2,2,3],ex:['드론이 본진으로 날아오는 적 탄환을 직접 요격','보유 중 기관총 강화: 피해 +10~20%, 드론 수만큼 추가 관통 (관통할 때마다 피해 -33%), 푸른 탄환 (작열 기관총은 관통하며 맞을 때마다 폭발)','일반강화: 드론 증설 (+1기, 기관총 배율 +5%p)','기본: 충전 중인 적 빔을 날아가 취소시킴 (드론당 6초)','특수: 반격 파편 — 요격한 탄이 터져 주변에 피해','특수: 아이언 돔 — 10초마다 기지 근접 적을 밀쳐내고 1초 행동불가 (보스: 넉백 절반, 1초 감속)']},
@@ -3775,14 +3901,14 @@ var CODEX={
   lockon:{t:['단일','필중'],d:'22×3발',c:'6초',dd:'22 × 3발 (각각 단일)',cd:'6초',ax:[2,1,1,2,2],ex:['가장 본진에 가까운 적 3체를 동시에 록온 후 일제 발사','곡선 궤적으로 목표를 끝까지 추적 (사거리 제한 없음)','미사일 계통: 실드에 막히고(실드 소모), 베어내기·재밍의 영향을 받음','목표 없이 남은 미사일(적 3체 미만)이나 목표를 잃은 미사일은 직진 후 소멸','일반강화: 피해·쿨타임 외에 록온 증설 (동시 록온 +1기, 최대 6기, 발당 피해 감소 없음)','특수강화 (서로 독립) 분열: 비행 중 소형 미사일 2발로 분열 (각 60% 피해, 풀 버스트에서는 미적용)','특수강화 (서로 독립) 공진: 폭발한 자리에 2.2초간 진동 영역, 영역 안 적 이동속도 50% 감소','초강화: 록온 없이 발사 수 ×2, 적 위치 주변을 무차별 폭격 (탄당 범위 피해 60%)']}
 };
 /* 무기 수치 단일 출처: h=1회 피해, n=연발 수, cy=한 사이클(초), dp=직접 지정 DPS(복합 무기), 없으면 h*n/cy. 도감·출전화면이 함께 사용 */
-var WSPEC={mg:{h:3.4,n:2,cy:1.8},beam:{h:14,n:1,cy:2},missile:{h:17,n:1,cy:3.3},grenade:{h:26,n:4,cy:6.5},mega:{h:23,n:1,cy:4.3},
-  funnel:{h:14.4,n:6,cy:null,cds:'6발 · 재충전 6초'},lightning:{h:9,n:1,cy:1.2},hole:{h:1.5,n:1,cy:9.5,dp:null,hs:'틱 1.5 · 내파 20'},emp:{h:1.5,n:1,cy:6},
+var WSPEC={mg:{h:3.375,n:2,cy:1.8},beam:{h:14.4,n:1,cy:2},missile:{h:22.1,n:1,cy:3.3},grenade:{h:26,n:4,cy:6.5},mega:{h:23.4,n:1,cy:4.3},
+  funnel:{h:12,n:6,cy:null,cds:'6발 · 재충전 6초'},lightning:{h:6.2,n:1,cy:1.2},hole:{h:4.5,n:1,cy:9.5,dp:null,hs:'틱 5 · 내파 20'},emp:{h:1.5,n:1,cy:6,hs:'2'},
   vib:{h:5,n:1,cy:10,dp:13.6,hs:'5/0.2초'},lase:{h:36,n:1,cy:15,dp:null,hs:'4→36/초'},drone:{h:0,n:1,cy:0.65,dp:null,hs:'요격 · 기관총 +10~20%'},
-  scan:{h:0,n:1,cy:7,dp:null,hs:'표식 +25%'},cryo:{h:6,n:1,cy:5},rail:{h:70,n:1,cy:6.5},flame:{h:4.5,n:1,cy:17,dp:8.8,hs:'4.5/0.15초'},
+  scan:{h:0,n:1,cy:7,dp:null,hs:'표식 +25%'},cryo:{h:6,n:1,cy:5},rail:{h:70,n:1,cy:6.5},flame:{h:4.5,n:1,cy:17,dp:8.8,hs:'4/0.15초'},
   mine:{h:20,n:1,cy:3.2},lockon:{h:22,n:3,cy:6}};
 function wSpec(id){
-  var q=WSPEC[id]||{},hit=q.hs||(q.h+(q.n>1?'×'+q.n:'')),cdS=q.cds||(q.cy?q.cy+'초':'—'),dp=q.dp!==undefined?q.dp:(q.cy?q.h*q.n/q.cy:null);
-  return {hit:hit,cd:cdS,dps:dp===null||dp===undefined?'—':(dp<10?dp.toFixed(1):Math.round(dp)+'')};
+  var q=WSPEC[id]||{},hit=q.hs||(Math.round(q.h)+(q.n>1?'×'+q.n:'')),cdS=q.cds||(q.cy?q.cy+'초':'—'),dp=q.dp!==undefined?q.dp:(q.cy?q.h*q.n/q.cy:null);
+  return {hit:hit,cd:cdS,dps:dp===null||dp===undefined?'—':Math.round(dp)+''};
 }
 var CODEX_AX=['단일 화력','범위','군중제어','쿨타임','초강화'];
 function codexTotal(id){var a=CODEX[id].ax;return (function(t){return t<=7?1:(t<=10?2:3);})(a[0]+a[1]+a[2]+a[3]+a[4]);}
@@ -3794,6 +3920,7 @@ function drawStar(x,y,r,on,col){
 }
 function drawStars(x,y,n,max,r,col){for(var i=0;i<max;i++)drawStar(x+i*(r*2+2),y,r,i<n,col);}
 function codexChip(txs,x,y,col,fill){
+  txs=trL(txs);
   ctx.font='bold 9px system-ui,-apple-system,sans-serif';
   var w=Math.ceil(ctx.measureText(txs).width)+10;x-=w;
   if(fill){ctx.fillStyle=col;ctx.fillRect(x,y,w,14);txt(txs,x+w/2,y+11,9,'#10131f','center','bold');}
@@ -3801,6 +3928,7 @@ function codexChip(txs,x,y,col,fill){
   return x-4;
 }
 function codexChipL(txs,x,y,col,fill){
+  txs=trL(txs);
   ctx.font='bold 9px system-ui,-apple-system,sans-serif';
   var w=Math.ceil(ctx.measureText(txs).width)+10;
   if(fill){ctx.fillStyle=col;ctx.fillRect(x,y,w,14);txt(txs,x+w/2,y+11,9,'#10131f','center','bold');}
@@ -3862,8 +3990,8 @@ function drawCodexE(){
       var id=ks[i],K=KINDS[id],D=ENEMY_DEX[id],col=D.col||K.col||(K.skill?SKILLS[K.skill].col:'#cfd8f0'),sides=D.sides||K.sides||6;
       y=92+i*51;
       ctx.fillStyle='#121a30';ctx.fillRect(10,y,370,48);
-      polyIcon(36,y+24,13,sides,col);
-      txt(K.name,62,y+16,12.5,col,'left','bold');
+      {var cgs=LETTER[id]?glyphSpr(LETTER[id],13,col,false):null;if(cgs)ctx.drawImage(cgs.c,36-cgs.s/2,y+24-cgs.s/2,cgs.s,cgs.s);else polyIcon(36,y+24,13,sides,col);}
+      txt((LETTER[id]?LETTER[id]+' · ':'')+K.name,62,y+16,12.5,col,'left','bold');
       txt('G'+K.grade,372,y+16,10,'#8fa0c8','right','bold');
       txt('HP '+D.hp+'  ·  속도 '+Math.round(D.sp*ENEMY_SPEED)+'  ·  돌파 피해 '+D.c,62,y+30,9.5,'#cfd8f0','left');
       txt(D.d,62,y+43,9,'#9fb4e0','left');
@@ -3872,8 +4000,8 @@ function drawCodexE(){
     for(i=0;i<BOSS_DEX.length;i++){
       var B=BOSS_DEX[i];y=92+i*80;
       ctx.fillStyle='#121a30';ctx.fillRect(10,y,370,74);
-      polyIcon(40,y+30,22,B.sides,B.col);
-      txt(B.n,76,y+20,14,B.col,'left','bold');
+      {var bgs=LETTER_B[B.k]?glyphSpr(LETTER_B[B.k],22,B.col,false):null;if(bgs)ctx.drawImage(bgs.c,40-bgs.s/2,y+30-bgs.s/2,bgs.s,bgs.s);else polyIcon(40,y+30,22,B.sides,B.col);}
+      txt((LETTER_B[B.k]?LETTER_B[B.k]+' · ':'')+B.n,76,y+20,14,B.col,'left','bold');
       txt('HP '+B.hp+'  ·  속도 '+Math.round(B.sp*ENEMY_SPEED)+'  ·  돌파 피해 '+B.c,76,y+40,10.5,'#cfd8f0','left');
       wrapKo(B.d,31).slice(0,2).forEach(function(l,k){txt(l,76,y+56+k*13,9,'#9fb4e0','left');});
     }
@@ -3969,7 +4097,7 @@ function drawOwnedPanel(){
       var r=rl[i];
       icPlate(rx2,ry,11,r.col,0.15);
       if(RELREP[r.id])drawWIcon(RELREP[r.id],rx2,ry,8,r.col,t);else drawGlyph('r:'+r.id,rx2,ry,8,r.col,t);
-      var rnm=r.name,rsz=10;
+      var rnm=trL(r.name),rsz=10;
       while(rsz>7){ctx.font='bold '+rsz+'px system-ui,-apple-system,sans-serif';if(ctx.measureText(rnm).width<=62)break;rsz-=0.5;}
       while(rnm.length>3&&ctx.measureText(rnm).width>62)rnm=rnm.slice(0,-1);
       txt(rnm,rx2+14,ry+3,rsz,r.col,'left','bold');
@@ -3984,6 +4112,7 @@ var TERSE_SUB={'연발 증설':'탄 +1 · 화력 +50%','연사 강화':'연발 +
 function terseOf(c){var ic=c.ic||{};if(!ic.w||!WDEF[ic.w])return null;var nm=WDEF[ic.w].name;if(c.n.indexOf(nm)!==0)return null;return TERSE_SUB[c.n.slice(nm.length).replace(/^\s+/,'')]||null;}
 var WEAP_BRIEF={"mg": "2연발 · 저피해 · 짧은 쿨타임", "beam": "관통 2체 (100% / 50%)", "missile": "범위 폭발 · 넉백", "grenade": "4연발 · 한 점 집중", "mega": "직선 전체 관통", "funnel": "자동 사격 포대 2기", "lightning": "전방 번개 · 스턴 20% (보스 제외)", "hole": "중력장으로 적 모음", "emp": "능력 무력화 3초 · 저피해", "vib": "벽 반사 · 지속 피해 · 감속", "lockon": "3체 록온 · 유도탄 일제 발사", "lase": "같은 적 명중 시 피해 증가 · 보스 특화", "drone": "탄 요격 · 기관총 강화", "scan": "표식: 받는 피해 +25% (7초)", "cryo": "냉기 폭발 · 2중첩 빙결 1.5초", "rail": "1.1초 충전 · 직선 관통 고피해", "flame": "부채꼴 5초 분사 · 화상 · 넉백", "mine": "지뢰 설치 · 폭발 · 넉백 · 감속"};
 function cardDesc(str,cx,y0,maxW,fs,lh,maxL,col){
+  str=trL(str);
   ctx.font='bold '+fs+'px system-ui,-apple-system,sans-serif';
   var wds=(str||'').split(' '),lns=[],cur='',i,j;
   for(i=0;i<wds.length;i++){
@@ -4077,11 +4206,14 @@ function bwSync(hx){
 function drawBuilding(){
   var x0=BLD_X,y0=BLD_Y,w=BLD_W,h=BLD_H,f=clamp(S.baseHp/S.baseMax,0,1),hv=clamp(S.hurt/0.3,0,1),r,c;
   bwSync(null);
+  var bcol=f>0.3?NEON.base:'#ff6b6b';
+  ctx.globalCompositeOperation='lighter';glowAt(x0+w/2,y0+h/2,w*0.75,bcol,0.35);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   ctx.fillStyle='#0e1730';ctx.fillRect(x0,y0,w,h);
-  ctx.strokeStyle=f>0.3?'#4dabf7':'#ff6b6b';ctx.lineWidth=1.5;ctx.strokeRect(x0+0.5,y0+0.5,w-1,h-1);
+  ctx.globalAlpha=0.25;ctx.strokeStyle=bcol;ctx.lineWidth=4;ctx.strokeRect(x0+0.5,y0+0.5,w-1,h-1);ctx.globalAlpha=1;
+  ctx.strokeStyle=bcol;ctx.lineWidth=1.3;ctx.strokeRect(x0+0.5,y0+0.5,w-1,h-1);
   ctx.fillStyle=f>0.3?'#1a2a55':'#4a1a22';ctx.fillRect(x0-6,y0-5,w+12,6);
-  ctx.strokeStyle=f>0.3?'#4dabf7':'#ff6b6b';ctx.strokeRect(x0-5.5,y0-4.5,w+11,5);
-  line(x0+w-24,y0-5,x0+w-24,y0-32,'#4dabf7',1.5);circ(x0+w-24,y0-33,2.5,Math.floor(S.time*2)%2?'#ff6b6b':'#6b7690');
+  ctx.strokeStyle=bcol;ctx.strokeRect(x0-5.5,y0-4.5,w+11,5);
+  line(x0+w-24,y0-5,x0+w-24,y0-32,NEON.base,1.5);circ(x0+w-24,y0-33,2.5,Math.floor(S.time*2)%2?'#ff6b6b':'#6b7690');
   var k=0;
   for(r=0;r<2;r++)for(c=0;c<6;c++){
     var wx=x0+8+c*19.5,wy=y0+6+r*12,bk=S.bwin[k];
@@ -4103,21 +4235,74 @@ function drawBaseBar(){
   ctx.strokeStyle='#0b0f1a';ctx.lineWidth=1;ctx.strokeRect(x0-5.5,by+0.5,bw-1,10);
   txt(Math.max(0,Math.ceil(S.baseHp))+' / '+S.baseMax,x0+w/2,by+9,9,'#ffffff','center','bold');
 }
+var NEON={base:'#38f2ff',enemy:'#ff4d5a',fire:'#ffb02e',missile:'#c24bff'};
+var GLOW_C={},LIGHT_C={};
+function hexRGB(h){var n=parseInt(h.charAt(0)==='#'?h.slice(1):h,16);return [(n>>16)&255,(n>>8)&255,n&255];}
+function lighten(col,k){
+  var key=col+k;if(LIGHT_C[key])return LIGHT_C[key];
+  var c=hexRGB(col.length===4?'#'+col.charAt(1)+col.charAt(1)+col.charAt(2)+col.charAt(2)+col.charAt(3)+col.charAt(3):col),r=Math.round(c[0]+(255-c[0])*k),g=Math.round(c[1]+(255-c[1])*k),b=Math.round(c[2]+(255-c[2])*k);
+  return LIGHT_C[key]='rgb('+r+','+g+','+b+')';
+}
+function glowSpr(col){
+  if(GLOW_C[col]!==undefined)return GLOW_C[col];
+  if(typeof document.createElement!=='function')return GLOW_C[col]=null;
+  var c=document.createElement('canvas');c.width=c.height=64;var g=c.getContext('2d'),rg=g.createRadialGradient(32,32,0,32,32,32),rgb=hexRGB(col.length===4?'#'+col.charAt(1)+col.charAt(1)+col.charAt(2)+col.charAt(2)+col.charAt(3)+col.charAt(3):col).join(',');
+  rg.addColorStop(0,'rgba('+rgb+',0.55)');rg.addColorStop(0.4,'rgba('+rgb+',0.22)');rg.addColorStop(1,'rgba('+rgb+',0)');
+  g.fillStyle=rg;g.fillRect(0,0,64,64);return GLOW_C[col]=c;
+}
+function glowAt(x,y,r,col,a){var sp=glowSpr(col);if(!sp)return;ctx.globalAlpha=a;ctx.drawImage(sp,x-r,y-r,r*2,r*2);}
+var LETTER={minion:'a',ram:'b',gun:'c',heavy:'d',fast:'e',bomb:'f',shield:'g',heal:'h',beam:'i',hide:'j',haste:'k',summon:'l'},LETTER_B={mid:'M',big:'Z'};
+var GLY_C={};
+function glyphSpr(ch,r,col,fl){
+  var rr=Math.round(r),key=ch+'|'+rr+'|'+col+'|'+(fl?1:0);
+  if(GLY_C[key]!==undefined)return GLY_C[key];
+  if(typeof document.createElement!=='function')return GLY_C[key]=null;
+  var d=2,side=Math.ceil(rr*3.2),c=document.createElement('canvas');c.width=c.height=side*d;
+  var g=c.getContext('2d'),fs=rr*2.5;g.scale(d,d);
+  g.font='bold '+fs+'px system-ui,-apple-system,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  var cx=side/2,cy=side/2+fs*0.05;
+  g.globalAlpha=fl?0.4:0.28;g.strokeStyle=fl?'#ffffff':col;g.lineWidth=Math.max(4,rr*0.32);g.strokeText(ch,cx,cy);
+  g.globalAlpha=1;g.fillStyle=fl?'#ffffff':'#2a0f24';g.fillText(ch,cx,cy);
+  g.strokeStyle=fl?'#ffffff':lighten(col,0.3);g.lineWidth=Math.max(2,rr*0.15);g.strokeText(ch,cx,cy);
+  return GLY_C[key]={c:c,s:side};
+}
+var BG_CV=null,BG_D=0;
+function bgBuild(){
+  if(typeof document.createElement!=='function'){BG_CV=false;BG_D=Math.min(window.devicePixelRatio||1,2);return;}
+  var d=Math.min(window.devicePixelRatio||1,2),c=document.createElement('canvas');c.width=Math.round(W*d);c.height=Math.round(H*d);
+  var g=c.getContext('2d'),i,k,sd=7;g.scale(d,d);
+  function rn(){sd=(sd*1664525+1013904223)%4294967296;return sd/4294967296;}
+  g.fillStyle='#0b0f1a';g.fillRect(0,0,W,H);
+  var lg=g.createLinearGradient(0,0,0,BASE_Y);lg.addColorStop(0,'#070a14');lg.addColorStop(0.6,'#0b0f1a');lg.addColorStop(1,'#0e1830');g.fillStyle=lg;g.fillRect(0,0,W,BASE_Y);
+  var vx=W/2,vy=-260,n=14;
+  g.lineWidth=1;
+  for(k=1;k<=n;k++){var u=k/n,y=BASE_Y*Math.pow(u,1.7);g.globalAlpha=0.18+0.55*u;g.strokeStyle='#1a2547';g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();}
+  for(i=-8;i<=8;i++){var xb=W/2+i*52;g.globalAlpha=0.5;g.strokeStyle='#161f3d';g.beginPath();g.moveTo(vx+(xb-vx)*(0+260)/(BASE_Y+260),0);g.lineTo(xb,BASE_Y);g.stroke();}
+  g.globalAlpha=1;
+  for(i=0;i<90;i++){var sx=rn()*W,sy=rn()*BASE_Y*0.85,sr=0.4+rn()*0.9;g.globalAlpha=(0.15+rn()*0.5)*(1-sy/BASE_Y*0.6);g.fillStyle=rn()<0.25?'#7df9ff':'#cfd8f0';g.fillRect(sx,sy,sr,sr);}
+  for(i=0;i<9;i++){
+    var nx=20+rn()*(W-40),ny=30+rn()*(BASE_Y*0.6),dx=(rn()<0.5?-1:1)*(14+rn()*30),dy=(rn()<0.5?-1:1)*(10+rn()*24);
+    g.globalAlpha=0.28;g.strokeStyle='#2a3d78';g.lineWidth=1;g.beginPath();g.moveTo(nx,ny);g.lineTo(nx+dx,ny);g.lineTo(nx+dx,ny+dy);g.stroke();
+    g.fillStyle='#38f2ff';g.globalAlpha=0.4;g.fillRect(nx-1.5,ny-1.5,3,3);g.fillRect(nx+dx-1.5,ny+dy-1.5,3,3);
+  }
+  g.globalAlpha=1;
+  var tv=g.createLinearGradient(0,0,0,190);tv.addColorStop(0,'rgba(0,0,0,0.6)');tv.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=tv;g.fillRect(0,0,W,190);
+  var sv=g.createRadialGradient(W/2,BASE_Y*0.55,BASE_Y*0.35,W/2,BASE_Y*0.55,BASE_Y*0.85);sv.addColorStop(0,'rgba(0,0,0,0)');sv.addColorStop(1,'rgba(0,0,0,0.38)');g.fillStyle=sv;g.fillRect(0,0,W,BASE_Y);
+  g.fillStyle='#0f1730';g.fillRect(0,BASE_Y,W,H-BASE_Y);
+  g.fillStyle='#141f40';g.fillRect(0,BASE_Y,W,5);
+  g.globalAlpha=0.25;g.strokeStyle='#38f2ff';g.lineWidth=4;g.beginPath();g.moveTo(0,BASE_Y);g.lineTo(W,BASE_Y);g.stroke();
+  g.globalAlpha=1;g.strokeStyle='#2f4a8a';g.lineWidth=1.5;g.beginPath();g.moveTo(0,BASE_Y);g.lineTo(W,BASE_Y);g.stroke();
+  BG_CV=c;BG_D=d;
+}
 function drawBg(){
-  ctx.fillStyle='#0b0f1a';ctx.fillRect(0,0,W,H);
-  ctx.strokeStyle='#161d33';ctx.lineWidth=1;
-  var i;
-  for(i=0;i<=H;i+=60){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(W,i);ctx.stroke();}
-  for(i=0;i<=W;i+=65){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,H);ctx.stroke();}
-  ctx.fillStyle='#0f1730';ctx.fillRect(0,BASE_Y,W,H-BASE_Y);
-  ctx.fillStyle='#141f40';ctx.fillRect(0,BASE_Y,W,5);
-  line(0,BASE_Y,W,BASE_Y,'#2f4080',1.5);
+  if(BG_CV===null||BG_D!==Math.min(window.devicePixelRatio||1,2))bgBuild();
+  if(BG_CV)ctx.drawImage(BG_CV,0,0,W,H);else{ctx.fillStyle='#0b0f1a';ctx.fillRect(0,0,W,H);ctx.fillStyle='#0f1730';ctx.fillRect(0,BASE_Y,W,H-BASE_Y);line(0,BASE_Y,W,BASE_Y,'#2f4a8a',1.5);}
   drawBuilding();
 }
 
 function cst(x,y,r,f,st){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=f;ctx.fill();if(st){ctx.strokeStyle=st;ctx.lineWidth=1.5;ctx.stroke();}}
 function drawChassis(x,y,id){
-  var B='#4dabf7',F='#1c2540',F2='#243055',i;
+  var B=NEON.base,F='#1c2540',F2='#243055',i;
   if(id===1){
     rectSt(x-11,y-16,9,16,F2,B);rectSt(x+2,y-16,9,16,F2,B);rectSt(x-13,y-4,12,4,F2,B);rectSt(x+1,y-4,12,4,F2,B);
     poly([[x-14,y-40],[x-9,y-18],[x+9,y-18],[x+14,y-40]],F,B,1.5);
@@ -4256,6 +4441,7 @@ function drawZapPath(pts,prog,alpha,sty){
   }
 }
 function drawRobot(x,y){
+  ctx.save();ctx.globalCompositeOperation='lighter';glowAt(x,y-34*RK,52*RK,NEON.base,0.32);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.restore();
   ctx.save();ctx.translate(x,y);ctx.scale(RK,RK);
   drawRobotBody(0,0);
   ctx.restore();
@@ -4278,9 +4464,14 @@ function drawEnemy(e){
     var a=-Math.PI/2+i*Math.PI*2/n;
     pts.push([e.x+Math.cos(a)*e.r,e.y+Math.sin(a)*e.r]);
   }
-  var fl=e.flash>0;
-  poly(pts,fl?'#ffffff':'#2a0f24',e.col,e.boss?3:2);
-  circ(e.x,e.y,e.r*0.32,fl?'#ffd8e6':e.col);
+  var fl=e.flash>0,elw=e.boss?3:2,gch=e.boss?LETTER_B[e.boss]:LETTER[e.kind],gs=gch?glyphSpr(gch,e.r,e.col,fl):null;
+  if(gs){ctx.drawImage(gs.c,e.x-gs.s/2,e.y-gs.s/2,gs.s,gs.s);}
+  else{
+  poly(pts,fl?'#ffffff':'#2a0f24',null);
+  ctx.globalAlpha=(e.hideT>0?0.25:1)*0.28;ctx.strokeStyle=e.col;ctx.lineWidth=elw+3.5;ctx.stroke();
+  ctx.globalAlpha=e.hideT>0?0.25:1;ctx.strokeStyle=fl?'#ffffff':lighten(e.col,0.35);ctx.lineWidth=fl?elw+0.5:elw*0.7;ctx.stroke();
+  circ(e.x,e.y,e.r*0.32,fl?'#ffffff':e.col);
+  }
   if(e.barrier){
     var hp2=[];
     var bl2=e.barrier===true?1:e.barrier;
@@ -4297,7 +4488,7 @@ function drawEnemy(e){
   else if(e.atk==='beam'){ctx.strokeStyle='#7df9ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,e.r*0.62,0,Math.PI*2);ctx.stroke();}
   else if(e.atk==='support'){
     var sc=SKILLS[e.skill].col;
-    line(e.x-e.r*0.55,e.y,e.x+e.r*0.55,e.y,sc,3);line(e.x,e.y-e.r*0.55,e.x,e.y+e.r*0.55,sc,3);
+    if(!gs){line(e.x-e.r*0.55,e.y,e.x+e.r*0.55,e.y,sc,3);line(e.x,e.y-e.r*0.55,e.x,e.y+e.r*0.55,sc,3);}
     txt(SKILLS[e.skill].name,e.x,e.y+e.r+13,9,sc,'center','bold');
   }
   if(e.shield){ctx.strokeStyle='#a5d8ff';ctx.lineWidth=2;ctx.globalAlpha=0.85;ctx.beginPath();ctx.arc(e.x,e.y,e.r+14,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=e.hideT>0?0.25:1;}
@@ -4562,7 +4753,7 @@ function drawFxAdd(){
   if(uf){
     var m2,cx2=S.robotX,cy2=RBY-40;
     if(uf.type==='beam'){
-      var bf=clamp(Math.min(uf.t/0.15,(3.5-uf.t)/0.3,1),0,1),bk=bf*(0.97+0.03*Math.sin(S.time*60));
+      var bf=clamp(Math.min(uf.t/0.15,(3.5-uf.t)/0.3,1),0,1),bk=bf*(0.97+0.03*Math.sin(S.time*60))*(1+0.16*(uf.pulse||0));
       var BW=[195,122,66,26],BC=['#a61e1e','#ff3b3b','#ffb3b3','#ffffff'],BA=[0.3,0.55,1,1],BAM=[0.07,0.06,0.04,0.02];
       ctx.globalCompositeOperation='lighter';
       for(m2=0;m2<4;m2++){
@@ -4573,7 +4764,7 @@ function drawFxAdd(){
         ctx.closePath();ctx.fill();
       }
       ctx.globalAlpha=1;
-      var bmr=(26+8*Math.sin(S.time*40))*bk*2.4;
+      var bmr=(26+8*Math.sin(S.time*40))*bk*2.4;if(uf.pulse>0){ctx.globalAlpha=uf.pulse*0.35;ctx.fillStyle='#ffffff';ctx.fillRect(cx2-BW[1]*0.5*bk,-10,BW[1]*bk,cy2+10);ctx.globalAlpha=1;}
       circ(cx2,cy2,bmr*1.5,BC[1],0.28*bf);circ(cx2,cy2,bmr,BC[2],0.6*bf);circ(cx2,cy2,bmr*0.5,'#ffffff',0.95*bf);
       ctx.globalCompositeOperation='source-over';
     }else if(uf.type==='nuke'){
@@ -4710,12 +4901,16 @@ function drawWorld(){
     var sm=S.smoke[i];
     circ(sm.x,sm.y,sm.r*(1+(1-sm.life/sm.max)),sm.col||'#ffa94d',clamp(sm.life/sm.max,0,1)*0.5);
   }
+  ctx.globalCompositeOperation='lighter';
+  for(i=0;i<S.enemies.length;i++){var ge=S.enemies[i];if(!ge.dead&&!(ge.hideT>0))glowAt(ge.x,ge.y,ge.r*2.3,NEON.enemy,ge.boss?0.5:0.38);}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   for(i=0;i<S.enemies.length;i++)drawEnemy(S.enemies[i]);
+  drawDebris();
   drawMets();
   drawLase();
   drawSfxWorld();
   for(i=0;i<S.cfx.length;i++)drawCoatFx(S.cfx[i]);
-  for(i=0;i<S.missiles.length;i++){var mm=S.missiles[i];if(S.combo.grav){circ(mm.x,mm.y,9,'#7048e8',0.5);circ(mm.x,mm.y,5.5,'#d0bfff');circ(mm.x,mm.y,2.5,'#ffffff');}else circ(mm.x,mm.y,4,'#ffe066');}
+  for(i=0;i<S.missiles.length;i++){var mm=S.missiles[i];if(S.combo.grav){circ(mm.x,mm.y,9,'#7048e8',0.5);circ(mm.x,mm.y,5.5,'#d0bfff');circ(mm.x,mm.y,2.5,'#ffffff');}else{glowAt(mm.x,mm.y,12,NEON.missile,0.8);ctx.globalAlpha=1;circ(mm.x,mm.y,3.6,NEON.missile,0.9);circ(mm.x,mm.y,1.8,'#ffe6ff');}}
   drawLockon();drawNW();drawCmb();
   for(i=0;i<S.orbs.length;i++){
     var o=S.orbs[i];
@@ -4833,6 +5028,43 @@ function tmCopy(){
     else tmMsg='복사 불가 — 이 환경에서는 막혀 있음';
   }catch(er){tmMsg='복사 불가';}
 }
+var consView=!CONS.age,consSet=false,consAge=false,consBlock=false;
+function consOpen(){consSet=true;consAge=true;consBlock=false;consView=true;}
+function consApply(an){var was=CONS.an;CONS={age:1,an:an?1:0,ts:Date.now()};try{localStorage.setItem(CONS_KEY,JSON.stringify(CONS));}catch(er){}
+  if(!CONS.an){try{localStorage.removeItem(AN_KEY);}catch(er){}}
+  consSetPlugin();consView=false;consSet=false;if(CONS.an&&!was)trackBoot();}
+function consWrap(str,x,y,w,size,col){var line='',ly=y,i;ctx.font=size+'px sans-serif';
+  if(LANG==='en'&&/[\uAC00-\uD7A3]/.test(str)){var ws=trL(str).split(' ');for(i=0;i<ws.length;i++){var tl=line?line+' '+ws[i]:ws[i];if(ctx.measureText(tl).width>w&&line){txt(line,x,ly,size,col,'left');line=ws[i];ly+=size+6;}else line=tl;}if(line)txt(line,x,ly,size,col,'left');return ly+size+6;}for(i=0;i<str.length;i++){if(ctx.measureText(line+str[i]).width>w){txt(line.trim(),x,ly,size,col,'left');line='';ly+=size+6;}line+=str[i];}if(line.trim())txt(line.trim(),x,ly,size,col,'left');return ly+size+6;}
+function drawCons(){
+  ctx.fillStyle='#05070d';ctx.fillRect(0,0,W,H);
+  if(consBlock){txt('이용할 수 없습니다',W/2,250,22,'#ff8787','center','bold');consWrap('이 게임은 만 16세 이상만 이용할 수 있습니다.',40,300,310,13,'#cfe8ff');
+    ctx.strokeStyle='#7df9ff';ctx.lineWidth=1.5;ctx.strokeRect(95.5,420.5,200,44);txt('뒤로',W/2,443,14,'#ffffff','center','bold');return;}
+  txt(consSet?'개인정보 · 분석 설정':'시작 전 확인',W/2,70,22,'#ffffff','center','bold');
+  if(consSet){txt('닫기',W-16,36,13,'#8fa0c8','right');}
+  var y=112;
+  y=consWrap('이 게임은 만 16세 이상만 이용할 수 있습니다.',30,y,330,13,'#ffd43b')+8;
+  y=consWrap('게임 개선을 위해 익명 이용 통계(접속, 진행, 이탈)를 수집할 수 있습니다. 거부해도 게임은 똑같이 이용할 수 있고, 로비 하단 개인정보 버튼에서 언제든 바꿀 수 있습니다.',30,y,330,12,'#cfe8ff')+8;
+  y=consWrap('수집 항목: 앱 사용 이벤트, 기기·앱 식별자(Firebase Analytics). 이름·연락처는 수집하지 않습니다. 동의를 철회하면 이후 수집이 중단됩니다.',30,y,330,12,'#8fa0c8')+8;
+  txt('현재 설정: '+(CONS.age?(CONS.an?'분석 허용':'분석 거부'):'미설정'),30,y+6,12,'#7df9ff','left');
+  ctx.strokeStyle=consAge?'#7df9ff':'#3a4460';ctx.lineWidth=1.5;ctx.strokeRect(30.5,400.5,330,40);
+  ctx.strokeRect(42.5,410.5,20,20);if(consAge){txt('✓',52,421,16,'#7df9ff','center','bold');}
+  txt('만 16세 이상입니다',76,421,14,'#ffffff','left','bold');
+  var ok=consAge;
+  ctx.fillStyle=ok?'#1a2848':'#0d1424';ctx.fillRect(30,456,330,52);ctx.strokeStyle=ok?'#7df9ff':'#2a3350';ctx.strokeRect(30.5,456.5,330,52);
+  txt(consSet?'분석 허용':'동의하고 시작',W/2,482,15,ok?'#ffffff':'#4a5470','center','bold');
+  ctx.fillStyle='#0d1424';ctx.fillRect(30,520,330,44);ctx.strokeStyle=ok?'#3a4460':'#2a3350';ctx.strokeRect(30.5,520.5,330,44);
+  txt(consSet?'분석 거부':'분석 없이 시작',W/2,542,14,ok?'#cfe8ff':'#4a5470','center');
+  if(!consSet){ctx.strokeStyle='#3a4460';ctx.strokeRect(30.5,590.5,330,32);txt('만 16세 미만입니다',W/2,606,12,'#8fa0c8','center');}
+}
+function consClick(p){
+  if(consBlock){if(inRect(p,95,420,200,44))consBlock=false;return;}
+  if(consSet&&inRect(p,W-90,12,90,34)){consView=false;consSet=false;return;}
+  if(inRect(p,30,400,330,40)){consAge=!consAge;return;}
+  if(!consAge&&!(inRect(p,30,590,330,32)&&!consSet))return;
+  if(inRect(p,30,456,330,52)){consApply(1);return;}
+  if(inRect(p,30,520,330,44)){consApply(0);return;}
+  if(!consSet&&inRect(p,30,590,330,32))consBlock=true;
+}
 var TUT_KEY='beamdef_tut_v1',tutView=false,tutPg=0;
 var TUT_PAGES=[
  {t:'이동',l:['화면을 드래그해 로봇 이동','무기는 자동 발사','적이 기지(하단선)에 닿으면 피해'],ic:'move'},
@@ -4841,7 +5073,7 @@ var TUT_PAGES=[
  {t:'웨이브',l:['총 10웨이브','5·10웨이브 = 보스','웨이브 클리어 시 보상 선택'],ic:'boss'}
 ];
 function tutOpen(){tutPg=0;tutView=true;}
-function tutClose(){tutView=false;try{localStorage.setItem(TUT_KEY,'1');}catch(er){}}
+function tutClose(){track(tutPg>=TUT_PAGES.length-1?'tutorial_complete':'tutorial_skip',{step:tutPg+1});tutView=false;try{localStorage.setItem(TUT_KEY,'1');}catch(er){}}
 function drawTut(){
   var pg=TUT_PAGES[tutPg],i;
   ctx.fillStyle='rgba(5,7,13,0.94)';ctx.fillRect(0,0,W,H);
@@ -4936,7 +5168,7 @@ function drawUltBtn(){
   txt(rdy?ULT[ultSel].short:Math.floor(u.charge)+'%',UBX,UBY+17,10,rdy?c:'#6b7690','center');
 }
 var LROWS=ORDER.concat(['ult','base']);
-var LR=44,lobbyPage='main',LPG=10,lobbyUp=0,CPG=10,codexPg=0,loSel=null;
+var LR=44,lobbyPage='main',lobbyBackTo='main',LPG=10,lobbyUp=0,CPG=10,codexPg=0,loSel=null;
 var LO_PRESETS=[
   {n:'빔 폭격',d:'빔 계열 중심',w:['beam','mega','lightning','missile','funnel','lockon']},
   {n:'미사일 폭격',d:'미사일·록온 중심',w:['missile','lockon','grenade','hole','funnel','beam']},
@@ -4950,18 +5182,18 @@ function bkOpen(){
   var d=document.getElementById('bk');if(d)d.remove();
   d=document.createElement('div');d.id='bk';
   d.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(5,7,13,.94);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;font:13px system-ui,sans-serif;color:#cfe3ff';
-  var t=document.createElement('div');t.textContent='저장 백업 · 아래 코드를 복사해 보관하고, 복원 시 붙여넣어 가져오기';t.style.textAlign='center';
+  var t=document.createElement('div');t.textContent=trL('저장 백업 · 아래 코드를 복사해 보관하고, 복원 시 붙여넣어 가져오기');t.style.textAlign='center';
   var ta=document.createElement('textarea');ta.value=bkCode();ta.style.cssText='width:100%;max-width:360px;height:160px;background:#0e1730;color:#9fb4e0;border:1px solid #3a4460;font-size:11px';
   var r=document.createElement('div');r.style.cssText='display:flex;gap:8px';
   var msg=document.createElement('div');msg.style.color='#ffe066';
   function btn(n,f){var b=document.createElement('button');b.textContent=n;b.style.cssText='padding:10px 14px;background:#1a2540;color:#fff;border:1px solid #4dabf7;border-radius:6px;font-size:13px';b.onclick=f;r.appendChild(b);}
-  btn('복사',function(){ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}msg.textContent=ok?'복사됨':'선택됨 · 직접 복사하세요';});
+  btn('복사',function(){ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}msg.textContent=trL(ok?'복사됨':'선택됨 · 직접 복사하세요');});
   btn('가져오기',function(){
     try{var v=ta.value.trim();if(v.indexOf('BDF1:')!==0)throw 0;var o=JSON.parse(decodeURIComponent(escape(atob(v.slice(5)))));
       if(!o||typeof o!=='object'||typeof o.credits!=='number')throw 0;
-      window.localStorage.setItem(META_KEY,JSON.stringify(o));msg.textContent='가져오기 완료 · 새로고침하면 적용됩니다';
+      window.localStorage.setItem(META_KEY,JSON.stringify(o));msg.textContent=trL('가져오기 완료 · 새로고침하면 적용됩니다');
       setTimeout(function(){location.reload();},900);
-    }catch(e){msg.textContent='올바른 백업 코드가 아닙니다';}
+    }catch(e){msg.textContent=trL('올바른 백업 코드가 아닙니다');}
   });
   btn('닫기',function(){d.remove();});
   d.appendChild(t);d.appendChild(ta);d.appendChild(r);d.appendChild(msg);document.body.appendChild(d);
@@ -5044,7 +5276,7 @@ function presetsClick(p){
     y=112+i*92;
     if(presetTab===0){
       if(!inRect(p,296,y+8,76,28)&&inRect(p,10,y,370,88)){presetOpen={a:LO_PRESETS[i].w,n:LO_PRESETS[i].n};tone(600,800,0.04,'triangle',0.03);return;}
-      if(inRect(p,296,y+8,76,28)){if(loSame(LO_PRESETS[i].w)){tone(200,150,0.08,'square',0.04);return;}loSet(LO_PRESETS[i].w);loPmsg("'"+LO_PRESETS[i].n+"' 적용됨");tone(700,1000,0.05,'triangle',0.03);return;}
+      if(inRect(p,296,y+8,76,28)){if(loSame(LO_PRESETS[i].w)){tone(200,150,0.08,'square',0.04);return;}var lkp=LO_PRESETS[i].w.filter(function(k){return !wUnl(k);});if(lkp.length){loPmsg('잠긴 무기 포함 · '+WDEF[lkp[0]].name+' 계정 Lv'+WUNL[lkp[0]]);tone(200,150,0.08,'square',0.04);return;}loSet(LO_PRESETS[i].w);loPmsg("'"+LO_PRESETS[i].n+"' 적용됨");tone(700,1000,0.05,'triangle',0.03);return;}
     }else{
       var A=meta.lopre&&meta.lopre[i];
       if(A&&!inRect(p,206,y+8,80,28)&&!inRect(p,294,y+8,78,28)&&inRect(p,10,y,370,88)){presetOpen={a:A,n:'내 조합 '+(i+1)};tone(600,800,0.04,'triangle',0.03);return;}
@@ -5072,6 +5304,7 @@ function loadoutClick(p){
     if(!inRect(p,lx,ly,118,80))continue;
     var id=ORDER[i],at=lol.indexOf(id);
     loSel=id;loPop=id;
+    if(!wUnl(id)){loPop=null;tone(200,150,0.08,'square',0.04);return;}
     if(id==='mg'){tone(200,150,0.08,'square',0.04);return;}
     if(at>=0){lol.splice(at,1);loPop=null;}
     else{if(lol.length>=LO_MAX){tone(200,150,0.08,'square',0.04);return;}lol.push(id);}
@@ -5079,7 +5312,7 @@ function loadoutClick(p){
   }
 }
 function lobbyBack(){ctx.strokeStyle='#3a4460';ctx.lineWidth=1;ctx.strokeRect(10.5,24.5,64,26);txt('← 로비',42,41,12,'#cfe8ff','center','bold');}
-function lobbyBtn(i,j){var r=LROWS[i],k=i%LPG;if(r==='base')return [164,86+k*LR+2,212,38];if(r==='ult')return [j?274:164,86+k*LR+2,102,38];return [164+j*73,86+k*LR+2,66,38];}
+function lobbyBtn(i,j){var r=LROWS[i],k=i%LPG;if(r==='ult')return [j?274:164,86+k*LR+2,102,38];return [164,86+k*LR+2,212,38];}
 var CARD_Y=[192,344,496],CARD_H=140,BAR_Y=654,BAR_H=48,RR_X=95,RR_W=200;
 function tmKey(c){var k=c.n||'?';if(S.pickKind==='relic')return '[유물] '+k;if(c.tag&&c.tag.indexOf('신규')===0)return '[신규] '+k;if(c.tag&&c.tag.indexOf('★')===0)return '[조합] '+k;return k;}
 function tmCard(c,pick){if(!S.tm||S.test)return;var k=tmKey(c),a=S.tm.of[k]||(S.tm.of[k]=[0,0]);a[pick?1:0]++;if(pick){(S.tm.pk||(S.tm.pk=[])).push([S.wave,k]);}}
@@ -5088,27 +5321,34 @@ function drawOverlay(){
   var i;
   if(S.state==='title'){
     ctx.fillStyle='#0b0f1a';ctx.fillRect(0,0,W,H);
-    var gN=gradeForRuns(meta.runs);
     if(lobbyPage==='upgrade'){
       lobbyBack();
       txt('강화실',90,44,24,'#7df9ff','left','bold');
-      txt('크레딧 '+meta.credits,374,36,15,'#ffd43b','right','bold');
-      txt('장비별 영구 강화  ·  누적 3·6·9·12·15Lv마다 특수강화 해금',16,64,10.5,'#8fa0c8','left');
-      txt('피해 +10%/Lv  ·  쿨타임 -5%/Lv  ·  숙련 피해 +3%, 쿨타임 -2%/Lv',16,79,9.5,'#6b7690','left');
+      txt('골드 '+meta.credits,374,36,15,'#ffd43b','right','bold');
+      txt('무기별 영구 강화 Lv1~30  ·  골드 + 해당 무기 조각',16,64,10.5,'#8fa0c8','left');
+      txt('Lv당 피해 +0.5% · 쿨 -0.2%  ·  5Lv마다 +1% · -0.5%(재료 x2)  ·  공통 조각 '+(meta.shC|0),16,79,9.5,'#6b7690','left');
     for(i=lobbyUp*LPG;i<Math.min(LROWS.length,(lobbyUp+1)*LPG);i++){
       var id3=LROWS[i],isU=id3==='ult',isB=id3==='base',col3=isB?'#4dabf7':(isU?ULT[ultSel].col:WDEF[id3].col),y3=86+(i%LPG)*LR,mu=meta.up[id3];
       ctx.fillStyle='#121a30';ctx.fillRect(10,y3,370,42);
       txt(isB?'건물 체력':(isU?'필살기 ('+ULT[ultSel].name+')':WDEF[id3].name),18,y3+17,12.5,col3,'left','bold');
       if(isB)txt('최대 체력 '+(BASEMAX+mu[0]*100),18,y3+33,9.5,'#8fa0c8','left');
       else if(isU)txt('필살기 강화',18,y3+33,9.5,'#8fa0c8','left');
-      else{var tt=metaTot(id3),sl=SPLV[id3],un=sl.filter(function(q){return tt>=q;}).length;txt('누적 '+tt+'/15  ·  특수강화 '+un+'/'+sl.length+(un<sl.length?'  (다음 '+sl[un]+'Lv)':'  완료'),18,y3+33,9,un<sl.length?'#8fa0c8':'#69db7c','left');}
-      for(var j3=0;j3<(isB?1:(isU?2:3));j3++){
+      else{var tt=metaTot(id3),sl=SPLV[id3],un=sl.filter(function(q){return tt>=2*q;}).length,lk=!wUnl(id3);txt(lk?'계정 Lv'+WUNL[id3]+' 해금':'Lv '+tt+'/'+WLV_MAX+'  ·  특수강화 '+un+'/'+sl.length+(un<sl.length?'  (다음 '+(2*sl[un])+'Lv)':'  완료'),18,y3+33,9,lk?'#ff8787':(un<sl.length?'#8fa0c8':'#69db7c'),'left');}
+      if(!isB&&!isU){
+        var wb=lobbyBtn(i,0),wu=mu[0]|0,wmax=wu>=WLV_MAX-1,wlk=!wUnl(id3),wg=wGold(wu),ws=wShard(wu),wh=wShAvail(id3),wcan=!wmax&&!wlk&&meta.credits>=wg&&wh>=ws;
+        ctx.strokeStyle=wmax?'#69db7c':(wcan?col3:'#2a3350');ctx.lineWidth=wcan?1.5:1;
+        ctx.fillStyle=wcan?'#1a2848':'#0d1424';ctx.fillRect(wb[0],wb[1],wb[2],wb[3]);ctx.strokeRect(wb[0]+0.5,wb[1]+0.5,wb[2],wb[3]);
+        txt(wlk?'잠김':(wmax?'MAX Lv'+WLV_MAX:'Lv'+(wu+1)+' → Lv'+(wu+2)),wb[0]+wb[2]/2,wb[1]+16,11,wcan||wmax?'#ffffff':'#6b7690','center','bold');
+        txt(wlk?'':(wmax?'조각 '+wh:wg+' 골드 · 조각 '+wh+'/'+ws),wb[0]+wb[2]/2,wb[1]+31,10,wmax?'#69db7c':(wcan?'#ffd43b':'#4a5470'),'center');
+        continue;
+      }
+      for(var j3=0;j3<(isB?1:2);j3++){
         var br2=lobbyBtn(i,j3),lv2=mu[j3],can=lv2<MET_MAX&&meta.credits>=metaCost(lv2);
         ctx.strokeStyle=lv2>=MET_MAX?'#69db7c':(can?col3:'#2a3350');ctx.lineWidth=can?1.5:1;
         ctx.fillStyle=can?'#1a2848':'#0d1424';ctx.fillRect(br2[0],br2[1],br2[2],br2[3]);
         ctx.strokeRect(br2[0]+0.5,br2[1]+0.5,br2[2],br2[3]);
-        txt((isB?'체력 +100':(j3===2?'숙련':(j3?(id3==='lase'?'충전':'쿨타임'):(id3==='emp'?'범위':'피해'))))+' Lv'+lv2,br2[0]+br2[2]/2,br2[1]+16,isB||isU?12:10.5,can||lv2>=MET_MAX?'#ffffff':'#6b7690','center','bold');
-        txt(lv2>=MET_MAX?'MAX':metaCost(lv2)+(isB||isU?' 크레딧':''),br2[0]+br2[2]/2,br2[1]+31,10,lv2>=MET_MAX?'#69db7c':(can?'#ffd43b':'#4a5470'),'center');
+        txt((isB?'체력 +100':(j3?'충전':'피해'))+' Lv'+lv2,br2[0]+br2[2]/2,br2[1]+16,12,can||lv2>=MET_MAX?'#ffffff':'#6b7690','center','bold');
+        txt(lv2>=MET_MAX?'MAX':metaCost(lv2)+' 골드',br2[0]+br2[2]/2,br2[1]+31,10,lv2>=MET_MAX?'#69db7c':(can?'#ffd43b':'#4a5470'),'center');
       }
     }
     drawPager(lobbyUp,Math.ceil(LROWS.length/LPG),650);
@@ -5144,6 +5384,7 @@ function drawOverlay(){
         txt(lw.name,lx+59,ly+56,11,lon?'#ffffff':'#8fa0c8','center','bold');
         txt(CODEX[lid].t.join('·')+'  ·  '+lfm[0],lx+59,ly+71,8.5,'#9fb4e0','center');
         ctx.globalAlpha=1;
+        if(!wUnl(lid)){ctx.fillStyle='rgba(8,10,18,0.72)';ctx.fillRect(lx,ly,118,80);txt('계정 Lv'+WUNL[lid]+' 해금',lx+59,ly+44,11,'#ff8787','center','bold');}
         if(lon){ctx.fillStyle=lw.col;ctx.fillRect(lx+98,ly+4,16,14);txt(lfix?'고정':'✓',lx+106,ly+15,lfix?8:11,'#0b0f1a','center','bold');}
         var lcn=COMBO.filter(function(q){return q.need.indexOf(lid)>=0;}),lcd=lcn.filter(function(q){return q.need.every(function(k){return lol.indexOf(k)>=0;});}).length;
         if(lcn.length){txt('★',lx+8,ly+16,13,lcd?'#ffd43b':'#4a5470','left','bold');}
@@ -5208,14 +5449,16 @@ function drawOverlay(){
     }else{
       presetOpen=null;loPop=null;
       if(window.__exitN){var xn=window.__exitN;window.__exitN=0;lobbyNote('이전 판이 비정상 종료되어 피로도 '+xn+' 환불됨 (앱 종료·새로고침)');}
-      if(meta.runs===0&&!Array.isArray(meta.loadout)){loSet(LO_PRESETS[2].w);lobbyNote("추천 조합 '"+LO_PRESETS[2].n+"' 적용됨 · 아래 '추천 조합'에서 변경");}
-      txt('빔.디펜스',16,40,24,'#7df9ff','left','bold');
-      txt('무기 조합과 초강화로 기지를 지키는 로그라이크 디펜스',16,56,9.5,'#8fa0c8','left');
-      txt('크레딧 '+meta.credits,374,36,15,'#ffd43b','right','bold');
+      if(meta.runs===0&&!Array.isArray(meta.loadout)&&LO_PRESETS[2].w.every(wUnl)){loSet(LO_PRESETS[2].w);lobbyNote("추천 조합 '"+LO_PRESETS[2].n+"' 적용됨 · 아래 '추천 조합'에서 변경");}
+      if(lobbyPage==='main'){txt(LANG==='en'?'Alphabet Defense':'알파벳 디펜스',16,40,24,'#7df9ff','left','bold');
+      txt('무기 조합과 초강화로 기지를 지키는 로그라이크 디펜스',16,56,9.5,'#8fa0c8','left');}
+      if(lobbyMin()){lobbyHubDraw(false);}else{
+      if((meta.runs|0)===1&&!lobbyUnl1()){lobbyUnl1(1);lobbyNote('강화실 · 도감 · 출전 무기 · 스테이지 해금!');}
+      txt('골드 '+meta.credits,374,36,15,'#ffd43b','right','bold');
       txt('금화 '+(meta.kits|0),374,62,11,'#7df9ff','right','bold');
-      txt('도전 '+(meta.runs+1)+'  ·  등급 G'+gN+(gN<4?' (G'+(gN+1)+'까지 '+(gN*10-meta.runs)+'판)':' (최대)')+'  ·  후반 적 체력 +'+Math.round(0.02*Math.min(meta.runs,30)*100)+'%',16,76,10,'#ffd43b','left');
+      if(lobbyPage==='sortie')txt('도전 '+(meta.runs+1)+'  ·  스테이지 '+(meta.stSel+1)+'  ·  적 G'+Math.min(4,meta.stSel+1)+' · 체력 +'+(meta.stSel*20)+'% · 피해 x'+STG_DM[meta.stSel],16,76,10,'#ffd43b','left');
       /* 상단: 시험/관리 버튼 (개발용 · 로비 제목 5연타 또는 #dev) */
-      if(DEVUI){
+      if(DEVUI&&lobbyPage==='sortie'){
       txt('TEST',16,86,9,'#6b7690','left','bold');
       ctx.strokeStyle='#b197fc';ctx.lineWidth=1.5;ctx.strokeRect(16.5,94.5,136,26);
       txt('전 무기 시험',84,111,12,'#d0bfff','center','bold');
@@ -5237,7 +5480,7 @@ function drawOverlay(){
       }
       /* 피로도 / 계정 레벨 */
       stamSync();
-      {var smx=stamMax(meta.acct_level),sv=meta.stamina_value,sOver=sv>smx,sNx=stamNext(),sLv=meta.acct_level,sNeed=xpNeed(sLv),sCan=sv>=STAM.COST;
+      if(lobbyPage==='main'){var smx=stamMax(meta.acct_level),sv=meta.stamina_value,sOver=sv>smx,sNx=stamNext(),sLv=meta.acct_level,sNeed=xpNeed(sLv),sCan=sv>=STAM.COST;
        ctx.fillStyle='#0e1730';ctx.fillRect(10,154,364,52);
        txt('피로도',18,172,11,'#8fa0c8','left','bold');
        txt(sv+' / '+smx,92,172,15,sOver?'#ffd43b':(sCan?'#e6fffa':'#ff8787'),'left','bold');
@@ -5246,28 +5489,45 @@ function drawOverlay(){
        txt('계정 Lv '+sLv+(sLv>=STAM.MAXLV?' · MAX':''),200,172,11,'#ffd43b','left','bold');
        if(sLv<STAM.MAXLV){ctx.fillStyle='#1a2540';ctx.fillRect(200,178,70,7);ctx.fillStyle='#ffd43b';ctx.fillRect(200,178,70*Math.min(1,meta.acct_xp/sNeed),7);txt('EXP '+meta.acct_xp+' / '+sNeed,200,199,9.5,'#9fb4e0','left');}
        ctx.strokeStyle='#ffa94d';ctx.lineWidth=1.5;ctx.strokeRect(284.5,158.5,86,44);
-       txt('피로도 충전',327,173,12,adLeft()>0?'#ffd8a8':'#6b7490','center','bold');txt('+'+STAM.AD+' · 오늘 '+adLeft()+'/'+AD_DAILY+'회',327,190,10,adLeft()>0?'#ffa94d':'#6b7490','center','bold');
+       txt('피로도 충전',327,173,12,adLeft()>0?'#ffd8a8':'#6b7490','center','bold',76);txt('+'+STAM.AD+' · 오늘 '+adLeft()+'/'+AD_DAILY+'회',327,190,10,adLeft()>0?'#ffa94d':'#6b7490','center','bold');
       }
       /* 중단: 강화실 / 도감 / 위험도 / 필살기 */
-      ctx.strokeStyle='#4dabf7';ctx.lineWidth=1.5;ctx.strokeRect(30,214,160,52);
-      txt('강화실',110,246,16,'#a5d8ff','center','bold');
-      ctx.strokeStyle='#b197fc';ctx.strokeRect(200,214,160,52);
-      txt('도감',280,246,16,'#d0bfff','center','bold');
+      var LAY=sortieLay();
+      if(lobbyPage==='main'){lobbyHubDraw(true);}else{
+      lobbyBack();txt('출격 준비',90,44,24,'#7df9ff','left','bold');
+      if(LAY.end<430){var hy=(LAY.end+560)/2+(Math.sin(nowS()*1.6)*3);ctx.globalCompositeOperation='lighter';glowAt(195,hy-30,120,NEON.base,0.3);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.save();ctx.translate(195,hy+40);ctx.scale(1.7,1.7);try{drawChassis(0,0,meta.chr||0);}catch(er){}ctx.restore();}
+      if(LAY.lo){ctx.save();ctx.translate(0,LAY.dLo);
       ctx.strokeStyle='#63e6be';ctx.lineWidth=1.5;ctx.strokeRect(30.5,274.5,330,26);
       txt('출전 무기  '+(loadoutList().length-1)+' / '+LO_N+' · 선택',140,292,12,'#c3fae8','center','bold');
       ctx.fillStyle='#2a2208';ctx.fillRect(268,275,92,25);ctx.strokeStyle='#ffd43b';ctx.lineWidth=1.5;ctx.strokeRect(268.5,275.5,91,24);txt('★ 추천 조합',314,292,11,'#ffe066','center','bold');
-      txt('위험도',16,324,12,'#ffa94d','left','bold');
+      ctx.restore();}
+      if(LAY.st){ctx.save();ctx.translate(0,LAY.dSt);
+      txt('스테이지',16,324,12,'#7df9ff','left','bold');
       ctx.strokeStyle='#3a4460';ctx.lineWidth=1;ctx.strokeRect(66.5,307.5,26,22);ctx.strokeRect(126.5,307.5,26,22);
       txt('-',79,324,15,'#cfe8ff','center','bold');txt('+',139,324,15,'#cfe8ff','center','bold');
-      txt('H'+meta.heatSel,109,324,14,meta.heatSel?'#ffa94d':'#6b7690','center','bold');
-      txt(meta.heatSel?HEAT_TXT[meta.heatSel]+' · 크레딧 +'+(meta.heatSel*20)+'%':'적용 없음  (클리어하면 다음 단계 해금, 최대 H'+meta.heatMax+')',162,324,9,'#9fb4e0','left');
+      txt('S'+(meta.stSel+1),109,324,14,'#7df9ff','center','bold');
+      txt(trL(STG_NM[meta.stSel]).slice(3)+' · '+(meta.stg[meta.stSel].c?'클리어 ✓':'첫 클리어 +'+FIRST_GOLD+'골드'),162,324,9,meta.stg[meta.stSel].c?'#69db7c':'#ffe066','left');
+      ctx.restore();}
+      if(LAY.ht){ctx.save();ctx.translate(0,LAY.dHt);
+      txt('위험도',16,352,12,'#ffa94d','left','bold');
+      ctx.strokeStyle='#3a4460';ctx.lineWidth=1;ctx.strokeRect(66.5,335.5,26,22);ctx.strokeRect(126.5,335.5,26,22);
+      txt('-',79,352,15,'#cfe8ff','center','bold');txt('+',139,352,15,'#cfe8ff','center','bold');
+      txt('H'+meta.heatSel,109,352,14,meta.heatSel?'#ffa94d':'#6b7690','center','bold');
+      txt(meta.heatSel?HEAT_TXT[meta.heatSel]+' · 골드 +'+(meta.heatSel*20)+'%':'적용 없음  (이 스테이지 최대 H'+stHeatMax(meta.stSel)+')',162,352,9,'#9fb4e0','left');
+      ctx.restore();}
+      if(true){ctx.save();ctx.translate(0,LAY.dRw);
+      txt('클리어 보상  골드 +'+Math.round(stBonus(meta.stSel,meta.heatSel))+' · 무기 조각 +'+stShard(meta.stSel,meta.heatSel)+(stComShard(meta.heatSel)?' · 공통 +'+stComShard(meta.heatSel):''),16,367,9,'#8fa0c8','left');
+      ctx.restore();}
+      if(LAY.ul){ctx.save();ctx.translate(0,LAY.dUl);
       txt('필살기 선택',16,382,11,'#8fa0c8','left');
       for(i=0;i<3;i++){
         var id2=ULTORDER[i],bx2=45+i*105,on=id2===ultSel;
         ctx.strokeStyle=on?ULT[id2].col:'#3a4460';ctx.lineWidth=on?2.5:1;
         ctx.strokeRect(bx2,390,100,32);
-        txt(ULT[id2].name,bx2+50,411,ULT[id2].name.length>6?10:13,on?ULT[id2].col:'#6b7690','center',on?'bold':'');
+        txt(ULT[id2].name,bx2+50,411,ULT[id2].name.length>6?10:13,on?ULT[id2].col:'#6b7690','center',on?'bold':'',92);
       }
+      ctx.restore();}
+      if(LAY.ch){ctx.save();ctx.translate(0,LAY.dCh);
       txt('캐릭터',16,446,11,'#8fa0c8','left');
       for(i=0;i<CHARS.length;i++){
         var cx5=16+i*72,on5=meta.chr===i;
@@ -5285,19 +5545,33 @@ function drawOverlay(){
         ctx.strokeStyle=ok5?'#7df9ff':'#3a4460';ctx.lineWidth=1.5;ctx.strokeRect(228,572,146,20);
         txt(mx5?'Lv'+cl5+' · 최대':'개조 Lv'+cl5+'→'+(cl5+1)+' · 금화 '+cs5,301,586,10,ok5?'#7df9ff':'#6b7690','center');
       }
+      ctx.restore();}
       /* 하단 중앙: 출격 */
-      ctx.strokeStyle=playMode>1?'#ffd43b':'#4dabf7';ctx.lineWidth=2;ctx.strokeRect(302,596,72,68);
-      txt('모드',338,616,10,'#8fa0c8','center');txt(PM_NAME[playMode],338,640,playMode>1?13:16,playMode>1?'#ffd43b':'#cfe8ff','center','bold');txt('탭하여 변경',338,656,8,'#5d6a8c','center');
+      if(LAY.md){ctx.strokeStyle=playMode>1?'#ffd43b':'#4dabf7';ctx.lineWidth=2;ctx.strokeRect(302,596,72,68);
+      txt('모드',338,616,10,'#8fa0c8','center');txt(PM_NAME[playMode],338,640,playMode>1?13:16,playMode>1?'#ffd43b':'#cfe8ff','center','bold');txt('탭하여 변경',338,656,8,'#5d6a8c','center');}
+      try{ctaFx(95,596,200,68);}catch(er){}
       ctx.strokeStyle='#7df9ff';ctx.lineWidth=2.5;ctx.strokeRect(95,596,200,68);
-      txt('출격',W/2,634,26,'#ffd43b','center','bold');
+      txt('출발',W/2,634,26,'#ffd43b','center','bold');
       {var sl=loadoutList().filter(function(k){return k!=='mg';}),sk=loCombos(sl).length,sn='내 구성',sq;for(sq=0;sq<LO_PRESETS.length;sq++)if(loSame(LO_PRESETS[sq].w))sn=LO_PRESETS[sq].n;
        txt(sl.length<LO_N?'무기 선택 필요 ('+sl.length+' / '+LO_N+')':'세트 '+sn+' · 초강화 '+sk+'종 가능',W/2,648,9.5,sl.length<LO_N?'#ff8787':(sk<=1?'#ffa94d':'#63e6be'),'center','bold');}
       txt('최대 '+MAXW+'웨이브  ·  피로도 -'+STAM.COST,W/2,660,9,'#8fa0c8','center');
+      if(MPT.on){
+        ctx.fillStyle='rgba(5,7,13,0.82)';ctx.fillRect(0,0,W,H);
+        var my0=214;ctx.fillStyle='#0b1226';ctx.fillRect(28,my0,334,330);
+        ctx.globalAlpha=0.3;ctx.strokeStyle=NEON.base;ctx.lineWidth=6;ctx.strokeRect(28,my0,334,330);ctx.globalAlpha=1;ctx.lineWidth=2;ctx.strokeRect(28,my0,334,330);
+        txt('멀티플레이 해금!',W/2,my0+44,22,'#7df9ff','center','bold');
+        txt('Lv'+SORT_LV.md+' 달성 · 2인 협동 이용 가능',W/2,my0+68,11,'#ffd43b','center','bold');
+        txt('출발 버튼 오른쪽 모드 버튼을 눌러 변경',W/2,my0+106,12,'#cfe8ff','center');
+        txt('2인 방장',48,my0+148,13,'#ffd43b','left','bold');txt('방 생성 → 코드를 친구에게 전달',130,my0+148,11,'#cfe8ff','left');
+        txt('2인 참가',48,my0+184,13,'#ffd43b','left','bold');txt('친구에게 받은 코드 입력',130,my0+184,11,'#cfe8ff','left');
+        txt('2인 연습',48,my0+220,13,'#ffd43b','left','bold');txt('AI 파트너와 혼자 연습',130,my0+220,11,'#cfe8ff','left');
+        txt('같은 기지를 함께 방어',W/2,my0+262,11,'#8fa0c8','center');
+        ctx.strokeStyle='#7df9ff';ctx.lineWidth=2;ctx.strokeRect(115,486,160,42);txt('확인',W/2,514,17,'#ffd43b','center','bold');
+      }
       if(Date.now()<lobbyMsgT&&Date.now()>=stamMsgT)txt(lobbyMsg,W/2,682,11,'#ffe066','center','bold');
       if(Date.now()<stamMsgT)txt('피로도 부족 (필요 '+STAM.COST+') — 충전하거나 회복을 기다리세요',W/2,682,11,'#ff8787','center','bold');
-      txt(metaSave==='저장 불가'?'저장 불가: 이번 접속에서만 유지됩니다':'진행 상황은 이 기기 브라우저에 저장됩니다',W/2,694,10,'#5d6a8c','center');
-      txt(BUILD_ID,380,714,8,'#3a4460','right');ctx.strokeStyle='#3a4460';ctx.lineWidth=1;ctx.strokeRect(8.5,696.5,71,19);txt('저장 백업',44,710,9.5,'#8fa0c8','center');
-    }
+      }
+    }}
   }else if(S.state==='pick'){
     ctx.fillStyle='rgba(5,7,13,0.8)';ctx.fillRect(0,0,W,H);
     drawOwnedPanel();
@@ -5340,7 +5614,7 @@ function drawOverlay(){
     ctx.fillStyle='rgba(5,7,13,0.82)';ctx.fillRect(0,0,W,H);
     txt(win?MAXW+'웨이브 돌파!':(S.quit?'출격 종료':'기지 파괴'),W/2,120,30,win?'#69db7c':(S.quit?'#ffd43b':'#ff6b6b'),'center','bold');
     txt('도달 웨이브 '+S.wave+'/'+MAXW+'  ·  처치 '+S.kills+'  ·  LV '+S.level,W/2,152,15,'#cfe8ff','center');
-    txt(S.test?'시험 모드: 크레딧 없음':(S.quit?'포기 · 보상 없음 · 피로도 -1':'획득 크레딧 +'+S.earned),W/2,180,18,'#ffd43b','center','bold');
+    txt(S.test?'시험 모드: 골드 없음':(S.quit?'포기 · 보상 없음 · 피로도 -1':'획득 골드 +'+S.earned),W/2,180,18,'#ffd43b','center','bold');
     drawDpsGraph(20,200,350,170);
     var rcp=[],wl2=ORDER.filter(function(k){return S.w[k].own;}).map(function(k){var u3=S.w[k].d+S.w[k].c+S.w[k].s;return WDEF[k].short+(u3?'+'+u3:'');});
     rcp.push('무기  '+wl2.join(' · '));
@@ -5348,7 +5622,8 @@ function drawOverlay(){
     if(cb2.length)rcp.push('초강화  '+cb2.join(' · '));
     var rl2=RELICS.filter(function(r){return S.relics[r.id];}).map(function(r){return r.name;});
     if(rl2.length)rcp.push('유물  '+rl2.join(' · '));
-    rcp.push('위험도 H'+S.heat+(S.heatUnlock?'   ▲ H'+meta.heatMax+' 해금!':''));
+    rcp.push('스테이지 '+((S.stage|0)+1)+' · 위험도 H'+S.heat+(S.heatUnlock?'   ▲ H'+meta.stg[S.stage|0].h+' 해금!':''));
+    if(S.rew){rcp.push('클리어 보상  골드 +'+S.rew.bn+(S.rew.first?' · 첫 클리어 +'+S.rew.first:'')+' · 출전 무기 조각 +'+S.rew.sh+(S.rew.cs?' · 공통 조각 +'+S.rew.cs:''));if(S.rew.nxt)rcp.push('▲ 스테이지 '+S.rew.nxt+' 해금!');}
     var ry=412;
     for(var ri=0;ri<rcp.length;ri++){var rwl=wrapKo(rcp[ri],34);for(var rj=0;rj<rwl.length&&rj<2;rj++){txt(rwl[rj],W/2,ry,12,ri===rcp.length-1&&S.heatUnlock?'#ffd43b':'#9fb4e0','center');ry+=17;}}
     txt(S.lock>0?'…':'탭하여 로비로',W/2,ry+30,20,'#ffd43b','center','bold');
@@ -5401,6 +5676,248 @@ function drawDpsGraph(gx,gy,gw,gh){
   txt('무기',px+4,py+ph-6,9,'#7df9ff','left','bold');
   if(utot>0)txt('필살기 총 '+Math.round(utot)+' ('+Math.round(utot/(tot+utot)*100)+'%)',px+34,py+ph-6,9,'#ff6bd6','left','bold');
 }
+
+/* ===== b264: 인트로 + 버튼 연출 ===== */
+var FXOK=(typeof navigator!=='undefined')&&(typeof document.createElement==='function');
+var INTRO={on:FXOK&&!/[?&]nointro/.test((window.location&&window.location.search)||''),t0:0,skip:0,done:{}};
+var BTNREC=null,BTNFX=[],TRANS={key:'',t0:0};
+function nowS(){return (typeof performance!=='undefined'?performance.now():Date.now())/1000;}
+function eo(u){u=u<0?0:u>1?1:u;return 1-Math.pow(1-u,3);}
+function ixSeed(i){var x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);}
+var IX_EN=[],IX_LT=[];
+(function(){
+  var rows=['ALPHABET','DEFENSE'],ri,ci,k=0,order=[],i;
+  for(ri=0;ri<2;ri++)for(ci=0;ci<rows[ri].length;ci++){var n=rows[ri].length;order.push({ch:rows[ri].charAt(ci),x:W/2+(ci-(n-1)/2)*46,y:ri?330:262,k:k++});}
+  /* 격파 순서: 좌우 번갈아 */
+  var seq=[0,14,1,13,2,12,3,11,4,10,5,9,6,8,7];
+  for(i=0;i<order.length;i++){
+    var o=order[i],sp=seq.indexOf(i),mega=sp>=11;
+    IX_LT.push(o.ch);
+    IX_EN.push({ta:0.6+i*0.06,tk:mega?3.95:2.3+sp*0.14,x0:o.x,x1:o.x,y1:o.y,r:19,n:6,big:mega});
+  }
+})();
+function ixShuffle(){
+  var q=[],i,j,t;for(i=0;i<IX_EN.length;i++)q.push(i);
+  for(i=q.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=q[i];q[i]=q[j];q[j]=t;}
+  for(i=0;i<q.length;i++){var e=IX_EN[q[i]],mega=i>=11;e.big=mega;e.tk=mega?3.95:2.3+i*0.14;}
+}
+function ixPoly(x,y,r,n,rot){var a,i;ctx.beginPath();for(i=0;i<n;i++){a=rot-Math.PI/2+i*Math.PI*2/n;if(i)ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);else ctx.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);}ctx.closePath();}
+function ixGlowText(s,x,y,size,col,a){
+  ctx.textAlign='center';ctx.font='bold '+size+'px system-ui,-apple-system,sans-serif';
+  var k;
+  ctx.fillStyle=col;
+  for(k=0;k<3;k++){ctx.globalAlpha=a*0.12;ctx.fillText(s,x-3+k*3,y);ctx.fillText(s,x,y-3+k*3);}
+  ctx.globalAlpha=a*0.28;ctx.fillText(s,x-1.5,y);ctx.fillText(s,x+1.5,y);
+  ctx.globalAlpha=a;ctx.fillStyle='#ffffff';ctx.fillText(s,x,y);
+  ctx.globalAlpha=1;
+}
+function drawIntro(){
+  var T=nowS();
+  if(!INTRO.t0){INTRO.t0=T;ixShuffle();}
+  var t=T-INTRO.t0,END=7.4;
+  if(INTRO.skip){var su=(T-INTRO.skip)/0.3;if(su>=1){INTRO.on=false;return;}}
+  if(t>=END){INTRO.on=false;return;}
+  var i,e,u,fade=1;
+  if(INTRO.skip)fade=1-clamp((T-INTRO.skip)/0.3,0,1);
+  else if(t>6.7)fade=1-clamp((t-6.7)/0.7,0,1);
+  ctx.save();
+  var shk=0,ev=[];
+  for(i=0;i<IX_EN.length;i++)if(!IX_EN[i].big)ev.push(IX_EN[i].tk);
+  ev.push(3.95,4.8);
+  for(i=0;i<ev.length;i++){var dd=t-ev[i];if(dd>0&&dd<0.25)shk=Math.max(shk,(i>=ev.length-2?7:2.2)*(1-dd/0.25));}
+  if(shk>0)ctx.translate((Math.random()-0.5)*shk*2,(Math.random()-0.5)*shk*2);
+  ctx.globalAlpha=fade;
+  /* 배경 */
+  if(BG_CV&&BG_CV!==null){ctx.fillStyle='#04060c';ctx.fillRect(-10,-10,W+20,H+20);ctx.globalAlpha=fade*clamp(t/0.8,0,1);ctx.drawImage(BG_CV,0,0,W,H);ctx.globalAlpha=fade;}
+  else{ctx.fillStyle='#0b0f1a';ctx.fillRect(-10,-10,W+20,H+20);}
+  /* 기지 와이어프레임 그리기 */
+  var bu=eo((t-0.2)/1.0);
+  ctx.globalCompositeOperation='lighter';glowAt(W/2,BLD_Y+BLD_H/2,110,NEON.base,0.35*bu*fade);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade;
+  var per=(BLD_W+BLD_H)*2;
+  ctx.setLineDash([per*bu,per]);ctx.strokeStyle=NEON.base;ctx.lineWidth=1.6;ctx.strokeRect(BLD_X+0.5,BLD_Y+0.5,BLD_W-1,BLD_H-1);ctx.setLineDash([]);
+  ctx.globalAlpha=fade*bu*0.3;ctx.lineWidth=5;ctx.strokeStyle=NEON.base;ctx.strokeRect(BLD_X+0.5,BLD_Y+0.5,BLD_W-1,BLD_H-1);ctx.globalAlpha=fade;
+  var wk=0,r2,c2;
+  for(r2=0;r2<2;r2++)for(c2=0;c2<6;c2++){var wt=0.8+wk*0.07;if(t>wt){ctx.globalAlpha=fade*clamp((t-wt)/0.15,0,1)*(0.7+0.3*Math.sin(t*6+wk));ctx.fillStyle='#ffd43b';ctx.fillRect(BLD_X+8+c2*19.5,BLD_Y+6+r2*12,13,7);}wk++;}
+  ctx.globalAlpha=fade;
+  /* 로봇 등장 */
+  var ru=eo((t-0.5)/0.8);
+  if(ru>0){
+    ctx.save();ctx.globalAlpha=fade*ru;ctx.translate(96,RBY+(1-ru)*30);ctx.scale(RK,RK);
+    try{drawChassis(0,0,meta.chr||0);}catch(er){}
+    ctx.restore();
+    ctx.globalCompositeOperation='lighter';glowAt(96,RBY-34*RK,52*RK,NEON.base,0.32*ru*fade);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade;
+  }
+  var mx=96,my=RBY-62*RK;
+  /* 적 + 빔 */
+  var megaT=3.95;
+  ctx.globalCompositeOperation='lighter';
+  for(i=0;i<IX_EN.length;i++){e=IX_EN[i];if(t>=e.ta&&t<e.tk){var ep=eo((t-e.ta)/(e.tk-e.ta)*0.6+0.4*(t-e.ta)/(e.tk-e.ta));glowAt(e.x0+(e.x1-e.x0)*ep,-40+(e.y1+40)*ep,e.r*2.3,NEON.enemy,0.4*fade);}}
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade;
+  for(i=0;i<IX_EN.length;i++){
+    e=IX_EN[i];
+    if(t<e.ta)continue;
+    var tk=e.tk,p=clamp((t-e.ta)/(tk-e.ta),0,1),ep2=eo(p*0.6+0.4*p),ex=e.x0+(e.x1-e.x0)*ep2,ey=-40+(e.y1+40)*ep2;
+    if(t<tk){
+      var hit=tk-t<0.07;
+      var igs=glyphSpr(IX_LT[i],e.r*1.15,'#ff6b78',hit);
+      if(igs){ctx.globalAlpha=fade;ctx.drawImage(igs.c,ex-igs.s/2,ey-igs.s/2,igs.s,igs.s);}else{
+      ctx.globalAlpha=fade;ixPoly(ex,ey,e.r,e.n,t*0.8*(i%2?1:-1));ctx.fillStyle=hit?'#ffffff':'#2a0f24';ctx.fill();
+      ctx.globalAlpha=fade*0.3;ctx.strokeStyle=NEON.enemy;ctx.lineWidth=5;ctx.stroke();
+      ctx.globalAlpha=fade;ctx.strokeStyle=hit?'#ffffff':'#ffb3b9';ctx.lineWidth=1.6;ctx.stroke();
+      ctx.beginPath();ctx.arc(ex,ey,e.r*0.3,0,Math.PI*2);ctx.fillStyle=hit?'#fff':NEON.enemy;ctx.fill();}
+      /* 빔 */
+      if(!e.big&&tk-t<0.14&&tk<megaT-0.2){var bk=1-(tk-t)/0.14;ctx.globalCompositeOperation='lighter';line(mx,my,ex,ey,NEON.base,7,0.3*bk);line(mx,my,ex,ey,'#aef9ff',3,0.7*bk);line(mx,my,ex,ey,'#ffffff',1.2,bk);ctx.globalCompositeOperation='source-over';}
+    }else{
+      var dt2=t-tk;
+      if(dt2<0.6){
+        var u2=dt2/0.6,k2;
+        ctx.globalAlpha=fade*(1-u2);ctx.strokeStyle='#ffffff';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(ex,ey,e.r*(0.6+u2*3.2),0,Math.PI*2);ctx.stroke();
+        for(k2=0;k2<7;k2++){var an=ixSeed(i*9+k2)*6.283,sp=60+ixSeed(i*5+k2+3)*140,dx=Math.cos(an)*sp*dt2*(1-u2*0.5),dy=Math.sin(an)*sp*dt2*(1-u2*0.5),sz=e.r*(0.3+ixSeed(k2+i)*0.3),ra=an+dt2*8;
+          ctx.globalAlpha=fade*(1-u2);ctx.strokeStyle=u2<0.3?'#ffffff':NEON.enemy;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ex+dx+Math.cos(ra)*sz,ey+dy+Math.sin(ra)*sz);ctx.lineTo(ex+dx+Math.cos(ra+2.2)*sz,ey+dy+Math.sin(ra+2.2)*sz);ctx.lineTo(ex+dx+Math.cos(ra+4.2)*sz*0.7,ey+dy+Math.sin(ra+4.2)*sz*0.7);ctx.closePath();ctx.stroke();}
+      }
+    }
+  }
+  ctx.globalAlpha=fade;
+  /* 메가 빔 */
+  var mu=t-megaT;
+  if(mu>-0.5&&mu<0.55){
+    ctx.globalCompositeOperation='lighter';
+    if(mu<0){var cu=(mu+0.5)/0.5;glowAt(mx,my,10+26*cu,'#ff9ad0',0.8*fade);glowAt(mx,my,4+10*cu,'#ffffff',0.9*fade);}
+    else{var bw=1-mu/0.55,ang=Math.atan2(250-my,200-mx);
+      ctx.save();ctx.translate(mx,my);ctx.rotate(ang);
+      ctx.globalAlpha=fade*0.3*bw;ctx.fillStyle='#e64980';ctx.fillRect(0,-46*bw,900,92*bw);
+      ctx.globalAlpha=fade*0.6*bw;ctx.fillStyle='#ffc9de';ctx.fillRect(0,-22*bw,900,44*bw);
+      ctx.globalAlpha=fade*bw;ctx.fillStyle='#ffffff';ctx.fillRect(0,-9*bw,900,18*bw);
+      ctx.restore();glowAt(mx,my,60*bw+10,'#ff9ad0',0.8*fade);}
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade;
+  }
+  /* 플래시 */
+  var fl=0;
+  if(t>3.95&&t<4.25)fl=Math.max(fl,0.75*(1-(t-3.95)/0.3));
+  if(t>4.8&&t<5.0)fl=Math.max(fl,0.6*(1-(t-4.8)/0.2));
+  if(fl>0){ctx.globalAlpha=fl*fade;ctx.fillStyle='#ffffff';ctx.fillRect(-10,-10,W+20,H+20);ctx.globalAlpha=fade;}
+  /* 타이틀 */
+  if(t>4.8){
+    var tu=eo((t-4.8)/0.35),sc=1+1.6*(1-tu),cy2=300;
+    ctx.save();ctx.translate(W/2,cy2);ctx.scale(sc,sc);ctx.translate(-W/2,-cy2);
+    ixGlowText('ALPHABET',W/2,cy2,56,NEON.base,fade*tu);ctx.restore();
+    var tu2=eo((t-5.0)/0.35),sc2=1+1.4*(1-tu2),cy3=372;
+    ctx.save();ctx.translate(W/2,cy3);ctx.scale(sc2,sc2);ctx.translate(-W/2,-cy3);
+    ixGlowText('DEFENSE',W/2,cy3,50,NEON.base,fade*tu2);ctx.restore();
+    var lu=eo((t-5.3)/0.5);
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=fade*0.9;ctx.strokeStyle=NEON.base;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W/2-120*lu,392);ctx.lineTo(W/2+120*lu,392);ctx.stroke();
+    ctx.globalAlpha=fade*0.25;ctx.lineWidth=7;ctx.stroke();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade;
+    if(t>5.2){var ru2=(t-5.0)/0.7;if(ru2<1){ctx.globalAlpha=fade*(1-ru2);ctx.strokeStyle=NEON.base;ctx.lineWidth=2;ctx.beginPath();ctx.arc(W/2,336,40+ru2*330,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=fade;}}
+    if(t>5.6){ctx.globalAlpha=fade*clamp((t-5.6)/0.5,0,1);ctx.font='bold 12px system-ui,-apple-system,sans-serif';ctx.textAlign='center';ctx.fillStyle='#8fb4d8';
+      var sub='ROGUELIKE LETTER DEFENSE';ctx.fillText(sub.split('').join(' '),W/2,420);
+      if(LANG!=='en'){ctx.font='bold 15px system-ui,-apple-system,sans-serif';ctx.fillStyle='#ffd43b';ctx.fillText('알파벳 디펜스',W/2,448);}
+      ctx.globalAlpha=fade;}
+  }
+  /* 상단 스킵 안내 */
+  if(t>0.6&&t<6){ctx.globalAlpha=fade*(0.35+0.2*Math.sin(t*4));ctx.font='10px system-ui,-apple-system,sans-serif';ctx.textAlign='center';ctx.fillStyle='#8fa0c8';ctx.fillText(LANG==='en'?'TAP TO SKIP':'탭하여 건너뛰기',W/2,H-18);ctx.globalAlpha=fade;}
+  ctx.restore();
+  ctx.globalAlpha=1;
+  /* 사운드 큐 */
+  var cues=[[2.2,900,200,'square',0.05],[3.2,1000,220,'square',0.05],[3.9,300,60,'sawtooth',0.12],[4.8,120,40,'sawtooth',0.18],[5.0,500,900,'triangle',0.06]];
+  for(i=0;i<cues.length;i++){if(t>=cues[i][0]&&!INTRO.done[i]){INTRO.done[i]=1;tone(cues[i][1],cues[i][2],0.25,cues[i][3],cues[i][4]);}}
+}
+function btnFx(p){
+  var rec=BTNREC,best=null,i;
+  if(!rec||!rec.length||S.state==='play')return;
+  for(i=0;i<rec.length;i++){var r=rec[i];if(r[2]*r[3]>W*H*0.3||r[2]<18||r[3]<14)continue;if(!best||r[2]*r[3]<best[2]*best[3])best=r;}
+  if(!best)return;
+  BTNFX.push({x:best[0],y:best[1],w:best[2],h:best[3],px:p.x,py:p.y,t0:nowS()});
+  if(BTNFX.length>4)BTNFX.shift();
+  tone(880,1320,0.06,'square',0.025);
+}
+function drawBtnFx(){
+  var T=nowS(),i;
+  for(i=BTNFX.length-1;i>=0;i--){
+    var f=BTNFX[i],u=(T-f.t0)/0.4;
+    if(u>=1){BTNFX.splice(i,1);continue;}
+    var g=eo(u*1.6>1?1:u*1.6);
+    ctx.save();
+    ctx.beginPath();ctx.rect(f.x,f.y,f.w,f.h);ctx.clip();
+    ctx.globalAlpha=Math.max(0,0.28*(1-u*3.5));ctx.fillStyle='#ffffff';ctx.fillRect(f.x,f.y,f.w,f.h);
+    ctx.globalAlpha=0.38*(1-u);ctx.fillStyle=NEON.base;ctx.beginPath();ctx.arc(f.px,f.py,Math.max(f.w,f.h)*0.9*g,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+    var gr=14*eo(u);
+    ctx.globalAlpha=0.9*(1-u);ctx.strokeStyle=NEON.base;ctx.lineWidth=2;ctx.strokeRect(f.x-gr,f.y-gr,f.w+gr*2,f.h+gr*2);
+    ctx.globalAlpha=1;
+  }
+}
+function ctaFx(x,y,w,h){
+  var T=nowS(),pu=0.5+0.5*Math.sin(T*3);
+  ctx.save();
+  ctx.globalAlpha=0.12+0.2*pu;ctx.strokeStyle='#ffd43b';ctx.lineWidth=6;ctx.strokeRect(x-1,y-1,w+2,h+2);
+  var ph=(T%2.6)/2.6;
+  if(ph<1){ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();var sx=x-60+(w+120)*ph;
+    var lg=ctx.createLinearGradient(sx-30,0,sx+30,0);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(0.5,'rgba(255,240,180,0.35)');lg.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.globalAlpha=1;ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(sx-30+18,y);ctx.lineTo(sx+30+18,y);ctx.lineTo(sx+30-18,y+h);ctx.lineTo(sx-30-18,y+h);ctx.closePath();ctx.fill();}
+  ctx.restore();ctx.globalAlpha=1;
+}
+function drawTrans(){
+  var key=S.state+'|'+lobbyPage+'|'+(tutView?1:0)+(consView?1:0)+(tmView?1:0)+(NET.ui?1:0),T=nowS();
+  if(TRANS.key!==key){if(TRANS.key!=='')TRANS.t0=T;TRANS.key=key;}
+  var u=(T-TRANS.t0)/0.28;
+  if(!TRANS.t0||u>=1||S.state==='play')return;
+  ctx.globalAlpha=0.55*(1-u)*(1-u);ctx.fillStyle='#05070d';ctx.fillRect(0,0,W,H);
+  var y=H*eo(u);ctx.globalAlpha=0.8*(1-u);ctx.fillStyle=NEON.base;ctx.fillRect(0,y-1,W,2);
+  ctx.globalAlpha=0.18*(1-u);ctx.fillRect(0,y-14,W,14);
+  ctx.globalAlpha=1;
+}
+
+
+function lobbyMin(){return FXOK&&!DEVUI&&(meta.runs|0)===0&&lobbyPage==='main';}
+function lobbyUnl1(set){try{if(set){window.localStorage.setItem('beamdef_unl1','1');return 1;}return !!window.localStorage.getItem('beamdef_unl1');}catch(er){return 1;}}
+var SORT_LV={ul:4,ch:6,md:15},MPT={on:false};
+function mpTutSeen(set){try{if(set){window.localStorage.setItem('beamdef_mptut','1');return 1;}return !!window.localStorage.getItem('beamdef_mptut');}catch(er){return 1;}}
+function sortieLay(){
+  var r=meta.runs|0,unl=ORDER.filter(function(k){return k!=='mg'&&wUnl(k);}).length;
+  var v={lo:unl>LO_N,st:!!(meta.stg[0]&&meta.stg[0].c)||meta.stSel>0,ht:stHeatMax(meta.stSel)>=1,ul:meta.acct_level>=SORT_LV.ul,ch:meta.acct_level>=SORT_LV.ch&&CHARS.length>1,md:meta.acct_level>=SORT_LV.md};
+  var y=150;
+  v.dLo=0;v.dSt=0;v.dHt=0;v.dRw=0;v.dUl=0;v.dCh=0;
+  if(v.lo){v.dLo=y-274;y+=38;}
+  if(v.st){v.dSt=y-307;y+=28;}
+  if(v.ht){v.dHt=y-335;y+=28;}
+  v.dRw=y-357;y+=26;
+  if(v.ul){v.dUl=y-372;y+=60;}
+  if(v.ch){v.dCh=y-438;y+=158;}
+  v.end=y;
+  return v;
+}
+function lobbyHubDraw(full){
+  var T=nowS(),i;
+  for(i=0;i<7;i++){
+    var gx=30+ixSeed(i+3)*330,gy=((T*(18+ixSeed(i)*16)+ixSeed(i+9)*720)%760)-20,gc=glyphSpr('abcdefg'.charAt(i),11+ixSeed(i+5)*6,'#ff6b78',false);
+    if(gc){ctx.globalAlpha=0.2;ctx.drawImage(gc.c,gx-gc.s/2,gy-gc.s/2,gc.s,gc.s);ctx.globalAlpha=1;}
+  }
+  var by=(full?330:400)+Math.sin(T*1.6)*4,sc=full?1.7:2.2;
+  ctx.globalCompositeOperation='lighter';glowAt(195,by-60,full?120:150,NEON.base,0.35);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  ctx.save();ctx.translate(195,by+10);ctx.scale(sc,sc);try{drawChassis(0,0,meta.chr||0);}catch(er){}ctx.restore();
+  if(full){
+    ctx.strokeStyle='#4dabf7';ctx.lineWidth=1.5;ctx.strokeRect(30,440,160,52);txt('강화실',110,472,16,'#a5d8ff','center','bold');
+    ctx.strokeStyle='#b197fc';ctx.strokeRect(200,440,160,52);txt('도감',280,472,16,'#d0bfff','center','bold');
+    if(meta.credits>=60){var bp=0.6+0.4*Math.sin(T*5);ctx.globalAlpha=bp;circ(184,446,8,'#ff4d5a');ctx.globalAlpha=1;txt('!',184,450,11,'#ffffff','center','bold');}
+    txt('로봇이 자동으로 사격합니다  ·  화면을 좌우로 밀어 이동',W/2,524,10.5,'#8fa0c8','center');
+  }else{
+    ctx.globalAlpha=0.55+0.35*Math.sin(T*3);txt('출격 버튼을 눌러 시작',W/2,508,15,'#cfe8ff','center','bold');ctx.globalAlpha=1;
+    txt('로봇이 자동으로 사격합니다  ·  화면을 좌우로 밀어 이동',W/2,532,10.5,'#8fa0c8','center');
+  }
+  try{ctaFx(70,560,250,84);}catch(er){}
+  ctx.strokeStyle='#7df9ff';ctx.lineWidth=2.5;ctx.strokeRect(70,560,250,84);
+  txt('출격',W/2,614,32,'#ffd43b','center','bold');
+  if(Date.now()<lobbyMsgT&&Date.now()>=stamMsgT)txt(lobbyMsg,W/2,676,11,'#ffe066','center','bold');
+  if(Date.now()<stamMsgT)txt('피로도 부족 (필요 '+STAM.COST+') — 충전하거나 회복을 기다리세요',W/2,676,11,'#ff8787','center');
+  if(full)txt(metaSave==='저장 불가'?'저장 불가: 이번 접속에서만 유지됩니다':'진행 상황은 이 기기 브라우저에 저장됩니다',W/2,692,9,'#5d6a8c','center');
+  txt(BUILD_ID,380,714,8,'#3a4460','right');
+  ctx.strokeStyle='#3a4460';ctx.lineWidth=1;
+  if(full){ctx.strokeRect(8.5,696.5,71,19);txt('저장 백업',44,710,9.5,'#8fa0c8','center');}
+  ctx.strokeRect(88.5,696.5,71,19);txt('개인정보',124,710,9.5,'#8fa0c8','center');
+  ctx.strokeRect(168.5,696.5,71,19);ctx.font='9.5px system-ui,sans-serif';ctx.fillStyle='#8fa0c8';ctx.textAlign='center';ctx.fillText(LANG==='en'?'한국어':'English',204,710);
+}
+
 function render(){
   ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0);
   var mag=shakeOn?13*S.trauma*S.trauma:0;
@@ -5418,6 +5935,9 @@ function render(){
   else if(NET.role==='guest'&&NET.hp&&S.state==='play'){ctx.fillStyle='rgba(5,7,13,0.6)';ctx.fillRect(0,300,W,60);txt('방장이 일시정지했습니다',W/2,337,18,'#ffd43b','center','bold');}
   if(tmView)drawTm();
   if(tutView)drawTut();
+  if(consView)drawCons();
+  try{drawTrans();drawBtnFx();}catch(er){}
+  if(INTRO.on){try{drawIntro();}catch(er){INTRO.on=false;}}
 }
 function drawMpPickInfo(){
   var me=S.me|0,P=S.P[me],O=S.P[1-me];
@@ -5445,7 +5965,7 @@ function toLocal(e){
   var r=cv.getBoundingClientRect();
   return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};
 }
-function inRect(p,x,y,w,h){return p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h;}
+function inRect(p,x,y,w,h){var r=p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h;if(r&&BTNREC)BTNREC.push([x,y,w,h]);return r;}
 var uiPid=null;
 function pidOf(e){return e.pointerId==null?-1:e.pointerId;}
 var PK={down:null};
@@ -5485,15 +6005,21 @@ function pickTap(p){
     return;
 }
 cv.addEventListener('pointerdown',function(e){
+  if(INTRO.on){if(e.preventDefault)e.preventDefault();initAudio();if(!INTRO.skip&&INTRO.t0&&nowS()-INTRO.t0>0.4)INTRO.skip=nowS();return;}
+  var _bp=toLocal(e);BTNREC=[];
+  try{pdMain(e);}finally{try{btnFx(_bp);}catch(er){}BTNREC=null;}
+});
+function pdMain(e){
   uiPid=S.state!=='play'?pidOf(e):null;
   if(e.preventDefault)e.preventDefault();
   initAudio();
   if(wakeOn&&!wakeLock&&wakeSt!=='미지원'&&wakeSt!=='불가')wakeAcquire();
   var p=toLocal(e);
+  if(consView){uiPid=pidOf(e);consClick(p);return;}
   if(tutView){
     uiPid=pidOf(e);
     if(tutPg>=TUT_PAGES.length-1&&inRect(p,95,590,200,52)||inRect(p,W-90,12,90,34))tutClose();
-    else if(inRect(p,95,590,200,52))tutPg++;
+    else if(inRect(p,95,590,200,52)){tutPg++;track('tutorial_step',{step:tutPg+1});}
     return;
   }
   if(tmView){
@@ -5521,8 +6047,8 @@ cv.addEventListener('pointerdown',function(e){
   if(S.state==='play'&&NET.role!=='guest'&&inRect(p,316,10,64,42)){uiPid=pidOf(e);paused=true;return;}
   if(S.state==='title'){
     var li,lj;
-    if(lobbyPage!=='main'){
-      if(inRect(p,10,24,64,26)){lobbyPage=lobbyPage==='codexD'?'codex':(lobbyPage==='preset'?presetFrom:'main');return;}
+    if(lobbyPage!=='main'&&lobbyPage!=='sortie'){
+      if(inRect(p,10,24,64,26)){lobbyPage=lobbyPage==='codexD'?'codex':(lobbyPage==='preset'?presetFrom:(lobbyPage==='loadout'?lobbyBackTo:'main'));if(lobbyPage==='main'||lobbyPage==='sortie')lobbyBackTo='main';return;}
       if(lobbyPage==='codex'||lobbyPage==='codexE'){
         if(inRect(p,210,28,80,24)){lobbyPage='codex';return;}
         if(inRect(p,296,28,80,24)){lobbyPage='codexE';return;}
@@ -5533,36 +6059,57 @@ cv.addEventListener('pointerdown',function(e){
       if(lobbyPage==='loadout'){if(inRect(p,250,54,124,24)){presetFrom='loadout';lobbyPage='preset';tone(600,900,0.05,'triangle',0.03);return;}loadoutClick(p);return;}
       if(lobbyPage==='upgrade'){
         var upn=pagerHit(p,lobbyUp,Math.ceil(LROWS.length/LPG),650);if(upn>=0){lobbyUp=upn;return;}
-        for(li=lobbyUp*LPG;li<Math.min(LROWS.length,(lobbyUp+1)*LPG);li++)for(lj=0;lj<(LROWS[li]==='base'?1:(LROWS[li]==='ult'?2:3));lj++){
+        for(li=lobbyUp*LPG;li<Math.min(LROWS.length,(lobbyUp+1)*LPG);li++)for(lj=0;lj<(LROWS[li]==='ult'?2:1);lj++){
           var br=lobbyBtn(li,lj);
           if(inRect(p,br[0],br[1],br[2],br[3])){
+            var wid=LROWS[li];
+            if(wid!=='base'&&wid!=='ult'){
+              var wu2=meta.up[wid][0]|0,wg2=wGold(wu2),ws2=wShard(wu2);
+              if(wUnl(wid)&&wu2<WLV_MAX-1&&meta.credits>=wg2&&wShAvail(wid)>=ws2){meta.credits-=wg2;wShPay(wid,ws2);meta.up[wid][0]=wu2+1;saveMeta();track('upgrade',{target:wid,level:wu2+2,gold:wg2,shards:ws2});tone(900,1400,0.08,'triangle',0.04);}
+              else tone(200,150,0.08,'square',0.04);
+              return;
+            }
             var lv=meta.up[LROWS[li]][lj];
-            if(lv<MET_MAX&&meta.credits>=metaCost(lv)){meta.credits-=metaCost(lv);meta.up[LROWS[li]][lj]++;saveMeta();tone(900,1400,0.08,'triangle',0.04);}
+            if(lv<MET_MAX&&meta.credits>=metaCost(lv)){meta.credits-=metaCost(lv);meta.up[LROWS[li]][lj]++;saveMeta();track('upgrade',{target:LROWS[li]+(lj?'_1':''),level:lv+1,gold:metaCost(lv),shards:0});tone(900,1400,0.08,'triangle',0.04);}
             return;
           }
         }
       }
       return;
     }
-    if(inRect(p,10,20,120,34)){devTap();return;}
-    if(inRect(p,284,158,86,44)){stamAd();return;}
-    if(inRect(p,8,696,72,20)){bkOpen();return;}
+    if(lobbyPage==='main'&&inRect(p,10,20,120,34)){devTap();return;}
+    if(lobbyPage==='sortie'&&!MPT.on&&inRect(p,10,24,64,26)){lobbyPage='main';return;}
+    if(lobbyPage==='main'){
+      var mn=lobbyMin();
+      if(inRect(p,88,696,72,20)){consOpen();return;}
+      if(inRect(p,168,696,72,20)){langSet(LANG==='en'?'ko':'en');return;}
+      if(inRect(p,60,560,270,90)){if(mn){stamStart();return;}stamSync();if(meta.stamina_value<STAM.COST){stamStart();return;}lobbyPage='sortie';if(meta.acct_level>=SORT_LV.md&&!mpTutSeen())MPT.on=true;tone(520,780,0.05,'triangle',0.04);return;}
+      if(!mn){
+        if(inRect(p,284,158,86,44)){stamAd();return;}
+        if(inRect(p,8,696,72,20)){bkOpen();return;}
+            if(inRect(p,30,440,160,52)){lobbyPage='upgrade';return;}
+        if(inRect(p,200,440,160,52)){lobbyPage='codex';return;}
+      }
+      return;
+    }
+    var LAYc=sortieLay();
+    if(MPT.on){if(inRect(p,115,486,160,42)){MPT.on=false;mpTutSeen(1);tone(700,1100,0.06,'triangle',0.04);}return;}
     if(inRect(p,10,154,70,26)){lobbyNote('출격 1회 피로도 '+STAM.COST+' 소모 · '+(STAM.REGEN/60)+'분마다 +1 · 결과에 따라 계정 EXP 획득, 레벨업 시 최대 피로도 증가');return;}
-    if(inRect(p,30,214,160,52)){lobbyPage='upgrade';return;}
-    if(inRect(p,200,214,160,52)){lobbyPage='codex';return;}
-    if(inRect(p,30,274,236,26)){lobbyPage='loadout';return;}
-    if(inRect(p,268,274,92,28)){presetFrom='main';presetTab=0;lobbyPage='preset';tone(600,900,0.05,'triangle',0.03);return;}
-    if(inRect(p,66,307,26,22)){meta.heatSel=Math.max(0,meta.heatSel-1);saveMeta();return;}
-    if(inRect(p,126,307,26,22)){meta.heatSel=Math.min(meta.heatMax,meta.heatSel+1);saveMeta();return;}
-    for(var u2=0;u2<3;u2++){if(inRect(p,45+u2*105,390,100,32)){ultSel=ULTORDER[u2];return;}}
+    if(LAYc.lo&&inRect(p,30,274+LAYc.dLo,236,26)){lobbyBackTo='sortie';lobbyPage='loadout';return;}
+    if(LAYc.lo&&inRect(p,268,274+LAYc.dLo,92,28)){presetFrom='sortie';presetTab=0;lobbyPage='preset';tone(600,900,0.05,'triangle',0.03);return;}
+    if(LAYc.st&&inRect(p,66,307+LAYc.dSt,26,22)){meta.stSel=Math.max(0,meta.stSel-1);meta.heatSel=Math.min(meta.heatSel,stHeatMax(meta.stSel));saveMeta();return;}
+    if(LAYc.st&&inRect(p,126,307+LAYc.dSt,26,22)){if(meta.stSel>=NSTG-1)return;if(stOpen(meta.stSel+1)){meta.stSel++;meta.heatSel=Math.min(meta.heatSel,stHeatMax(meta.stSel));saveMeta();}else{lobbyNote('스테이지 '+(meta.stSel+1)+' 클리어 시 스테이지 '+(meta.stSel+2)+' 해금');tone(200,150,0.08,'square',0.04);}return;}
+    if(LAYc.ht&&inRect(p,66,335+LAYc.dHt,26,22)){meta.heatSel=Math.max(0,meta.heatSel-1);saveMeta();return;}
+    if(LAYc.ht&&inRect(p,126,335+LAYc.dHt,26,22)){meta.heatSel=Math.min(stHeatMax(meta.stSel),meta.heatSel+1);saveMeta();return;}
+    for(var u2=0;LAYc.ul&&u2<3;u2++){if(inRect(p,45+u2*105,390+LAYc.dUl,100,32)){ultSel=ULTORDER[u2];return;}}
     {var ck6=CHARS[meta.chr||0].k,cl6=(meta.cl[meta.chr||0])|0;
-     if(ck6&&inRect(p,228,572,146,20)){if(cl6<CH_MAXLV&&meta.kits>=chKitCost(cl6)){meta.kits-=chKitCost(cl6);meta.cl[meta.chr]=cl6+1;saveMeta();tone(900,1400,0.08,'triangle',0.04);}else tone(200,150,0.08,'square',0.04);return;}}
-    for(var c5=0;c5<CHARS.length;c5++){if(inRect(p,16+c5*72,454,68,116)){meta.chr=c5;saveMeta();tone(700,1000,0.06,'triangle',0.04);return;}}
+     if(LAYc.ch&&ck6&&inRect(p,228,572+LAYc.dCh,146,20)){if(cl6<CH_MAXLV&&meta.kits>=chKitCost(cl6)){meta.kits-=chKitCost(cl6);meta.cl[meta.chr]=cl6+1;saveMeta();tone(900,1400,0.08,'triangle',0.04);}else tone(200,150,0.08,'square',0.04);return;}}
+    for(var c5=0;LAYc.ch&&c5<CHARS.length;c5++){if(inRect(p,16+c5*72,454+LAYc.dCh,68,116)){meta.chr=c5;saveMeta();tone(700,1000,0.06,'triangle',0.04);return;}}
     if(DEVUI)for(var w2=0;w2<3;w2++){if(inRect(p,158+w2*56,94,52,26)){testWave=[1,5,10][w2];return;}}
-    if(inRect(p,302,596,72,68)){playMode=playMode%4+1;tone(520,780,0.05,'triangle',0.04);return;}
+    if(LAYc.md&&inRect(p,302,596,72,68)){playMode=playMode%4+1;tone(520,780,0.05,'triangle',0.04);return;}
     if(inRect(p,95,596,200,68)&&playMode===3){netStartUI(3);return;}
-    if(inRect(p,95,596,200,68)&&playMode===2&&!NET.hasGuest){if(loadoutList().length<LO_MAX){tone(200,150,0.08,'square',0.04);lobbyPage='loadout';return;}netStartUI(2);return;}
-    if(inRect(p,95,596,200,68)){if(loadoutList().length<LO_MAX){tone(200,150,0.08,'square',0.04);lobbyPage='loadout';return;}
+    if(inRect(p,95,596,200,68)&&playMode===2&&!NET.hasGuest){if(loadoutList().length<LO_MAX){tone(200,150,0.08,'square',0.04);lobbyBackTo='sortie';lobbyPage='loadout';return;}netStartUI(2);return;}
+    if(inRect(p,95,596,200,68)){if(loadoutList().length<LO_MAX){tone(200,150,0.08,'square',0.04);lobbyBackTo='sortie';lobbyPage='loadout';return;}
       if(!recWarned&&loCombos(loadoutList().filter(function(k){return k!=='mg';})).length<=1){recWarned=true;lobbyNote('초강화 가능 세트가 적습니다 · 추천 조합 확인 또는 한 번 더 눌러 출격');tone(300,240,0.08,'square',0.04);return;}
       stamStart();return;}
     if(DEVUI&&inRect(p,16,94,136,26)){newGame(true);return;}
@@ -5570,7 +6117,7 @@ cv.addEventListener('pointerdown',function(e){
     if(DEVUI&&inRect(p,326,94,48,26)){
       var nowT=Date.now();
       if(resetArm>nowT){
-        meta.credits=0;meta.kits=0;meta.cl=CHARS.map(function(){return 0;});meta.runs=0;meta.acct_level=1;meta.acct_xp=0;meta.stamina_value=stamMax(1);meta.stamina_last_update=Date.now();meta.heatMax=0;meta.heatSel=0;Object.keys(meta.up).forEach(function(k){meta.up[k]=meta.up[k].map(function(){return 0;});});saveMeta();resetArm=0;
+        meta.credits=0;meta.kits=0;meta.cl=CHARS.map(function(){return 0;});meta.runs=0;meta.acct_level=1;meta.acct_xp=0;meta.stamina_value=stamMax(1);meta.stamina_last_update=Date.now();meta.heatMax=0;meta.heatSel=0;meta.shC=0;meta.stg=[0,1,2,3,4].map(function(){return {c:0,h:0};});meta.stSel=0;meta.sh={};Object.keys(meta.up).forEach(function(k){meta.up[k]=meta.up[k].map(function(){return 0;});});saveMeta();resetArm=0;
       }else resetArm=nowT+3000;
       return;
     }
@@ -5580,7 +6127,7 @@ cv.addEventListener('pointerdown',function(e){
   if(S.state==='over'||S.state==='victory'){if(NET.role!=='guest'&&inRect(p,95,525,200,34)){tmView=true;return;}if(S.lock<=0||NET.role==='guest'){netClose();S=makeState('title',false);lobbyPage='main';}return;}
   if(S.state==='pick'){PK.down={x:p.x,y:p.y,pid:pidOf(e)};return;}
   setTarget(p.x);
-});
+}
 function uiRelease(e){
   if(PK.down&&PK.down.pid===pidOf(e)){
     var d=PK.down;PK.down=null;
