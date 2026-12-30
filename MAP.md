@@ -3,7 +3,7 @@
 
 
 이 주석의 용도: 게임 코드 검색을 빠르게 하는 목차(자동 생성, 게임 동작과 무관). 파일 설명은 tools/README.md 참고.
-CODE MAP (자동 생성: python3 tools/mkmap.py) · 줄번호=이 파일 기준 · 총 7171줄
+CODE MAP (자동 생성: python3 tools/mkmap.py) · 줄번호=이 파일 기준 · 총 7330줄
 검색 팁: grep -n "^function 이름" / 섹션 이동은 아래 [L시작] 사용. 수정 후 반드시 mkmap 재실행.
 [L1] (top)
   fn: bldPoint:104 saveSettings:109 wakeAcquire:113 wakeRelease:122 resize:130 rnd:143 clamp:144
@@ -24,64 +24,64 @@ CODE MAP (자동 생성: python3 tools/mkmap.py) · 줄번호=이 파일 기준 
   fn: stamMax:483 xpNeed:484 stamEv:485 stamTake:486 stamSync:487 stamNext:498 stamGainXp:499 devTap:508 stamStart:510 adToday:522 adLeft:523 stamAd:525 loadoutList:539 loadMeta:545 saveMeta:584 metaCost:588 heatHp:589 heatSp:590 heatCnt:591 runRamp:592 lateHp:594 stDif:595 runHp:596 runSp:597 runCnt:598 stgDm:599 baseMaxOf:600 mD:601 mC:602 chCur:603 envDm:604 envBlast:605 envEnemy:606 dm:607 relMul:608 cm:616 plOf:619 mpInit:620 plRun:626 nearRobotX:640 setTarget:641 makeState:642 tmSh:661 tmMs:662 tmHt:663 tmInc:664 startWave:665 bvPick:713 addMinions:714 bossBV:727 newGame:748
   var: STAM:482 DEVUI:507 playMode:509 AD_DAILY:521 LO_N:538 MP_HP:593 DRAW_PL:618 WAVE_GAP:659 WAVE_SHIFT:660 MUT:693 MUT_P:700 BV:701 testWave:747
 [L774] positions
-  fn: mpos:775 nearest:795
-[L806] effects
-  fn: burst:807 addDebris:813 drawDebris:819 plasImpact:830 addImpact:836 addExplosion:843 fxBlast:850 addTrauma:857 addFreeze:858 addBeam:859 floatText:863 coatAng:864 coatArc:865 drawCoatFx:870 coatFx:911 barrierFx:925 shieldFx:931 slashFx:938 lzFx:944 resMul:960 durMul:967 hit:968
-  var: SHOCK_T:946 ENEMY_RES:948 ETAG:959
-[L1024] ray helper
-  fn: rayHits:1025
-[L1039] weapons
-  fn: mgHitFx:1040 clusFx:1049 mgRicochet:1060 updMG:1069 microBoom:1097 updBullets:1110 fireBeamShot:1192 updBeam:1205 updBolts:1223 updGrenade:1261 updMissile:1297
-  var: DRONE_MG:1068
-[L1316] 재밍: 미사일 계통 탄을 옆으로 튕겨냄
-  fn: jamReady:1318 jamDeflect:1319 explodeMissile:1331 explodeMissile0:1332 updMissiles:1359
-  var: JAM_CD:1317 MIS_R:1330
-[L1395] 멀티 록온 미사일
-  fn: lkN:1414 lkDmg:1415 lkLive:1416 lkState:1417 lkRetarget:1418 lkFire:1423 lkZone:1438 lkHit:1444 lkHit0:1445 updLockon:1477 drawLockon:1544 beamStopFx:1580 updMega:1588 genZap:1651 zapFan:1666 zapR:1667 inZapSector:1668 segDist:1673 updLightning:1678 funSlot:1733 funMulti:1747 funBurst:1749 funAmmo:1750 funShots:1751 updFunnels:1753
-  var: SWEEP_MUL:1396 GEN:1397 NEWSP:1399 NF_STEP:1412 LK_CD:1413 BEAM_SPL_R:1579 ZAP_STUN:1677 FUN_MULTI_PEN:1746 FUN_TRIG_Y:1752
-[L1826] EMP pulse
-  fn: empRange:1828 empStrip:1829 empTick:1842 updEmp:1858 drawEmps:1916
-  var: EMP_DMG:1827
-[L1935] vibration ball
-  fn: vibMode:1938 vibR:1939 vibTick:1940 vibDmg:1941 vibShape:1942 vibPulse:1948 lzMode:1958 lzCap:1959 lzDps:1960 lzKeep:1961 lzDrop:1962 sfxAdd:1965 fodRoll:1966 updTides:2010 updMets:2029 lzTick:2053 updLase:2080 vibSlowAmt:2108 vibSlow:2109 updVib:2114 drawVibBall:2157 drawVib:2178 clusterTarget:2184 holeImp:2200 holeSpawn:2202 updHole:2208 updOrbsWells:2223
-  var: VIB_SPD:1936 VIB_MAXLV:1937 LZ_TICK:1957 FOD:1963 TIDE_DUR:1964 HOLE_SHR:2201
-[L2310] ultimate
-  fn: ultDmg:2311 fireUlt:2312 ultHit:2331 updUlt:2337
-  var: ULT_ON:2330
-[L2437] enemies / waves
-  fn: makeEnemy:2445 spawnBoss:2452 gradeForRuns:2485 pickKinds:2486 subsetKinds:2499 spawnEnemy:2509
-  var: ENEMY_SPEED:2438 HOLE_GROW:2439 BAR:2440 BOSS:2441 BOSS_SAFE_Y:2451 ENEMY_SCALE:2471 KINDS:2472
-[L2538] enemy attacks
-  fn: robotHit:2539 damageBase:2540 fireGun:2558 updEBullets:2567 startEBeam:2576 updEBeams:2582 alliesOf:2604 supportFx:2607 sk0:2612 supportAI:2613 breachFx:2652 meleeAI:2671 enemyAI:2693 metaTot:2707 spOpen:2708 spHint:2709 ftCombo:2714 ftTrees:2715 ftTagIt:2718 ftInject:2719 ftAfterPick:2747 ftTick:2754 buildCards:2768 mgShare:2861 mpKeys:2865 mpBld:2866 mpBegin:2875 mpMirror:2884 mpChoose:2888 mpPickTick:2909 buildRelicCards:2918
-  var: HASTE_R:2611 MINION:2669 MELEE:2670 BUILD_ID:2704 MEGA_MAXM:2705 SPLV:2706 FT_TREES:2713 MG_VOL:2860
-[L2927] 신규 무기 6종 (초안 수치)
-  fn: nwClear:2929 XT:2930 slowApply:2932 afflicted:2933 scanBonus:2934 nwAng:2935 nwDeath:2936 dgBeams:2955 dgHitFx:2973 domeUpdate:2979 updDrone:2998 scanDebuff:3055 scanSweep:3063 updScan:3071 cryoBurst:3097 microCryo:3127 updCryo:3138 railTarget:3164 railBolt:3170 railBoltHit:3207 updRail:3227 flameGren:3267 updFlame:3274 mineBoom:3319 updMine:3335 debuffTick:3366 updNW:3369 cfx:3382 jag:3383 polyl:3384 polyStar:3385 updCmb:3386 drawCmb:3391 drawNW:3513 updateGame:3644 comboPickFx:3768 drawFlameBorder:3781 tmRecord:3798 tmLoad:3816 endGame:3817 updateFx:3850
-  var: NW_CD:2928 DGB:2954 DOME:2978 RLIT_DELAY:3169
-[L3896] draw
-  fn: poly:3897 line:3905 rectSt:3911 circ:3915 wrapKo:3920 txt:4039
-  var: EN_DICT:3935
-[L4047] icon library (unit space, neon line-art)
-  fn: icOpen:4048 icL:4049 icC:4050 icA:4051 icS:4052 icBolt:4053 icStar:4054 icArrow:4055 icEn:4056 icM:4063 icSpark:4064 icTr:4065 icMis:4066 drawWIcon:4074 drawGlyph:4172 icPlate:4234 icPips:4239 wSpec:4275 codexTotal:4280 drawStar:4281 drawStars:4287 codexChip:4288 codexChipL:4296
-  var: FAMN:4248 CODEX:4249 WSPEC:4270 CODEX_AX:4279 codexSel:4304
-[L4305] 적 도감
-  fn: codexTabs:4333 polyIcon:4340 drawStatusDex:4346 drawCodexE:4360 spGlyph:4404 spMax:4412 comboHints:4418 roleBadge:4423 cardSub:4424 cardEffect:4438 drawOwnedPanel:4445 terseOf:4496 cardDesc:4498 relAff:4513 drawRelAff:4521 drawCardIcon:4528 bwPos:4576 bwSync:4577 drawCoatDome:4592 addDome:4599 drawDomes:4603 drawCoatArc:4610 domeShatter:4632 drawBuilding:4640 drawBaseBar:4675 hexRGB:4684 lighten:4685 glowSpr:4690 glowAt:4697 assetImg:4707 assetSpr:4717 baseSpr:4727 glyphSpr:4736 pxImg:4768 pxSpr:4775 enemySpr:4796
-  var: codexETab:4306 ENEMY_DEX:4307 BOSS_DEX:4320 ABIL_DEX:4324 STATUS_DEX:4345 COMBO_MAIN:4403 ROLE_COL:4422 CARD_BRIEF:4493 TERSE_SUB:4495 WEAP_BRIEF:4497 DOMES:4598 NEON:4682 GLOW_C:4683 LETTER:4698 GLY_C:4699 ASSET_ON:4703 BASE_SC:4726 ASSET_PX_ON:4752 PX_OFF:4767
-[L4798] 챕터 맵 (b303): 450×800 WebP 10장 내장 (챕터당 1장
-  fn: mapImg:4810 mapBg:4816 bgBuild:4836 drawBg:4863 cst:4870 drawChassis:4871 ownD:4905 drawRobotBody:4906 drawZapPath:4977 drawRobot:5010 drawFunnel:5016 drawEnemy:5027 drawMets:5101 drawSfxWorld:5120 drawSfxScreen:5193 drawLase:5222 drawWells:5255 drawFxAdd:5279 drawWorld:5472 btn:5538
-  var: ASSET_MAP_ON:4799 BG_CV:4835 BEAMSTYLE:5093
-[L5544] 플레이 기록(텔레메트리)
-  fn: tmAgg:5546 drawTm2:5558 drawTm:5569 tmCopy:5606 consOpen:5614 consApply:5615 consWrap:5618 drawCons:5620 consClick:5641 tutOpen:5657 tutClose:5658 drawTut:5659 drawPause:5692 drawHud:5710 drawUltBtn:5742 bkCode:5768 bkOpen:5769 lobbyNote:5789 loPmsg:5790 loSet:5791 loSame:5792 loCombos:5793 drawLoIcons:5794 drawLoRowBox:5798 drawLoBtn:5799 drawLoNames:5800 loRecipeLines:5801 loComboLine:5814 drawPresets:5815 presetsClick:5861 drawPager:5885 pagerHit:5889 loadoutClick:5890 lobbyBack:5905 lobbyBtn:5906 tmKey:5908 tmCard:5909 pickSync:5910 drawOverlay:5911 leafPath:6207 drawDpsGraph:6212
-  var: tmArm:5545 consView:5613 TUT_KEY:5650 TUT_PAGES:5651 LROWS:5758 LR:5759 LO_PRESETS:5760 loPopR:5767 CARD_Y:5907
-[L6253] b264: 인트로 + 버튼 연출
-  fn: nowS:6257 eo:6258 ixSeed:6259 ixShuffle:6272 ixPoly:6277 ixGlowText:6278 drawIntro:6287 btnFx:6406 drawBtnFx:6418 ctaFx:6435 drawTrans:6445 lobbyMin:6457 lobbyUnl1:6458 mpTutSeen:6460 sortieLay:6461 lobbyDemo:6478 lobbyUiFade:6524 loRowOn:6525 hubBtns:6526 lobbyHubDraw:6531 drawStagePreview:6569 drawCharsPage:6591 render:6613 drawMpPickInfo:6634
-  var: FXOK:6254 INTRO:6255 BTNREC:6256 IX_EN:6260 SORT_LV:6459 DEMO:6477 LOBBY_UI:6523 CHD:6590
-[L6655] input
-  fn: toLocal:6656 inRect:6660 pidOf:6662 pickTap:6664 pdMain:6704 uiRelease:6827
-  var: uiPid:6661 PK:6663
-[L6844] online (호스트 권위 · 스냅샷 동기화)
-  fn: netRep:6846 netSend:6852 netClose:6853 netPeerLost:6859 netOpened:6863 netUnwrap:6868 netRoomOpen:6869 netMkTr:6879 netHostRoom:6882 netJoinRoom:6903 netHasRoom:6920 netHost:6921 netJoin:6922 netLoadPeer:6923 netPeerOpts:6931 netWrapPeer:6932 netHostPeer:6935 netJoinPeer:6960 netWatch:6978 netSendR:6992 netStartUI:6997 netRecv:7001 netSnd:7014 netHostTick:7019 netApply:7027 netCap:7040 netInterp:7048 netExtrap:7062 netGuestFrame:7070 netUIClick:7083 drawNetUI:7104 drawNetLost:7138
-  var: NET_SKIP:6845 NET_ARR:7039
-[L7143] loop
-  fn: frame:7145
-  var: SPEEDS:7144
+  fn: mpos:775 nearest:796
+[L807] effects
+  fn: burst:808 addDebris:814 drawDebris:820 plasImpact:831 addImpact:837 addExplosion:844 fxBlast:851 addTrauma:858 addFreeze:859 addBeam:860 floatText:864 coatAng:865 coatArc:866 drawCoatFx:871 coatFx:912 barrierFx:926 shieldFx:932 slashFx:939 lzFx:945 resMul:962 durMul:969 hit:970
+  var: SHOCK_T:947 ENEMY_RES:949 ETAG:960 FLD_RES:961
+[L1026] ray helper
+  fn: rayHits:1027
+[L1041] weapons
+  fn: mgHitFx:1042 clusFx:1051 mgRicochet:1062 updMG:1071 microBoom:1099 updBullets:1112 fireBeamShot:1194 updBeam:1207 updBolts:1225 updGrenade:1263 updMissile:1299
+  var: DRONE_MG:1070
+[L1318] 재밍: 미사일 계통 탄을 옆으로 튕겨냄
+  fn: jamReady:1320 jamDeflect:1321 explodeMissile:1333 explodeMissile0:1334 updMissiles:1361
+  var: JAM_CD:1319 MIS_R:1332
+[L1397] 멀티 록온 미사일
+  fn: lkN:1416 lkDmg:1417 lkLive:1418 lkState:1419 lkRetarget:1420 lkFire:1425 lkZone:1440 lkHit:1446 lkHit0:1447 updLockon:1479 drawLockon:1546 beamStopFx:1582 updMega:1590 genZap:1653 zapFan:1668 zapR:1669 inZapSector:1670 segDist:1675 updLightning:1680 funSlot:1735 funMulti:1749 funBurst:1751 funAmmo:1752 funShots:1753 updFunnels:1755
+  var: SWEEP_MUL:1398 GEN:1399 NEWSP:1401 NF_STEP:1414 LK_CD:1415 BEAM_SPL_R:1581 ZAP_STUN:1679 FUN_MULTI_PEN:1748 FUN_TRIG_Y:1754
+[L1828] EMP pulse
+  fn: empRange:1831 empStrip:1832 empTick:1845 updEmp:1861 drawEmps:1919
+  var: OVLD_T:1829 EMP_DMG:1830
+[L1938] vibration ball
+  fn: vibMode:1941 vibR:1942 vibTick:1943 vibDmg:1944 vibShape:1945 vibPulse:1951 lzMode:1961 lzCap:1962 lzDps:1963 lzKeep:1964 lzDrop:1965 sfxAdd:1968 fodRoll:1969 updTides:2013 updMets:2032 lzTick:2056 updLase:2083 vibSlowAmt:2111 vibSlow:2112 updVib:2117 drawVibBall:2160 drawVib:2181 clusterTarget:2187 holeImp:2203 holeSpawn:2205 updHole:2211 updOrbsWells:2226
+  var: VIB_SPD:1939 VIB_MAXLV:1940 LZ_TICK:1960 FOD:1966 TIDE_DUR:1967 HOLE_SHR:2204
+[L2313] ultimate
+  fn: ultDmg:2314 fireUlt:2315 ultHit:2334 updUlt:2340
+  var: ULT_ON:2333
+[L2440] enemies / waves
+  fn: makeEnemy:2448 spawnBoss:2455 gradeForRuns:2488 pickKinds:2489 subsetKinds:2502 spawnEnemy:2512
+  var: ENEMY_SPEED:2441 HOLE_GROW:2442 BAR:2443 BOSS:2444 BOSS_SAFE_Y:2454 ENEMY_SCALE:2474 KINDS:2475
+[L2541] enemy attacks
+  fn: robotHit:2542 damageBase:2543 fireGun:2562 updEBullets:2571 startEBeam:2580 updEBeams:2586 alliesOf:2608 supportFx:2611 sk0:2616 supportAI:2617 breachFx:2656 meleeAI:2675 enemyAI:2697 metaTot:2711 spOpen:2712 spHint:2713 ftCombo:2718 ftTrees:2719 ftTagIt:2722 ftInject:2723 ftAfterPick:2751 ftTick:2758 buildCards:2772 mgShare:2865 mpKeys:2869 mpBld:2870 mpBegin:2879 mpMirror:2888 mpChoose:2892 mpPickTick:2913 buildRelicCards:2922
+  var: HASTE_R:2615 MINION:2673 MELEE:2674 BUILD_ID:2708 MEGA_MAXM:2709 SPLV:2710 FT_TREES:2717 MG_VOL:2864
+[L2931] 신규 무기 6종 (초안 수치)
+  fn: nwClear:2933 XT:2934 slowApply:2936 afflicted:2937 tagNm:2940 stageKindList:2941 weakTagsOf:2942 strongTagsOf:2943 stageWeakSet:2944 weaponWeakTag:2945 scanBonus:2946 nwAng:2947 nwDeath:2948 dgBeams:2967 dgHitFx:2985 domeUpdate:2991 updDrone:3010 updScan:3067 cryoBurst:3091 microCryo:3121 updCryo:3132 railTarget:3158 railBolt:3164 railBoltHit:3201 updRail:3221 flameGren:3261 updFlame:3268 mineBoom:3313 updMine:3329 debuffTick:3360 updNW:3363 cfx:3376 jag:3377 polyl:3378 polyStar:3379 updCmb:3380 drawCmb:3385 drawNW:3509 updateGame:3640 comboPickFx:3764 drawFlameBorder:3777 tmRecord:3794 tmLoad:3812 endGame:3813 updateFx:3846
+  var: NW_CD:2932 TAGN:2939 DGB:2966 DOME:2990 RLIT_DELAY:3163
+[L3892] draw
+  fn: poly:3893 line:3901 rectSt:3907 circ:3911 wrapKo:3916 txt:4040
+  var: EN_DICT:3931
+[L4048] icon library (unit space, neon line-art)
+  fn: icOpen:4049 icL:4050 icC:4051 icA:4052 icS:4053 icBolt:4054 icStar:4055 icArrow:4056 icEn:4057 icM:4064 icSpark:4065 icTr:4066 icMis:4067 drawWIcon:4075 drawGlyph:4173 icPlate:4235 icPips:4240 wSpec:4276 codexTotal:4281 drawStar:4282 drawStars:4288 codexChip:4289 codexChipL:4297
+  var: FAMN:4249 CODEX:4250 WSPEC:4271 CODEX_AX:4280 codexSel:4305
+[L4306] 적 도감
+  fn: codexTabs:4334 polyIcon:4341 drawStatusDex:4347 drawCodexE:4361 spGlyph:4405 spMax:4413 comboHints:4419 roleBadge:4424 cardSub:4425 cardEffect:4439 drawOwnedPanel:4446 terseOf:4497 cardDesc:4499 relAff:4514 drawRelAff:4522 drawCardIcon:4529 bwPos:4577 bwSync:4578 drawCoatDome:4593 addDome:4600 drawDomes:4604 drawCoatArc:4611 domeShatter:4633 bzOf:4643 bdInit:4644 bdLvl:4657 bdPulse:4658 bdCracks:4659 bdSmoke:4667 bdFire:4674 drawWing:4686 bdCenterFx:4706 drawBuilding:4710 drawBaseBar:4747 hexRGB:4756 lighten:4757 glowSpr:4762 glowAt:4769 assetImg:4779 assetSpr:4789 baseSpr:4799 glyphSpr:4808 pxImg:4840 pxSpr:4847 enemySpr:4868
+  var: codexETab:4307 ENEMY_DEX:4308 BOSS_DEX:4321 ABIL_DEX:4325 STATUS_DEX:4346 COMBO_MAIN:4404 ROLE_COL:4423 CARD_BRIEF:4494 TERSE_SUB:4496 WEAP_BRIEF:4498 DOMES:4599 BZ:4642 NEON:4754 GLOW_C:4755 LETTER:4770 GLY_C:4771 ASSET_ON:4775 BASE_SC:4798 ASSET_PX_ON:4824 PX_OFF:4839
+[L4870] 챕터 맵 (b303): 450×800 WebP 10장 내장 (챕터당 1장
+  fn: mapImg:4882 mapBg:4888 bgBuild:4908 drawBg:4935 cst:4942 drawChassis:4943 ownD:4977 sockR:4983 loadCharSock:4993 loadCharSockPack:4998 charSprOn:5002 charSockSet:5003 sockKey:5080 sockAssign:5081 sockLocal:5091 podLocal:5092 wSpot:5095 weaponMuzzle:5097 drawWeaponAt:5103 drawRobotBody:5110 drawZapPath:5123 drawRobot:5156 drawFunnel:5162 drawEnemy:5173 drawMets:5247 drawSfxWorld:5266 drawSfxScreen:5339 drawLase:5368 drawWells:5401 drawFxAdd:5425 drawWorld:5618 btn:5684
+  var: ASSET_MAP_ON:4871 BG_CV:4907 SOCK_BOX:4982 CHAR_SOCK_VEC:4984 CHAR_SOCK_SPR:4992 CHAR_B64:5000 CHAR_PACK:5004 WORDER:5006 WPREF:5007 WANCH:5008 WMZ:5009 WBEHIND:5010 SOCK_DBG:5011 WD:5012 WH:5093 BEAMSTYLE:5239
+[L5690] 플레이 기록(텔레메트리)
+  fn: tmAgg:5692 drawTm2:5704 drawTm:5715 tmCopy:5752 consOpen:5760 consApply:5761 consWrap:5764 drawCons:5766 consClick:5787 tutOpen:5803 tutClose:5804 drawTut:5805 drawPause:5838 drawHud:5856 drawUltBtn:5900 bkCode:5926 bkOpen:5927 lobbyNote:5947 loPmsg:5948 loSet:5949 loSame:5950 loCombos:5951 drawLoIcons:5952 drawLoRowBox:5956 drawLoBtn:5957 drawLoNames:5958 loRecipeLines:5959 loComboLine:5972 drawPresets:5973 presetsClick:6019 drawPager:6043 pagerHit:6047 loadoutClick:6048 lobbyBack:6063 lobbyBtn:6064 tmKey:6066 tmCard:6067 pickSync:6068 drawOverlay:6069 leafPath:6366 drawDpsGraph:6371
+  var: tmArm:5691 consView:5759 TUT_KEY:5796 TUT_PAGES:5797 LROWS:5916 LR:5917 LO_PRESETS:5918 loPopR:5925 CARD_Y:6065
+[L6412] b264: 인트로 + 버튼 연출
+  fn: nowS:6416 eo:6417 ixSeed:6418 ixShuffle:6431 ixPoly:6436 ixGlowText:6437 drawIntro:6446 btnFx:6565 drawBtnFx:6577 ctaFx:6594 drawTrans:6604 lobbyMin:6616 lobbyUnl1:6617 mpTutSeen:6619 sortieLay:6620 lobbyDemo:6637 lobbyUiFade:6683 loRowOn:6684 hubBtns:6685 lobbyHubDraw:6690 drawStagePreview:6728 drawCharsPage:6750 render:6772 drawMpPickInfo:6793
+  var: FXOK:6413 INTRO:6414 BTNREC:6415 IX_EN:6419 SORT_LV:6618 DEMO:6636 LOBBY_UI:6682 CHD:6749
+[L6814] input
+  fn: toLocal:6815 inRect:6819 pidOf:6821 pickTap:6823 pdMain:6863 uiRelease:6986
+  var: uiPid:6820 PK:6822
+[L7003] online (호스트 권위 · 스냅샷 동기화)
+  fn: netRep:7005 netSend:7011 netClose:7012 netPeerLost:7018 netOpened:7022 netUnwrap:7027 netRoomOpen:7028 netMkTr:7038 netHostRoom:7041 netJoinRoom:7062 netHasRoom:7079 netHost:7080 netJoin:7081 netLoadPeer:7082 netPeerOpts:7090 netWrapPeer:7091 netHostPeer:7094 netJoinPeer:7119 netWatch:7137 netSendR:7151 netStartUI:7156 netRecv:7160 netSnd:7173 netHostTick:7178 netApply:7186 netCap:7199 netInterp:7207 netExtrap:7221 netGuestFrame:7229 netUIClick:7242 drawNetUI:7263 drawNetLost:7297
+  var: NET_SKIP:7004 NET_ARR:7198
+[L7302] loop
+  fn: frame:7304
+  var: SPEEDS:7303
 
