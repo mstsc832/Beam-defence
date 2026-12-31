@@ -3,7 +3,7 @@
 
 
 이 주석의 용도: 게임 코드 검색을 빠르게 하는 목차(자동 생성, 게임 동작과 무관). 파일 설명은 tools/README.md 참고.
-CODE MAP (자동 생성: python3 tools/mkmap.py) · 줄번호=이 파일 기준 · 총 7467줄
+CODE MAP (자동 생성: python3 tools/mkmap.py) · 줄번호=이 파일 기준 · 총 7476줄
 검색 팁: grep -n "^function 이름" / 섹션 이동은 아래 [L시작] 사용. 수정 후 반드시 mkmap 재실행.
 [L1] (top)
   fn: bldPoint:104 saveSettings:109 wakeAcquire:113 wakeRelease:122 resize:130 rnd:143 clamp:144
@@ -73,15 +73,15 @@ CODE MAP (자동 생성: python3 tools/mkmap.py) · 줄번호=이 파일 기준 
   fn: tmAgg:5804 drawTm2:5816 drawTm:5827 tmCopy:5864 consOpen:5872 consApply:5873 consWrap:5876 drawCons:5878 consClick:5899 tutOpen:5915 tutClose:5916 drawTut:5917 drawPause:5950 drawHud:5968 drawUltBtn:6012 bkCode:6038 bkOpen:6039 lobbyNote:6059 loPmsg:6060 loSet:6061 loSame:6062 loCombos:6063 drawLoIcons:6064 drawLoRowBox:6068 drawLoBtn:6069 drawLoNames:6070 loRecipeLines:6071 loComboLine:6084 drawPresets:6085 presetsClick:6131 drawPager:6155 pagerHit:6159 loadoutClick:6160 lobbyBack:6175 lobbyBtn:6176 tmKey:6178 tmCard:6179 pickSync:6180 drawOverlay:6181 leafPath:6478 drawDpsGraph:6483
   var: tmArm:5803 consView:5871 TUT_KEY:5908 TUT_PAGES:5909 LROWS:6028 LR:6029 LO_PRESETS:6030 loPopR:6037 CARD_Y:6177
 [L6524] b264: 인트로 + 버튼 연출
-  fn: nowS:6528 eo:6529 ixSeed:6530 ixShuffle:6543 ixPoly:6548 ixGlowText:6549 drawIntro:6558 btnFx:6677 drawBtnFx:6689 ctaFx:6706 drawTrans:6716 lobbyMin:6728 lobbyUnl1:6729 mpTutSeen:6731 sortieLay:6732 lobbyDemo:6749 lobbyUiFade:6795 loRowOn:6796 hubBtns:6797 lobbyHubDraw:6802 drawStagePreview:6840 shopRect:6862 drawShopPage:6863 drawCharsPage:6883 render:6905 drawMpPickInfo:6926
-  var: FXOK:6525 INTRO:6526 BTNREC:6527 IX_EN:6531 SORT_LV:6730 DEMO:6748 LOBBY_UI:6794 CHD:6861
-[L6947] input
-  fn: toLocal:6948 inRect:6952 pidOf:6954 pickTap:6956 pdMain:6996 uiRelease:7123
-  var: uiPid:6953 PK:6955
-[L7140] online (호스트 권위 · 스냅샷 동기화)
-  fn: netRep:7142 netSend:7148 netClose:7149 netPeerLost:7155 netOpened:7159 netUnwrap:7164 netRoomOpen:7165 netMkTr:7175 netHostRoom:7178 netJoinRoom:7199 netHasRoom:7216 netHost:7217 netJoin:7218 netLoadPeer:7219 netPeerOpts:7227 netWrapPeer:7228 netHostPeer:7231 netJoinPeer:7256 netWatch:7274 netSendR:7288 netStartUI:7293 netRecv:7297 netSnd:7310 netHostTick:7315 netApply:7323 netCap:7336 netInterp:7344 netExtrap:7358 netGuestFrame:7366 netUIClick:7379 drawNetUI:7400 drawNetLost:7434
-  var: NET_SKIP:7141 NET_ARR:7335
-[L7439] loop
-  fn: frame:7441
-  var: SPEEDS:7440
+  fn: nowS:6528 eo:6529 ixSeed:6530 ixShuffle:6543 ixPoly:6548 ixGlowText:6549 drawIntro:6558 btnFx:6677 drawBtnFx:6689 ctaFx:6706 drawTrans:6716 lobbyMin:6728 lobbyUnl1:6729 mpTutSeen:6731 sortieLay:6732 lobbyDemo:6749 lobbyUiFade:6795 loRowOn:6796 hubBtns:6797 lobbyHubDraw:6802 drawStagePreview:6840 shopRect:6862 shopBtn:6864 drawShopPage:6865 drawCharsPage:6891 render:6913 drawMpPickInfo:6934
+  var: FXOK:6525 INTRO:6526 BTNREC:6527 IX_EN:6531 SORT_LV:6730 DEMO:6748 LOBBY_UI:6794 CHD:6861 shopSel:6863
+[L6955] input
+  fn: toLocal:6956 inRect:6960 pidOf:6962 pickTap:6964 pdMain:7004 uiRelease:7132
+  var: uiPid:6961 PK:6963
+[L7149] online (호스트 권위 · 스냅샷 동기화)
+  fn: netRep:7151 netSend:7157 netClose:7158 netPeerLost:7164 netOpened:7168 netUnwrap:7173 netRoomOpen:7174 netMkTr:7184 netHostRoom:7187 netJoinRoom:7208 netHasRoom:7225 netHost:7226 netJoin:7227 netLoadPeer:7228 netPeerOpts:7236 netWrapPeer:7237 netHostPeer:7240 netJoinPeer:7265 netWatch:7283 netSendR:7297 netStartUI:7302 netRecv:7306 netSnd:7319 netHostTick:7324 netApply:7332 netCap:7345 netInterp:7353 netExtrap:7367 netGuestFrame:7375 netUIClick:7388 drawNetUI:7409 drawNetLost:7443
+  var: NET_SKIP:7150 NET_ARR:7344
+[L7448] loop
+  fn: frame:7450
+  var: SPEEDS:7449
 

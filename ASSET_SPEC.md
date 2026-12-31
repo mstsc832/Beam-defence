@@ -85,5 +85,5 @@
 - 리그 팩 JSON `weapons.<id>` = {file, canvasSize, anchor[0~1], muzzle[0~1], scale, rot, z}. 파일은 팩 폴더에 webp로 같이 두면 `tools/embed_rig.py`가 내장.
 - 크기 단위: 몸통 256px ↔ SOCK_BOX(130). 화면 크기 = canvasSize×scale×130/256 px. 소켓 scale은 스프라이트에 곱하지 않음(무기 scale에 반영).
 - anchor = 소켓/손 소켓에 붙는 점(손잡이·장착점), muzzle = 발사 원점(이펙트·탄 시작점). 무기는 위(-Y)가 총구 방향.
-- 현재 임시값(디자이너 JSON 필요): mg·missile·mega·rail → anchor [0.5,0.8], muzzle 스프라이트 상단, scale 0.55/0.7/0.8/0.9. beam만 JSON 값.
+- b331: 15종 전부 디자이너 확정값(weapons-all15-v6-pack.json, 128px WebP 15장 50.5KB, anchor y≈0.684 / muzzle y≈0.055 공통). 임시값 해소.
 - 층(z)은 소켓 z를 따름(무기 JSON z는 미사용).
