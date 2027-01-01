@@ -3,7 +3,7 @@
 
 
 이 주석의 용도: 게임 코드 검색을 빠르게 하는 목차(자동 생성, 게임 동작과 무관). 파일 설명은 tools/README.md 참고.
-CODE MAP (자동 생성: python3 tools/mkmap.py) · 줄번호=이 파일 기준 · 총 7476줄
+CODE MAP (자동 생성: python3 tools/mkmap.py) · 줄번호=이 파일 기준 · 총 7485줄
 검색 팁: grep -n "^function 이름" / 섹션 이동은 아래 [L시작] 사용. 수정 후 반드시 mkmap 재실행.
 [L1] (top)
   fn: bldPoint:104 saveSettings:109 wakeAcquire:113 wakeRelease:122 resize:130 rnd:143 clamp:144
@@ -67,21 +67,21 @@ CODE MAP (자동 생성: python3 tools/mkmap.py) · 줄번호=이 파일 기준 
   fn: codexTabs:4369 polyIcon:4376 drawStatusDex:4382 drawCodexE:4396 spGlyph:4440 spMax:4448 comboHints:4454 roleBadge:4459 cardSub:4460 cardEffect:4474 drawOwnedPanel:4481 terseOf:4532 cardDesc:4534 relAff:4549 drawRelAff:4557 drawCardIcon:4564 bwPos:4612 bwSync:4613 drawCoatDome:4628 addDome:4635 drawDomes:4639 drawCoatArc:4646 domeShatter:4668 bzOf:4678 bdInit:4679 bdLvl:4692 bdPulse:4693 bdCracks:4694 bdSmoke:4702 bdFire:4709 drawWing:4721 bdCenterFx:4741 drawBuilding:4745 drawBaseBar:4782 hexRGB:4791 lighten:4792 glowSpr:4797 glowAt:4804 assetImg:4814 assetSpr:4824 baseSpr:4834 glyphSpr:4843 pxImg:4875 pxSpr:4882 enemySpr:4903
   var: codexETab:4342 ENEMY_DEX:4343 BOSS_DEX:4356 ABIL_DEX:4360 STATUS_DEX:4381 COMBO_MAIN:4439 ROLE_COL:4458 CARD_BRIEF:4529 TERSE_SUB:4531 WEAP_BRIEF:4533 DOMES:4634 BZ:4677 NEON:4789 GLOW_C:4790 LETTER:4805 GLY_C:4806 ASSET_ON:4810 BASE_SC:4833 ASSET_PX_ON:4859 PX_OFF:4874
 [L4905] 챕터 맵 (b303): 450×800 WebP 10장 내장 (챕터당 1장
-  fn: mapImg:4917 mapBg:4923 bgBuild:4943 drawBg:4970 cst:4977 drawChassis:4978 ownD:5012 sockR:5018 loadCharSock:5028 loadCharSockPack:5035 loadRigPack:5038 wSprOf:5053 rigArm:5054 charSprOn:5058 charSockSet:5059 flipOf:5142 updFlip:5143 updArm:5151 sockKey:5165 sockAssign:5166 sockLocal:5176 podLocal:5177 armOf:5183 armClamp:5184 armHand:5186 wSpot:5192 weaponMuzzle:5194 drawWeaponAt:5200 drawRigArm:5208 wLayer:5213 drawRobotBody:5214 drawZapPath:5235 drawRobot:5268 drawFunnel:5274 drawEnemy:5285 drawMets:5359 drawSfxWorld:5378 drawSfxScreen:5451 drawLase:5480 drawWells:5513 drawFxAdd:5537 drawWorld:5730 btn:5796
-  var: ASSET_MAP_ON:4906 BG_CV:4942 SOCK_BOX:5017 CHAR_SOCK_VEC:5019 CHAR_SOCK_SPR:5027 RIG_IMG:5037 WSPR:5051 CHAR_B64:5056 CHAR_PACK:5060 RIG_PACK:5063 WORDER:5066 WPREF:5067 WANCH:5068 WMZ:5069 WBEHIND:5070 SOCK_DBG:5071 WD:5072 FLIP_DZ:5141 WH:5178 ARM_PV:5182 BEAMSTYLE:5351
-[L5802] 플레이 기록(텔레메트리)
-  fn: tmAgg:5804 drawTm2:5816 drawTm:5827 tmCopy:5864 consOpen:5872 consApply:5873 consWrap:5876 drawCons:5878 consClick:5899 tutOpen:5915 tutClose:5916 drawTut:5917 drawPause:5950 drawHud:5968 drawUltBtn:6012 bkCode:6038 bkOpen:6039 lobbyNote:6059 loPmsg:6060 loSet:6061 loSame:6062 loCombos:6063 drawLoIcons:6064 drawLoRowBox:6068 drawLoBtn:6069 drawLoNames:6070 loRecipeLines:6071 loComboLine:6084 drawPresets:6085 presetsClick:6131 drawPager:6155 pagerHit:6159 loadoutClick:6160 lobbyBack:6175 lobbyBtn:6176 tmKey:6178 tmCard:6179 pickSync:6180 drawOverlay:6181 leafPath:6478 drawDpsGraph:6483
-  var: tmArm:5803 consView:5871 TUT_KEY:5908 TUT_PAGES:5909 LROWS:6028 LR:6029 LO_PRESETS:6030 loPopR:6037 CARD_Y:6177
-[L6524] b264: 인트로 + 버튼 연출
-  fn: nowS:6528 eo:6529 ixSeed:6530 ixShuffle:6543 ixPoly:6548 ixGlowText:6549 drawIntro:6558 btnFx:6677 drawBtnFx:6689 ctaFx:6706 drawTrans:6716 lobbyMin:6728 lobbyUnl1:6729 mpTutSeen:6731 sortieLay:6732 lobbyDemo:6749 lobbyUiFade:6795 loRowOn:6796 hubBtns:6797 lobbyHubDraw:6802 drawStagePreview:6840 shopRect:6862 shopBtn:6864 drawShopPage:6865 drawCharsPage:6891 render:6913 drawMpPickInfo:6934
-  var: FXOK:6525 INTRO:6526 BTNREC:6527 IX_EN:6531 SORT_LV:6730 DEMO:6748 LOBBY_UI:6794 CHD:6861 shopSel:6863
-[L6955] input
-  fn: toLocal:6956 inRect:6960 pidOf:6962 pickTap:6964 pdMain:7004 uiRelease:7132
-  var: uiPid:6961 PK:6963
-[L7149] online (호스트 권위 · 스냅샷 동기화)
-  fn: netRep:7151 netSend:7157 netClose:7158 netPeerLost:7164 netOpened:7168 netUnwrap:7173 netRoomOpen:7174 netMkTr:7184 netHostRoom:7187 netJoinRoom:7208 netHasRoom:7225 netHost:7226 netJoin:7227 netLoadPeer:7228 netPeerOpts:7236 netWrapPeer:7237 netHostPeer:7240 netJoinPeer:7265 netWatch:7283 netSendR:7297 netStartUI:7302 netRecv:7306 netSnd:7319 netHostTick:7324 netApply:7332 netCap:7345 netInterp:7353 netExtrap:7367 netGuestFrame:7375 netUIClick:7388 drawNetUI:7409 drawNetLost:7443
-  var: NET_SKIP:7150 NET_ARR:7344
-[L7448] loop
-  fn: frame:7450
-  var: SPEEDS:7449
+  fn: mapImg:4917 mapBg:4923 bgBuild:4943 drawBg:4970 cst:4977 drawChassis:4978 ownD:5012 sockR:5018 loadCharSock:5028 loadCharSockPack:5035 loadRigPack:5038 wSprOf:5053 rigArm:5054 charSprOn:5058 charSockSet:5059 flipOf:5142 updFlip:5143 updArm:5151 sockKey:5165 sockAssign:5166 sockLocal:5176 podLocal:5177 armOf:5183 armClamp:5184 armHand:5186 wSpot:5192 mgSide:5196 mgMuzzle:5197 drawMgMuzzles:5199 weaponMuzzle:5201 drawWeaponAt:5208 drawRigArm:5217 wLayer:5222 drawRobotBody:5223 drawZapPath:5244 drawRobot:5277 drawFunnel:5283 drawEnemy:5294 drawMets:5368 drawSfxWorld:5387 drawSfxScreen:5460 drawLase:5489 drawWells:5522 drawFxAdd:5546 drawWorld:5739 btn:5805
+  var: ASSET_MAP_ON:4906 BG_CV:4942 SOCK_BOX:5017 CHAR_SOCK_VEC:5019 CHAR_SOCK_SPR:5027 RIG_IMG:5037 WSPR:5051 CHAR_B64:5056 CHAR_PACK:5060 RIG_PACK:5063 WORDER:5066 WPREF:5067 WANCH:5068 WMZ:5069 WBEHIND:5070 SOCK_DBG:5071 WD:5072 FLIP_DZ:5141 WH:5178 ARM_PV:5182 MG_SIDE:5195 BEAMSTYLE:5360
+[L5811] 플레이 기록(텔레메트리)
+  fn: tmAgg:5813 drawTm2:5825 drawTm:5836 tmCopy:5873 consOpen:5881 consApply:5882 consWrap:5885 drawCons:5887 consClick:5908 tutOpen:5924 tutClose:5925 drawTut:5926 drawPause:5959 drawHud:5977 drawUltBtn:6021 bkCode:6047 bkOpen:6048 lobbyNote:6068 loPmsg:6069 loSet:6070 loSame:6071 loCombos:6072 drawLoIcons:6073 drawLoRowBox:6077 drawLoBtn:6078 drawLoNames:6079 loRecipeLines:6080 loComboLine:6093 drawPresets:6094 presetsClick:6140 drawPager:6164 pagerHit:6168 loadoutClick:6169 lobbyBack:6184 lobbyBtn:6185 tmKey:6187 tmCard:6188 pickSync:6189 drawOverlay:6190 leafPath:6487 drawDpsGraph:6492
+  var: tmArm:5812 consView:5880 TUT_KEY:5917 TUT_PAGES:5918 LROWS:6037 LR:6038 LO_PRESETS:6039 loPopR:6046 CARD_Y:6186
+[L6533] b264: 인트로 + 버튼 연출
+  fn: nowS:6537 eo:6538 ixSeed:6539 ixShuffle:6552 ixPoly:6557 ixGlowText:6558 drawIntro:6567 btnFx:6686 drawBtnFx:6698 ctaFx:6715 drawTrans:6725 lobbyMin:6737 lobbyUnl1:6738 mpTutSeen:6740 sortieLay:6741 lobbyDemo:6758 lobbyUiFade:6804 loRowOn:6805 hubBtns:6806 lobbyHubDraw:6811 drawStagePreview:6849 shopRect:6871 shopBtn:6873 drawShopPage:6874 drawCharsPage:6900 render:6922 drawMpPickInfo:6943
+  var: FXOK:6534 INTRO:6535 BTNREC:6536 IX_EN:6540 SORT_LV:6739 DEMO:6757 LOBBY_UI:6803 CHD:6870 shopSel:6872
+[L6964] input
+  fn: toLocal:6965 inRect:6969 pidOf:6971 pickTap:6973 pdMain:7013 uiRelease:7141
+  var: uiPid:6970 PK:6972
+[L7158] online (호스트 권위 · 스냅샷 동기화)
+  fn: netRep:7160 netSend:7166 netClose:7167 netPeerLost:7173 netOpened:7177 netUnwrap:7182 netRoomOpen:7183 netMkTr:7193 netHostRoom:7196 netJoinRoom:7217 netHasRoom:7234 netHost:7235 netJoin:7236 netLoadPeer:7237 netPeerOpts:7245 netWrapPeer:7246 netHostPeer:7249 netJoinPeer:7274 netWatch:7292 netSendR:7306 netStartUI:7311 netRecv:7315 netSnd:7328 netHostTick:7333 netApply:7341 netCap:7354 netInterp:7362 netExtrap:7376 netGuestFrame:7384 netUIClick:7397 drawNetUI:7418 drawNetLost:7452
+  var: NET_SKIP:7159 NET_ARR:7353
+[L7457] loop
+  fn: frame:7459
+  var: SPEEDS:7458
 
